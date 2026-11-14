@@ -47,9 +47,9 @@ repos:
   - Python
   license: Apache-2.0
   release:
-    tag: v0.5.1
-    date: '2026-11-13'
-    url: https://github.com/technobasant/evalproof/releases/tag/v0.5.1
+    tag: v0.7.1
+    date: '2026-11-14'
+    url: https://github.com/technobasant/evalproof/releases/tag/v0.7.1
   ci:
     conclusion: success
     url: https://github.com/technobasant/evalproof/actions/workflows/ci.yml
