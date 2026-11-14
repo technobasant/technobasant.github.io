@@ -4,7 +4,7 @@ seo_title: "evalproof — Open-Source LLM Evaluation with Judge Calibration and 
 hook: "An LLM judge's pass rate is a biased estimate, and a few-point drop on a small suite is mostly noise"
 description: "Open-source LLM evaluation: calibrate the judge against gold labels, compare runs on paired cases, and fail CI only on regressions the data can actually show."
 date: 2026-10-14
-last_modified_at: 2026-11-13
+last_modified_at: 2026-11-14
 kind: open-source
 pillar: ai-systems
 related: [governed-agent, realtime-ml, retrieval-bench]
@@ -66,6 +66,8 @@ Later releases kept that core and widened what feeds it and what it checks:
 - Since 0.5 it also has checks that need no baseline: a minimum pass rate, `must_pass` cases and a cap on newly failing cases.
 - `verify` checks a committed run file against its suite with no model call, and re-scores the scorers that need no model (0.5.1).
 - `init` (0.4) writes a suite, a CI workflow and an agent skill into a repository.
+- Agent testing (0.6): assertions on the tools an agent called and what it said, across several turns and several builds of the same system.
+- Repeated trials (0.7): each case runs several times, and the report and the gate read the trials (both are described below).
 
 ## In the code
 
@@ -108,6 +110,16 @@ def decide(cmp: Comparison, gate: GateConfig, candidate: Run | None = None) -> G
 {: data-file="src/evalproof/gate.py" }
 
 The full function, including the checks that refuse to gate with exit 4, is in [src/evalproof/gate.py](https://github.com/technobasant/evalproof/blob/main/src/evalproof/gate.py).
+
+## Agents and repeated trials
+
+The first releases scored single answers. Two later ones extend the same gate to systems that act and to systems that vary, without changing the statistics above. The documentation is a site, [basantbhattarai.com.np/evalproof](https://basantbhattarai.com.np/evalproof/), with guides for [testing agents](https://basantbhattarai.com.np/evalproof/guides/testing-agents/) and [repeated trials](https://basantbhattarai.com.np/evalproof/guides/repeated-trials/) and a [command reference](https://basantbhattarai.com.np/evalproof/reference/commands/).
+
+**Agents (0.6).** A Python system can return a trace, the record of the tools an agent called and what it said. The `checks` scorer asserts on it: `tool_called`, `tool_not_called`, `tool_args_contain`, `forbidden_arg_values`, `tool_order`, `tool_succeeded`, `tool_call_count`, `rounds`, `output_contains`, `output_omits`, `output_regex` and `output_cites_tool_result`, combined with `any_of`, `not` and `python`. Checks need no judge model, and `evalproof verify` re-scores them. Cases can have several turns; suite `variants` run the same cases, scorers and gate against another model or prompt (`evalproof run --variant NAME` or `--all-variants`); `evalproof.adapters` turns what Google ADK, LangChain and LangGraph, the Claude Agent SDK and the OpenAI Agents SDK return into a trace; and `evalproof readiness` reports which dimensions of quality a suite covers and which it does not, with no model call. The offline example, `examples/agent-tools`, is a plain-Python agent with two fake tools and no model, 35 cases and two variants. `v1` skips a tool for one intent. The reply still reads well, so only the `checks` scorer sees it, and the committed run files gate `v1` to `v2` with exit 0 and `v2` to `v1` with exit 1.
+
+**Repeated trials (0.7).** `trials: K` in a suite, or `evalproof run --trials K`, runs each case K times and scores every trial on its own. The report gives the pooled pass rate with an interval that resamples cases, `pass@K`, `pass^K` and the flaky cases, those with a pass and a fail among their decided trials. `compare` turns each case's trials into one value with `--aggregate`, `mean` (the default), `all` or `any`, and tests the change with a paired sign-flip permutation test for `mean` and exact McNemar for `all` and `any`. Beside the gate decision a power line says the smallest drop the suite can detect at 80% power and how many cases `max_drop` would need; it is information only and never changes the status or the exit code. `evalproof compare BASE CAND [CAND ...]` compares several candidates against one baseline with a single Holm correction.
+
+The example agent has a build that forgets to check the calendar on a fixed 40% of the outing trials. With five trials per case the gate fails it: the behaviour pass rate falls from 100.0% to 90.9% (exact p = 0.0078), two cases regress by majority and all eight outing cases are flaky. With one trial per case the same build fails three cases and McNemar gives p = 0.25, which cannot be told from noise. That is a planted failure in an offline example, not a measurement of a model, and a model at a fixed seed can answer identically every time, in which case the trials add nothing and the report says so. Version 0.7.1 rebuilt the documentation site and changed no behaviour.
 
 ## Decisions and trade-offs
 
