@@ -37,7 +37,9 @@ BASE = {
   check_internal_hash: true,
   checks: %w[Links Images Scripts OpenGraph],
   swap_urls: { SITE_URL_SWAP => "" },
-  ignore_urls: [%r{^mailto:}]
+  # /evalproof/ is the evalproof project's own GitHub Pages site on this
+  # domain, built from that repository, so it is never in this _site.
+  ignore_urls: [%r{^mailto:}, %r{^(?:https://basantbhattarai\.com\.np)?/evalproof/}]
 }.freeze
 
 # Sources that, if newer than the build, mean the audit is looking at a page
