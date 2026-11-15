@@ -34,8 +34,8 @@ repos:
   url: https://github.com/technobasant/evalproof
   pillar: ai-systems
   what: A local-first LLM evaluation tool that calibrates the judge, corrects its pass rate, and gates
-    CI only on significant regressions. Since 0.4, a logged-in Claude Code or Codex CLI can be the judge with
-    no API key, and since 0.5 cases added or edited between runs are left out instead of blocking the gate.
+    CI only on significant regressions. It tests agents through their tool calls, runs repeated trials, imports
+    other tools' test cases and results, and finds model calls no suite tests.
   finding: Judge pass rate fell 4.8 pts, but p = 0.39 at n = 83, so the gate passed with a warning.
   case: /work/evalproof/
   post: /writing/eval-score-drop-twelve-answers/
@@ -47,9 +47,9 @@ repos:
   - Python
   license: Apache-2.0
   release:
-    tag: v0.7.1
-    date: '2026-11-14'
-    url: https://github.com/technobasant/evalproof/releases/tag/v0.7.1
+    tag: v1.4.0
+    date: '2026-11-15'
+    url: https://github.com/technobasant/evalproof/releases/tag/v1.4.0
   ci:
     conclusion: success
     url: https://github.com/technobasant/evalproof/actions/workflows/ci.yml

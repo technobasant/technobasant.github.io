@@ -3,7 +3,7 @@ title: "The eval score fell 4.8 points. Twelve answers decided whether it meant 
 seo_title: "LLM-as-a-judge release gates: McNemar's test, not pass-rate deltas"
 description: "A prompt change cost 4.8 points on an LLM-as-a-judge eval, and 12 of 83 paired cases held all the evidence. Why the gate is a McNemar test, not a delta."
 date: 2026-10-14 09:00:00 +0545
-last_modified_at: 2026-11-14
+last_modified_at: 2026-11-15
 type: essay
 pillar: ai-systems
 series: reference-systems
@@ -161,4 +161,4 @@ It depends on how many cases change verdict, not only on the size of the drop. T
 
 Not in this measurement. With the two answers shown in both orders, 35 of 83 verdicts (42.2%) flipped with the order. Of the consistent verdicts the 8B judge preferred the lower-scoring prompt 42 to 6, mostly where both answers were correct and the preferred one was about five times longer. Pairwise preference is a useful diagnostic and a poor gate.
 
-The code, the run files and every table are in [evalproof](https://github.com/technobasant/evalproof), now at 0.7.1 (`pip install evalproof` or `uvx evalproof`), with the [documentation](https://basantbhattarai.com.np/evalproof/) and the decisions behind it in [the case study](/work/evalproof/). The judge-as-classifier algebra comes from [the prevalence post](/writing/count-prevalence-not-classifications/). More on [applied ML and evaluation](/writing/tags/applied-ml/) and [AI agents in production](/writing/tags/ai-agents/).
+The code, the run files and every table are in [evalproof](https://github.com/technobasant/evalproof), now at 1.4.0 (`pip install evalproof`, `uvx evalproof` or `npx evalproof`). Since this post it has added agent testing, repeated trials, importers for the test cases and results of other evaluation tools, a scan for model calls no suite tests, and a helper for TypeScript systems. The [documentation](https://basantbhattarai.com.np/evalproof/) covers how to use it, and [the case study](/work/evalproof/) the decisions behind it. The judge-as-classifier algebra comes from [the prevalence post](/writing/count-prevalence-not-classifications/). More on [applied ML and evaluation](/writing/tags/applied-ml/) and [AI agents in production](/writing/tags/ai-agents/).
