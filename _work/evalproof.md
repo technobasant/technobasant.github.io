@@ -4,7 +4,7 @@ seo_title: "evalproof — Open-Source LLM Evaluation with Judge Calibration and 
 hook: "An LLM judge's pass rate is a biased estimate, and a few-point drop on a small suite is mostly noise"
 description: "Open-source LLM evaluation: calibrate the judge against gold labels, compare runs on paired cases, and fail CI only on regressions the data can actually show."
 date: 2026-10-14
-last_modified_at: 2026-11-14
+last_modified_at: 2026-11-15
 kind: open-source
 pillar: ai-systems
 related: [governed-agent, realtime-ml, retrieval-bench]
@@ -68,6 +68,11 @@ Later releases kept that core and widened what feeds it and what it checks:
 - `init` (0.4) writes a suite, a CI workflow and an agent skill into a repository.
 - Agent testing (0.6): assertions on the tools an agent called and what it said, across several turns and several builds of the same system.
 - Repeated trials (0.7): each case runs several times, and the report and the gate read the trials (both are described below).
+- More importers (0.8): garak, Google ADK and Claude Code plugin eval results, and OpenTelemetry traces as agent traces.
+- 1.0 declared the public surface stable, with a versioning policy. It added a `command:` target, so a system in any language can be tested, JUnit reports, GitLab CI, a container image and an npm launcher.
+- `import-dataset` (1.2) turns the test cases already written for promptfoo, DeepEval, Ragas, LangSmith, OpenAI Evals, Inspect, Braintrust, Langfuse or Phoenix into a dataset and a suite.
+- `scan` (1.3) reads a repository without running it and lists the model calls, agents and tools no suite tests. `draft` writes inputs for them and never answers: expected answers still come from code, documentation, tests or people.
+- Adapters for seven more agent frameworks and a helper library for TypeScript and JavaScript systems in the npm package (1.4).
 
 ## In the code
 
@@ -162,6 +167,6 @@ The first CI runs also caught one of my own bugs: the Wilson interval's lower bo
 
 **Label with people, not a regex.** The answer key was written before any model output was seen and never changed, which kept it honest, but it was wrong more often than the judge. Calibration is only as good as its labels; a real deployment should calibrate against human review.
 
-**Stratify the gold sample.** Five of the answer key's seven errors were on the nine unanswerable questions, where telling an abstention from an invention matters most, and a uniform sample of 30 holds only about three of them. Per-tag sampling and per-tag calibration are first on the roadmap.
+**Stratify the gold sample.** Five of the answer key's seven errors were on the nine unanswerable questions, where telling an abstention from an invention matters most, and a uniform sample of 30 holds only about three of them. Per-tag sampling and per-tag calibration are on the roadmap.
 
 **Measure a reasoning judge sooner.** The judge ran without thinking to keep runs fast and deterministic. When I later switched thinking on ([MEASUREMENTS.md §8](https://github.com/technobasant/evalproof/blob/main/MEASUREMENTS.md)), I read every contested case against the rubric. The thinking judge passed no wrong answer in either run, against three for the judge without it, at 6.7 times the judge time. It also caught two reference answers that claimed more than the product facts, now corrected. The gate's decision did not change: 6 worse and 1 better, p = 0.125, a pass with a warning.
