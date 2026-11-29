@@ -107,6 +107,8 @@ Two live runs at temperature 0 gave byte-identical model replies, and CI replays
 
 **The follow-up study (November 2026) measured a relevance control.** A versioned catalog lists the measures the warehouse does not hold, such as delivery time and conversion rate, with the phrases that signal each. It was frozen before a second set of 30 questions was written by an agent that saw only the warehouse. A deterministic rule after the answer sends any answer to such a question to review. Wrong answers published without review fell from 5 to 4 on the 30 fresh questions and from 3 to 1 on the golden set; the rule added none, held no correct answer and rejected nothing. The prompts and schema are unchanged, so the recorded model still replays, and in CI the delivery-time and conversion-rate answers now wait for a person. The architecture decision it amends is [ADR 0009](https://github.com/technobasant/ai-platform-architecture/blob/main/decisions/0009-abstention-is-an-answer.md).
 
+A latency profile of the same runs puts more than 99.7% of each question's time in the model's own calls, about two thirds of it spent writing tokens. Tool calls are 0.1%, and every check after the answer, the new rule included, takes about 2 ms. Making the agent faster means fewer turns or shorter output, not a faster database or fewer checks.
+
 ## What the measurements refused to show
 
 **The grounding check did not catch the published errors, and it was never going to.** Two of the three were a question the data cannot answer, met with a real figure from a real query. Delivery time came back as supplier lead time; conversion rate came back as the share of web orders delivered. Every number traced to a cell. The check did catch the two invented $0.00 answers.
