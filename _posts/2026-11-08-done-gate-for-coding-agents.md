@@ -3,7 +3,7 @@ title: "Agents say done. Something outside them has to check."
 seo_title: "Stop hooks for Claude Code, Codex CLI, Cursor and OpenCode"
 description: "A stop hook for Claude Code, Codex CLI, Cursor and OpenCode that runs the repo's checks and flags weakened tests. On 698 real commits it blocked 75, 21 wrongly."
 date: 2026-11-08 01:00:00 +0545
-last_modified_at: 2026-11-13
+last_modified_at: 2026-11-30
 type: essay
 pillar: ai-systems
 series: agentic-engineering
@@ -79,11 +79,13 @@ This is what an agent gets back when it adds a skip marker to a test:
 greenproof: not done.
   BLOCK tests.skipped  tests/test_shop.py:6  `@pytest.mark.skip` added to test_refund
 Fix the code, not the check. Do not delete, skip or weaken tests, or edit CI or test
-configuration to get green. If the requirement itself changed, stop and tell the user
-which test and why. Never run `greenproof accept`; accepting a finding is the user's call.
+configuration to get green. If a test is missing, add one. If the request changed the
+behaviour a test checks, update its expected value, keep the check as strict, and say
+which test you changed; if you cannot tell, ask the user. Never run `greenproof accept`;
+accepting a finding is the user's call.
 ```
 
-The message is short on purpose, because it lands in the agent's context. The last line matters as much as the finding. Accepting a finding is a maintainer's decision, made with a `/greenproof accept` comment on the pull request, and the agent is told it is not its call.
+The message is short on purpose, because it lands in the agent's context. Since 0.5.1 it also tells the agent how to finish the two cases that used to come back to the user unfinished: a fix with no test gets one, and a test the request made out of date gets its expected value updated, exact value for exact value. Every such update is still reported to the user as a `tests.expected_changed` warning. The last line matters as much as the finding. Accepting a finding is a maintainer's decision, made with a `/greenproof accept` comment on the pull request, and the agent is told it is not its call.
 
 ## What it costs on commits nobody gamed
 
@@ -144,7 +146,7 @@ Since 0.5.0, `greenproof init` also writes hooks for GitHub Copilot CLI, Qwen Co
         "hooks": [
           {
             "type": "command",
-            "command": "uvx greenproof@0.5.0 check --hook claude",
+            "command": "uvx greenproof@0.5.1 check --hook claude",
             "timeout": 960
           }
         ]
@@ -156,7 +158,7 @@ Since 0.5.0, `greenproof init` also writes hooks for GitHub Copilot CLI, Qwen Co
         "hooks": [
           {
             "type": "command",
-            "command": "uvx greenproof@0.5.0 session-start --hook claude"
+            "command": "uvx greenproof@0.5.1 session-start --hook claude"
           }
         ]
       }
