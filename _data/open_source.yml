@@ -223,7 +223,8 @@ repos:
   what: 'A reference architecture for a B2B SaaS company leaving Postgres, a scenario common across the
     industry: the current state measured on a lab copy of its database, options priced in its EU region, a
     staged target, data contracts, migration, a data model, governance and SOC 2 readiness, 18 decision
-    records and a Databricks proof of concept.'
+    records, a Databricks proof of concept, and a change-data-capture migration rehearsed through cutover and
+    rollback.'
   finding: 'With reports on the product''s primary, its p95 latency went from 40 to 525 ms; on the read replica,
     3 of 35 long report runs finished. On Databricks, a day''s build and reports took 38 s and were billed for 11
     minutes awake.'
