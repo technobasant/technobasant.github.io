@@ -4,7 +4,7 @@ seo_title: "Data platform architecture: Postgres to Databricks or Snowflake"
 hook: "A common industry scenario, measured: a B2B SaaS company whose reporting has outgrown its product's Postgres, and a staged architecture with every decision tied to evidence"
 description: "A reference architecture for a B2B SaaS company: current state measured, a rehearsed CDC migration, data model, governance, SOC 2 and 18 decisions."
 date: 2026-10-18
-last_modified_at: 2026-11-30
+last_modified_at: 2026-12-01
 kind: open-source
 kind_label: "Reference architecture"
 pillar: data-platforms
@@ -14,7 +14,7 @@ role: "Author, in the architect's role"
 org: "Reference architecture · open source"
 period: "2026"
 team: "One person"
-scale: "A company with 6,000 accounts and 350,000 events a day; a lab copy of its Postgres with 31.5 million events; 13 documents and a risk register, 18 decision records, 3 data contracts, a cost model at three points of the company's growth, a proof of concept on Databricks, and a change-data-capture migration rehearsed through cutover and rollback"
+scale: "A company with 6,000 accounts and 350,000 events a day; a lab copy of its Postgres with 31.5 million events; 13 documents and a risk register, 18 decision records, 3 data contracts, a cost model at three points of the company's growth, a proof of concept on Databricks and Snowflake, and a change-data-capture migration rehearsed through cutover and rollback"
 problem: "A B2B SaaS company runs every report on its product's Postgres. The product slows down at month end, reports on the replica fail, revenue by plan disagrees with billing, history stops at 90 days, and two enterprise prospects want SOC 2 and provable erasure."
 decision: "Measure the current state on a copy of the company's database before recommending anything; move analytics to a managed platform in stages; and choose between Databricks and Snowflake by a proof of concept on criteria and weights fixed in advance."
 repo: "https://github.com/technobasant/data-platform-architecture"
@@ -27,7 +27,7 @@ cover:
   caption: "Measured on a lab copy of the company's database before anything was recommended."
   link: "/writing/read-replica-cancelled-the-reports/"
 metrics: [dpa_bi_on_primary, dpa_replica_reports, dpa_cutover, dpa_erasure_time_travel, dpa_decisions_backed]
-stack: ["Architecture decision records", "Open Data Contract Standard", "C4 model", Mermaid, "PostgreSQL 17", "Logical replication", pgbench, Docker, Databricks, "Unity Catalog", OpenTofu, dbt, Python, "GitHub Actions"]
+stack: ["Architecture decision records", "Open Data Contract Standard", "C4 model", Mermaid, "PostgreSQL 17", "Logical replication", pgbench, Docker, Databricks, "Unity Catalog", Snowflake, OpenTofu, dbt, Python, "GitHub Actions"]
 tags: [postgres, data-modeling, kafka-streaming, cost-finops]
 image: /assets/og/og-lakehouse.png
 image_alt: "Data platform architecture — Basant Bhattarai"
@@ -44,7 +44,7 @@ Architecture work is judged on deliverables: a current state someone measured, a
 
 ## Constraints
 
-Data: generated to the scenario's shape from a fixed seed, the same business [data-stack-lab](/work/data-stack-lab/) builds, so every figure can be re-run. The company's current state is measured on a lab copy of its database in Docker on one host, so comparisons between scenarios are the result and absolute latencies are not. The managed platforms are compared from documentation and list prices in the company's EU region, and the choice between them is made by a proof of concept with criteria fixed in advance; its Databricks half has run, and Snowflake's waits for a trial account. The migration is rehearsed on the same lab copy, with a capture process reading the same change stream a managed CDC service reads; which service is used follows from the platform choice.
+Data: generated to the scenario's shape from a fixed seed, the same business [data-stack-lab](/work/data-stack-lab/) builds, so every figure can be re-run. The company's current state is measured on a lab copy of its database in Docker on one host, so comparisons between scenarios are the result and absolute latencies are not. The managed platforms are compared from documentation and list prices in the company's EU region, and the choice between them is made by a proof of concept with criteria fixed in advance; both halves have run, on the smallest warehouse each offers. The migration is rehearsed on the same lab copy, with a capture process reading the same change stream a managed CDC service reads; which service is used follows from the platform choice.
 
 The brief sets the constraints every decision answers to: two data people growing to four, no one on call for a data platform, under $15,000 a month to run, the product's database not to be changed, a SOC 2 Type II window in month three, and erasure within 30 days everywhere a person's data is held.
 
@@ -95,9 +95,11 @@ A unit test keeps the fixture honest: it may differ from the real contract by th
 
 **Reports on the replica were cancelled.** On the read replica with default settings, {{ site.data.metrics.dpa_replica_reports.value }} runs of the three long reports finished in five minutes; even the sub-second revenue report was cancelled 4 times in 12. With `hot_standby_feedback` on, all 11 finished, at the cost of holding back cleanup on the primary. On a replica for reports alone with the replay delay raised to 15 minutes, all 7 finished and the replica fell up to 4.7 minutes behind, which no report minds: that is the stopgap. The full account is in [the write-up](/writing/read-replica-cancelled-the-reports/).
 
-**The rest of the case rests on measurements made elsewhere.** {{ site.data.metrics.dpa_decisions_backed.value }} decisions cite measured results, among them the {{ site.data.metrics.dsl_type1_misattributed.value }} of revenue a Type 1 dimension misplaces, the 1,638 events `COPY INTO` never loaded from a corrected file, and a Delta table restored after an overwrite left 1 day of 365. The four waiting on measurement say so in their status.
+**The rest of the case rests on measurements made elsewhere.** {{ site.data.metrics.dpa_decisions_backed.value }} decisions cite measured results, among them the {{ site.data.metrics.dsl_type1_misattributed.value }} of revenue a Type 1 dimension misplaces, the 1,638 events Databricks' `COPY INTO` never loaded from a corrected file, and a Delta table restored after an overwrite left 1 day of 365. The four waiting on measurement say so in their status.
 
 **The Databricks half of the proof of concept is in.** The company's dbt project built on Databricks with {{ site.data.metrics.dsl_dbt_databricks.value }} models, data tests and unit tests passing after one change (contract types `varchar` to `string`), and gave the published revenue figures exactly. One policy on a governed classification tag masked every personal column, including one on a table created after the policy. And an erased user's rows were still returned by time travel, {{ site.data.metrics.dpa_erasure_time_travel.value }}, after `DELETE`, after a purge and after `VACUUM`, until the table's retention had passed: the subject of [the erasure write-up](/writing/delta-delete-is-not-erasure/). On UniForm, the format the design chose, deletion vectors are refused, so the delete rewrote all 8 files holding the user's rows, with the same timeline. The BI reports that take a minute or more on the product's database ran in {{ site.data.metrics.dpa_bi_speed.value }} at the slowest on the smallest warehouse with eight analysts at once, and nothing queued. Terraform owned {{ site.data.metrics.dpa_terraform_coverage.value }} kinds of governance object and planned clean after applying; the mask function the policy calls has no resource and needs a SQL step between two applies. And a day's build and reports took 38 seconds, while the billing table charged {{ site.data.metrics.dpa_day_bill.value }} for 11 minutes awake, 95% of it waiting for auto-stop: the hours awake set the bill, not the work ([the cost write-up](/writing/warehouse-billed-for-waiting-to-stop/)).
+
+**The Snowflake half is in too.** The same dbt project built on Snowflake with {{ site.data.metrics.dsl_dbt_snowflake.value }} models, data tests and unit tests passing and no change at all, and gave the published revenue figures to the cent. Loading the corrected file split Snowflake's two loaders: `COPY INTO` loaded it again in full, so nothing was missing but 3,995 rows were duplicates; Snowpipe skipped it, and the 1,638 events were lost as on Databricks. Only `COPY INTO` followed by a `MERGE` on the event key was exact. One policy on the classification tag masked {{ site.data.metrics.sf_tag_masking.value }} personal string columns, but a tag holds one policy per data type, so dates and numbers need their own. A row filter keyed to a session variable worked, and a restricted role could set the variable itself and read any account: the per-request scope has to come from something the caller cannot write. Time Travel returned an erased user's rows, {{ site.data.metrics.sf_erasure_time_travel.value }}, until the retention ran out, and a permanent table then keeps 7 days of Fail-safe that only Snowflake can read. The slowest report took {{ site.data.metrics.sf_bi_speed.value }} with eight analysts, against 2.8 s on Databricks. Terraform owned {{ site.data.metrics.sf_terraform_coverage.value }} governance objects, the policy's body included. And the same day's build and reports kept the warehouse awake 70 seconds for {{ site.data.metrics.sf_day_credits.value }}: a 60-second auto-suspend against Databricks' 10-minute auto-stop. Every criterion has now run on both platforms; scoring them against the weights fixed in advance is decision 0005's next step.
 
 **Where the model keeps personal data decides what erasure costs.** On the chosen table format a row-level change rewrites every file it touches, so the model keeps e-mail and name in one identity table per source and gives facts keys. Measured: erasing one person rewrote {{ site.data.metrics.dpa_erasure_model.value }} when the e-mail was copied into every event row, and 59,999 when it lived in one table ([the write-up](/writing/erasure-cost-is-a-modelling-decision/)). The auditor's question, who read personal data, is one query over the catalog's tags and the platform's lineage: {{ site.data.metrics.dpa_audit_query.value }} personal columns found with every read, in 4.7 s.
 
@@ -123,7 +125,7 @@ A unit test keeps the fixture honest: it may differ from the real contract by th
 
 ## What I'd do differently
 
-**Run the Snowflake half of the proof of concept.** The Databricks half is done; the same dbt project, masking policy, erasure timeline and bill from the billing tables on Snowflake would let decision 0005 be accepted on measurements rather than on one platform's.
+**Run both halves on the deployment the company would buy.** Databricks ran on its free edition and Snowflake on a trial outside the EU, so the speeds compare the two smallest warehouses, and the bills are measured usage priced at EU list, not invoices from the company's region.
 
 **Rehearse on the managed capture service.** The cutover and the reconciliation ran against a capture process reading the same change stream; once the platform is chosen, Openflow or AWS DMS should be held to the same pass criteria, and the revenue-by-plan check, which needs the marts, added to the suite.
 

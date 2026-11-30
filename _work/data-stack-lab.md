@@ -1,10 +1,10 @@
 ---
-title: "data-stack-lab: dbt, Airflow, data-quality, Spark and Databricks projects, checked against known answers"
-seo_title: "Hands-on dbt, Airflow, data quality, PySpark and Databricks projects, each measured"
+title: "data-stack-lab: dbt, Airflow, data-quality, Spark, Databricks and Snowflake projects, checked against known answers"
+seo_title: "Hands-on dbt, Airflow, data quality, PySpark, Databricks and Snowflake projects, measured"
 hook: "One project per tool on one generated SaaS dataset, each with a result the data can prove"
-description: "Hands-on data engineering projects on one generated SaaS dataset: dbt, Airflow 3, data quality, PySpark and Databricks, each with measured results."
+description: "Hands-on data engineering projects on one generated SaaS dataset: dbt, Airflow 3, data quality, PySpark, Databricks and Snowflake, each measured."
 date: 2026-10-18
-last_modified_at: 2026-10-19
+last_modified_at: 2026-12-01
 kind: lab
 pillar: data-platforms
 related: [dataset-registry, data-platform-practice, streaming-platform]
@@ -13,7 +13,7 @@ role: "Author"
 org: "Open source"
 period: "2026"
 team: "One person"
-scale: "1,000 accounts, 5,048 invoices and 913,388 events over a year; a dbt project with 11 models, 46 data tests and 3 unit tests; an Airflow 3 DAG backfilled four ways; a month of deliveries with nine injected defects; a PySpark 4.2 rollup over 365 daily partitions; ten days of files loaded six ways on Databricks; DuckDB"
+scale: "1,000 accounts, 5,048 invoices and 913,388 events over a year; a dbt project with 11 models, 46 data tests and 3 unit tests; an Airflow 3 DAG backfilled four ways; a month of deliveries with nine injected defects; a PySpark 4.2 rollup over 365 daily partitions; ten days of files loaded six ways on Databricks and five on Snowflake; DuckDB"
 problem: "Most dbt and Airflow portfolios show code that runs. Whether it is right is a different question, and the usual checks (keys, totals, green task runs) cannot answer it: a join to the wrong version of a dimension, or a load that skips a day, is complete, correctly keyed and green."
 decision: "Generate the data so the correct answer is known, build each project the way production would see the data, check every result against that answer, and break things on purpose to see which tests and runs notice."
 repo: "https://github.com/technobasant/data-stack-lab"
@@ -26,7 +26,7 @@ cover:
   caption: "Summed by the plan each invoice billed, and by the plan the account is on today. Totals match; the plans do not."
   link: "/writing/type-1-dimension-revenue-wrong-plan/"
 metrics: [dsl_type1_misattributed, dsl_backwards_loss, dsl_quality_block, dsl_spark_static_overwrite, dsl_databricks_corrected_missed]
-stack: ["dbt Core 1.12", "dbt v2", "Apache Airflow 3.3", "PySpark 4.2", Databricks, "Delta Lake", "Unity Catalog", "Auto Loader", DuckDB, Parquet, "dbt snapshots", "dbt unit tests", "model contracts", Python, NumPy, PyArrow, "GitHub Actions"]
+stack: ["dbt Core 1.12", "dbt v2", "Apache Airflow 3.3", "PySpark 4.2", Databricks, "Delta Lake", "Unity Catalog", "Auto Loader", Snowflake, Snowpipe, DuckDB, Parquet, "dbt snapshots", "dbt unit tests", "model contracts", Python, NumPy, PyArrow, "GitHub Actions"]
 tags: [data-modeling, orchestration, data-quality, spark, databricks]
 image: /assets/og/og-lakehouse.png
 image_alt: "Data modelling and dbt — Basant Bhattarai"
@@ -57,6 +57,7 @@ The warehouse is DuckDB, so the dbt, Airflow, data quality and Spark projects ru
 - **Data quality.** September is delivered daily with one injected defect every three days and checked in dbt: an enforced contract, row tests, batch tests against the last seven accepted days, and control totals against the producer's manifest. Every delivered row is labelled good or bad, and two policies (block the day, or quarantine failing rows) are scored on what they let through and what they hold back.
 - **Spark.** A PySpark 4.2 rollup written as Parquet partitioned by day, used for three experiments: re-running one day under each partition overwrite mode, writing the rollup four ways and counting files, and counting the files that hold one day's rows.
 - **Databricks.** Ten days of event files delivered into a Unity Catalog volume with four incidents (a duplicate file under another name, a truncated upload corrected under the same name, a late file, a repeated run) and loaded six ways from a serverless SQL warehouse and a Lakeflow pipeline; then one day of the Spark rollup re-run on a Delta table five ways.
+- **Snowflake.** The same ten days of files delivered into an internal stage and loaded five ways (`INSERT` from the stage, `COPY INTO`, Snowpipe, and each file-tracking loader followed by a `MERGE`), then the dbt project built on Snowflake and its revenue answers compared with DuckDB's.
 - **Scoring.** A measurement script compares the warehouse with the truth files. A mutation script breaks the models four ways and records which tests fail, per dbt engine. CI runs everything on dbt Core 1.12 and on dbt v2, and fails if a single published number or mutant result changes.
 
 ## In the code
@@ -114,6 +115,8 @@ Both lines are pinned by a unit test, and the mutation script deletes each in tu
 
 **A correction under the same name is never read.** `COPY INTO` and Auto Loader track files by path, so when a truncated upload was re-sent complete under the same name, both skipped it and {{ site.data.metrics.dsl_databricks_corrected_missed.value }} of 29,095 events never arrived. Only Auto Loader with `allowOverwrites` followed by a `MERGE` on the event key was exact. On Delta, `INSERT OVERWRITE` of one day left 1 of 365 days even with a `PARTITION` clause, and `RESTORE` brought them back. The dbt project itself built on Databricks with {{ site.data.metrics.dsl_dbt_databricks.value }} models, data tests and unit tests passing after one change to its contract types, and gave the published revenue figures exactly. Details in [the Databricks write-up](/writing/copy-into-never-read-the-corrected-file/).
 
+**On Snowflake the same correction splits the loaders.** `COPY INTO` tracks a file's checksum, so it loaded the corrected file again in full: nothing missing, 3,995 duplicate rows. Snowpipe tracks the path, so it skipped the file and {{ site.data.metrics.dsl_databricks_corrected_missed.value }} events never arrived, as on Databricks. Only `COPY INTO` followed by a `MERGE` on the event key ended with exactly the 29,095 events sent. The dbt project built on Snowflake with {{ site.data.metrics.dsl_dbt_snowflake.value }} models, data tests and unit tests passing and no change, and gave the published revenue figures to the cent.
+
 **Two engines, one result.** dbt v2 (the Apache-2.0 `dbt-oss` 2.0.8 distribution) built the same 11 models, passed the same tests and produced byte-identical measurements after one change to the YAML. End to end, 13 snapshot runs and a build took 83 s on dbt Core and 24 s on v2 on the same host.
 
 ## What went wrong
@@ -136,7 +139,7 @@ Both lines are pinned by a unit test, and the mutation script deletes each in tu
 
 **Score the cadence, not just the model.** The snapshot's blind spot is set by how often the source is extracted. The next step is to rebuild the dimension from daily extracts and from a change-data-capture log of the same history and put the three side by side, which is a sharper argument for CDC than any diagram.
 
-**Add Snowflake.** The dbt project now builds on Databricks with one change and gives the published figures exactly: the model contracts declared `varchar`, which Databricks refuses without a length; `string` works on every engine. Snowflake is next.
+**Write the models for every engine from the start.** The dbt project needed one change for Databricks, `varchar` to `string` in its contracts, and none for Snowflake after that. The loading side is where the engines differ: two loaders with the same name on two platforms handled the same corrected file in opposite ways, so each new engine gets the delivery test before it gets the models.
 
 **Run the other orders on the scheduler too.** Only the in-order backfill ran on a real scheduler. The backwards and late-file cases ran through `dag.test()`; `airflow backfill create --run-backwards` and a cleared-and-re-run day on the scheduler would close that gap.
 

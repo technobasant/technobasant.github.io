@@ -294,7 +294,7 @@ data-platform-architecture:
       note: "Masking follows the classification tag, owned by Terraform; erasure within 15 days (0011, 0012)."
     - name: "Choose"
       tech: ["PoC", "cost model"]
-      note: "Databricks or Snowflake, by criteria fixed before the proof of concept; the Databricks half is measured (0005)."
+      note: "Databricks or Snowflake, by criteria fixed before the proof of concept; both halves are measured (0005)."
 
 ai-platform-architecture:
   label: "The usage assistant: the path a customer's question takes, and the decision behind each step"
