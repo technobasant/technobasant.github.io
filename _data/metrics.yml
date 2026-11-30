@@ -736,6 +736,78 @@ dpa_day_bill:
   window: "measured Oct 2026"
   context: "95% of the bill came after the last statement, waiting for auto-stop; billed DBUs matched uptime at 4 DBU an hour in every hour checked. At $0.91 a DBU in the company's EU region the month costs $21 woken once a day and $961 awake through working hours."
 
+sf_tag_masking:
+  value: "3 of 3"
+  label: "personal string columns masked on Snowflake by one policy attached to the classification tag, including a column on a table created after the policy"
+  method: "Snowflake Enterprise 10.42 on AWS: the product contract's four tables created and all 26 columns tagged from the contract; one string masking policy attached to the tag; every non-personal column stayed readable"
+  scope: "independent"
+  source: "data-platform-architecture (2026)"
+  window: "measured Nov 2026"
+  context: "A tag holds one masking policy per data type: a personal date and a personal number column stayed readable until policies of their own types were attached, three in all."
+
+sf_session_variable_filter:
+  value: "caller-chosen"
+  label: "the account a restricted role read through a Snowflake row access policy keyed to a session variable, after setting the variable itself"
+  method: "Snowflake Enterprise 10.42: row access policies on a session variable scoped each request to the account set; a session under a restricted role set the variable to another account, then a third, and read that account's rows each time"
+  scope: "independent"
+  source: "data-platform-architecture (2026)"
+  window: "measured Nov 2026"
+  context: "A policy keyed to the caller's role scoped correctly: two roles each saw their own account and an unmapped role saw none. A per-request scope needs a mapping the caller cannot write, such as one keyed to the session."
+
+sf_erasure_time_travel:
+  value: "100 of 100"
+  label: "rows of an erased user still returned by Snowflake Time Travel after DELETE; refused once the table's retention was set to 0, after which a permanent table keeps 7 days of Fail-safe"
+  method: "Snowflake Enterprise 10.42: a permanent and a transient table with 1-day retention, DELETE of one user's 100 rows; a query as of before the delete returned all 100; with retention set to 0 it was refused. Fail-safe (7 days permanent, none transient) is documented, not measured"
+  scope: "independent"
+  source: "data-platform-architecture (2026)"
+  window: "measured Nov 2026"
+  context: "Only Snowflake can recover data from Fail-safe, so erasure is complete 7 days after the retention period ends on a permanent table, and at once on a transient one."
+
+sf_bi_speed:
+  value: "7.83 s"
+  label: "the slowest BI report's median on the smallest Snowflake warehouse with eight analysts at once; 1.78 s with two"
+  method: "the four queries the BI tool runs today, on the company's data at today's scale (31.5 million events); an X-Small warehouse with one cluster on Snowflake Enterprise 10.42, result cache off; every statement found in the query history, none from the cache, none queued"
+  scope: "independent"
+  source: "data-platform-architecture (2026)"
+  window: "measured Nov 2026"
+  context: "Databricks' smallest warehouse ran the same set in 2.82 s at the slowest with eight analysts. Not like for like on hardware; at 7.8 s the dashboards stay usable but are no longer interactive."
+
+sf_terraform_coverage:
+  value: "8 of 8"
+  label: "governance objects Terraform owned on Snowflake, the masking policy's body included, with a clean plan after applying; it took two applies, an ignore rule for one drift and a detach before destroy"
+  method: "OpenTofu 1.13.9 and the Snowflake provider 2.24.0 from an empty state: schema, tag, table, column tags, masking policy, the policy on the tag, reader role, grants; a row read back masked for the owner and readable for the reader"
+  scope: "independent"
+  source: "data-platform-architecture (2026)"
+  window: "measured Nov 2026"
+  context: "On Databricks the mask function had no resource and needed a SQL step between two applies; on Snowflake the policy body is a resource."
+
+sf_day_credits:
+  value: "0.0195 credits"
+  label: "for one day's build and reports on the smallest Snowflake warehouse: 10 s of work, 70 s awake with a 60-second auto-suspend, 85% of it the wait"
+  method: "Snowflake Enterprise 10.42, an X-Small warehouse started from suspended at the top of an hour; the daily build (350,000 events, three days of the usage mart, the contract check) and the four reports by two analysts; uptime from the warehouse's statement history plus the auto-suspend, at 1 credit an hour"
+  scope: "independent"
+  source: "data-platform-architecture (2026)"
+  window: "measured Nov 2026"
+  context: "$0.08 at the Enterprise price in AWS EU Dublin. The same day on Databricks was billed 0.743 DBU, 95% of it waiting for a 10-minute auto-stop: the idle timeout sets the bill on both."
+
+dsl_dbt_snowflake:
+  value: "11, 46, 3"
+  label: "models, data tests and unit tests passing when the dbt project was built on Snowflake with no change; revenue figures identical to DuckDB's"
+  method: "dbt-snowflake 1.12.5 on Snowflake Enterprise 10.42 (an X-Small warehouse): the 13 monthly extracts replayed through dbt snapshot, then dbt build; the revenue questions asked of the Snowflake marts"
+  scope: "independent"
+  source: "data-stack-lab (2026)"
+  window: "measured Nov 2026"
+  context: "The contract types were already string after the Databricks port. Parquet timestamps load as integers unless the file format asks for logical types."
+
+dsl_snowflake_corrected:
+  value: "3,995 and 1,638"
+  label: "after a truncated file was corrected under the same name: duplicate rows from COPY INTO, which reloaded it in full, and events Snowpipe never loaded, because it skipped it"
+  method: "Snowflake Enterprise 10.42: ten days of event files (29,095 events) delivered into an internal stage and loaded five ways after each delivery; the counts matched a prediction made from the documented semantics"
+  scope: "independent"
+  source: "data-stack-lab (2026)"
+  window: "measured Nov 2026"
+  context: "COPY INTO tracks a file's checksum, Snowpipe its path. Only COPY INTO followed by a MERGE on the event key ended with exactly the 29,095 events sent."
+
 dpa_erasure_model:
   value: "31,849,449 rows"
   label: "rewritten to erase one person (551 events) when the model copies e-mail and name into every event row; 59,999 when they live only in a 60,000-row user table"
