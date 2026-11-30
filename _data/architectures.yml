@@ -282,7 +282,7 @@ data-platform-architecture:
       note: "Reports slow the product or are cancelled: 3 of 35 finished on the replica; a reports-only replica with a long delay is the stopgap (0001)."
     - name: "Capture"
       tech: ["CDC", "S3 files"]
-      note: "Every change from the log (0002); files immutable, loads by key (0003)."
+      note: "Every change from the log, 1.1 s at peak and none lost in a crash; one reader cut over in 27 s, rolled back in 6.6 s (0002); files immutable, loads by key (0003)."
     - name: "Record"
       tech: ["Delta", "Iceberg"]
       note: "An open format in the client's bucket (0006); restorable for 7 days (0015)."

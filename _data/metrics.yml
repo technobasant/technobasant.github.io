@@ -763,6 +763,33 @@ dpa_erasure_time_travel:
   window: "measured Oct 2026"
   context: "VACUUM RETAIN 0 HOURS was refused. At the default 7-day retention, a weekly delete and purge with a daily VACUUM makes a request unrecoverable within 15 days."
 
+dpa_cdc_lag:
+  value: "1.1 s"
+  label: "p95 from a commit on the product's database to the change in the platform's raw layer, at the product's peak of 12 events a second; the contract allows 15 minutes"
+  method: "the lab copy of the company's database (Postgres 17, 31.5 million events) captured from its write-ahead log by logical replication; 8,885 changes over 10.5 minutes, each change written to raw before its position was confirmed to the database"
+  scope: "independent"
+  source: "data-platform-architecture (2026)"
+  window: "measured Nov 2026"
+  context: "Median 0.58 s. With capture killed mid-batch and restarted, 0 of 10,579 changes were lost; the re-sent duplicates were removed by log position. Measures the platform's side of the stream, not a managed service's throughput."
+
+dpa_cutover:
+  value: "27 s"
+  label: "to move one reader from the read replica to the platform, from the decision to its first report answered, with every reconciliation check green; rolling it back took 6.6 s"
+  method: "three reports over 90 days answered by the replica and by the platform while the product kept writing; before the switch, rows per table, events per day and invoice totals per month to the cent reconciled up to a fixed time"
+  scope: "independent"
+  source: "data-platform-architecture (2026)"
+  window: "measured Nov 2026"
+  context: "Times the work around the switch, not the 10 working days of side-by-side running the plan requires before a reader moves. The reconciliation ran in 10 s and caught both errors put into it on purpose: one cent on one invoice and one missing event."
+
+dpa_slot_loss:
+  value: "113 s"
+  label: "from recreating a lost replication slot to a green reconciliation, re-copying 31.2 million rows; every row's current state came back, none of the 20 versions made and replaced during the 3-minute gap did"
+  method: "the slot dropped while capture was stopped and the product kept writing; recreated, the tables re-copied, capture resumed and the reconciliation run"
+  scope: "independent"
+  source: "data-platform-architecture (2026)"
+  window: "measured Nov 2026"
+  context: "The gap's 30 deletes were dated at the re-copy, 150 s after they happened. A stopped slot held back 3.65 MB of log a minute at the product's rate, about 98 hours to the storage alert per 100 GiB free: the alert is what keeps a slot from being lost."
+
 # ── platform-deployments (open source, 2026) ────────────────────────────────
 deploy_bad_release_aborted:
   value: "6 of 6"

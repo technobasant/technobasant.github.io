@@ -2,9 +2,9 @@
 title: "Leaving Postgres for a managed platform: a reference architecture, measured"
 seo_title: "Data platform architecture: Postgres to Databricks or Snowflake"
 hook: "A common industry scenario, measured: a B2B SaaS company whose reporting has outgrown its product's Postgres, and a staged architecture with every decision tied to evidence"
-description: "A reference architecture for a B2B SaaS company: current state measured, options, data model, governance, SOC 2 readiness and 18 decisions."
+description: "A reference architecture for a B2B SaaS company: current state measured, a rehearsed CDC migration, data model, governance, SOC 2 and 18 decisions."
 date: 2026-10-18
-last_modified_at: 2026-10-20
+last_modified_at: 2026-11-30
 kind: open-source
 kind_label: "Reference architecture"
 pillar: data-platforms
@@ -14,7 +14,7 @@ role: "Author, in the architect's role"
 org: "Reference architecture · open source"
 period: "2026"
 team: "One person"
-scale: "A company with 6,000 accounts and 350,000 events a day; a lab copy of its Postgres with 31.5 million events; 13 documents and a risk register, 18 decision records, 3 data contracts, a cost model at three points of the company's growth, and a proof of concept on Databricks"
+scale: "A company with 6,000 accounts and 350,000 events a day; a lab copy of its Postgres with 31.5 million events; 13 documents and a risk register, 18 decision records, 3 data contracts, a cost model at three points of the company's growth, a proof of concept on Databricks, and a change-data-capture migration rehearsed through cutover and rollback"
 problem: "A B2B SaaS company runs every report on its product's Postgres. The product slows down at month end, reports on the replica fail, revenue by plan disagrees with billing, history stops at 90 days, and two enterprise prospects want SOC 2 and provable erasure."
 decision: "Measure the current state on a copy of the company's database before recommending anything; move analytics to a managed platform in stages; and choose between Databricks and Snowflake by a proof of concept on criteria and weights fixed in advance."
 repo: "https://github.com/technobasant/data-platform-architecture"
@@ -26,9 +26,9 @@ cover:
   alt: "Where the company's reports ran and what happened: on the primary the product's p95 latency went from 40 to 525 ms; on the read replica 3 of 35 long report runs finished; with hot_standby_feedback on, 11 of 11, with the primary's cleanup held back; on a replica for reports alone with a 15-minute delay, 7 of 7, up to 4.7 minutes behind"
   caption: "Measured on a lab copy of the company's database before anything was recommended."
   link: "/writing/read-replica-cancelled-the-reports/"
-metrics: [dpa_bi_on_primary, dpa_replica_reports, dpa_erasure_time_travel, dsl_dbt_databricks, dpa_decisions_backed]
-stack: ["Architecture decision records", "Open Data Contract Standard", "C4 model", Mermaid, "PostgreSQL 17", pgbench, Docker, Databricks, "Unity Catalog", OpenTofu, dbt, Python, "GitHub Actions"]
-tags: [postgres, data-modeling, cost-finops]
+metrics: [dpa_bi_on_primary, dpa_replica_reports, dpa_cutover, dpa_erasure_time_travel, dpa_decisions_backed]
+stack: ["Architecture decision records", "Open Data Contract Standard", "C4 model", Mermaid, "PostgreSQL 17", "Logical replication", pgbench, Docker, Databricks, "Unity Catalog", OpenTofu, dbt, Python, "GitHub Actions"]
+tags: [postgres, data-modeling, kafka-streaming, cost-finops]
 image: /assets/og/og-lakehouse.png
 image_alt: "Data platform architecture — Basant Bhattarai"
 sitemap:
@@ -44,7 +44,7 @@ Architecture work is judged on deliverables: a current state someone measured, a
 
 ## Constraints
 
-Data: generated to the scenario's shape from a fixed seed, the same business [data-stack-lab](/work/data-stack-lab/) builds, so every figure can be re-run. The company's current state is measured on a lab copy of its database in Docker on one host, so comparisons between scenarios are the result and absolute latencies are not. The managed platforms are compared from documentation and list prices in the company's EU region, and the choice between them is made by a proof of concept with criteria fixed in advance; its Databricks half has run, and Snowflake's waits for a trial account.
+Data: generated to the scenario's shape from a fixed seed, the same business [data-stack-lab](/work/data-stack-lab/) builds, so every figure can be re-run. The company's current state is measured on a lab copy of its database in Docker on one host, so comparisons between scenarios are the result and absolute latencies are not. The managed platforms are compared from documentation and list prices in the company's EU region, and the choice between them is made by a proof of concept with criteria fixed in advance; its Databricks half has run, and Snowflake's waits for a trial account. The migration is rehearsed on the same lab copy, with a capture process reading the same change stream a managed CDC service reads; which service is used follows from the platform choice.
 
 The brief sets the constraints every decision answers to: two data people growing to four, no one on call for a data platform, under $15,000 a month to run, the product's database not to be changed, a SOC 2 Type II window in month three, and erasure within 30 days everywhere a person's data is held.
 
@@ -56,7 +56,7 @@ The brief sets the constraints every decision answers to: two data people growin
 - **Target, in stages.** Stage 0 moves every report off the primary now; stage 1 is a managed platform fed by change data capture, with a Type 2 star schema and governance; stage 2 serves customers' usage from a stream-fed store; stage 3 is the assistant. C4 context and container views, zones, deployment, and how each part fails.
 - **Data model and contracts.** Four domains with owners and data products; a conceptual and logical model with a glossary shared with the assistant's semantic layer; layers from raw to serving; the marts, bus matrix and a history policy per attribute; physical design per engine (lakehouse marts, a ClickHouse serving store, Citus as the product database's growth path); modelling standards; three contracts in the Open Data Contract Standard, with CI failing on an unclassified column or a personal column in a published table.
 - **Governance and compliance.** An operating model with a responsibility matrix, handling rules per classification, an access lifecycle with time-boxed grants, a retention schedule, data-quality management, policy as code, and the access audit; SOC 2 readiness with a 21-control matrix and the evidence each control produces; every quality attribute with its measured figure, and disaster-recovery targets by component.
-- **Security, migration, operations, roadmap.** Roles and row filters, erasure; an inventory of every reader with a disposition, migration waves with a parallel run and rollback; runbooks; the first 90 days and the year; a risk register.
+- **Security, migration, operations, roadmap.** Roles and row filters, erasure; an inventory of every reader with a disposition, migration waves with a parallel run and rollback, the first reader's cutover rehearsed; runbooks; the first 90 days and the year; a risk register.
 - **Eighteen decision records**, each with drivers, an options table, consequences, how reversible it is, when to revisit it, and evidence generated from measured results.
 
 ## In the code
@@ -101,6 +101,10 @@ A unit test keeps the fixture honest: it may differ from the real contract by th
 
 **Where the model keeps personal data decides what erasure costs.** On the chosen table format a row-level change rewrites every file it touches, so the model keeps e-mail and name in one identity table per source and gives facts keys. Measured: erasing one person rewrote {{ site.data.metrics.dpa_erasure_model.value }} when the e-mail was copied into every event row, and 59,999 when it lived in one table ([the write-up](/writing/erasure-cost-is-a-modelling-decision/)). The auditor's question, who read personal data, is one query over the catalog's tags and the platform's lineage: {{ site.data.metrics.dpa_audit_query.value }} personal columns found with every read, in 4.7 s.
 
+**The migration path is rehearsed.** On the lab copy of the company's database, change data capture delivered each change to the platform's raw layer in {{ site.data.metrics.dpa_cdc_lag.value }} at the 95th percentile at the product's peak, against a 15-minute contract, and lost none of 10,579 changes when capture was killed mid-batch. The product's nightly purge reached the platform as 350,000 deletes and was ignored, so history outlives the product's 90 days. A renamed column stopped that one table in quarantine 0.63 s after the first change under the new name, and the other tables kept loading. Moving one reader from the replica to the platform took {{ site.data.metrics.dpa_cutover.value }} from the decision to its first report, after rows per table, events per day and invoice totals to the cent had reconciled; rolling it back took 6.6 s, with the same answers as before. The reconciliation caught both errors put into it on purpose, one cent on one invoice and one missing event.
+
+**Two findings the design now accounts for.** Leaving `users.last_seen_at` out of the change stream kept the column out, not the change: 3,060 of 3,060 updates that touched only that column still carried the user's e-mail and name into raw. So erasure reaches raw by key, and the lasting fix, moving the column to its own table, is the product team's to make. And losing the replication slot costs history, not data: recreated, it brought every row's current state back in {{ site.data.metrics.dpa_slot_loss.value }}, but none of the 20 versions made and replaced during a 3-minute gap. That is why the log a stopped slot holds back is alerted on long before it is at risk.
+
 **The bill does not decide the platform.** In the company's EU region, at the editions its requirements need, the managed options cost about $710 to $1,000 a month today and $2,900 to $4,000 at 36 months at list price, against a $15,000 budget; a self-run lakehouse is cheap on the bill and the most expensive once the engineer it needs is counted. Per scan or per hour turns on how much an engine-hour scans: 3.1–4.4 TB against Athena at these prices ([the cost write-up](/writing/warehouse-bill-per-scan-or-per-hour/) worked it out on the first version's US prices).
 
 ## What went wrong
@@ -121,7 +125,7 @@ A unit test keeps the fixture honest: it may differ from the real contract by th
 
 **Run the Snowflake half of the proof of concept.** The Databricks half is done; the same dbt project, masking policy, erasure timeline and bill from the billing tables on Snowflake would let decision 0005 be accepted on measurements rather than on one platform's.
 
-**Build the reconciliation suite against the lab database.** The migration plan's parallel run is designed; running it against the lab copy would show the explained-difference report finance has to trust.
+**Rehearse on the managed capture service.** The cutover and the reconciliation ran against a capture process reading the same change stream; once the platform is chosen, Openflow or AWS DMS should be held to the same pass criteria, and the revenue-by-plan check, which needs the marts, added to the suite.
 
 **Measure the feedback setting's cost properly.** Five minutes with one-to-two-minute reports did not show the bloat `hot_standby_feedback` causes; an hour with hour-long reports would.
 
