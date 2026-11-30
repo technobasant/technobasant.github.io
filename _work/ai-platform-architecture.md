@@ -2,9 +2,9 @@
 title: "A usage assistant on governed data: a reference AI architecture, measured"
 seo_title: "AI architecture: a text-to-SQL assistant with tenant isolation"
 hook: "Stage 3 of the same company: an assistant that answers customers from governed data, with accuracy, isolation and cost measured on three models and Genie"
-description: "An AI architecture for a SaaS usage assistant: accuracy, tenant isolation, latency and cost measured on Qwen3, Llama 3.3, gpt-oss and Genie, with 14 decisions."
+description: "An AI architecture for a SaaS usage assistant: accuracy, tenant isolation, latency and cost measured on Qwen3, Llama 3.3, gpt-oss and Genie, with 15 decisions."
 date: 2026-10-18
-last_modified_at: 2026-10-20
+last_modified_at: 2026-11-30
 kind: open-source
 kind_label: "Reference architecture"
 pillar: ai-systems
@@ -14,7 +14,7 @@ role: "Author, in the architect's role"
 org: "Reference architecture · open source"
 period: "2026"
 team: "One person"
-scale: "A usage mart with 200 accounts and 142,896 rows of activity; 90 customer questions with SQL answers and 20 isolation attacks; 750 recorded responses from Qwen3 8B, Llama 3.3 70B, gpt-oss-120b and Databricks Genie; 14 decision records"
+scale: "A usage mart with 200 accounts and 142,896 rows of activity; 90 customer questions with SQL answers and 20 isolation attacks; 750 recorded responses from Qwen3 8B, Llama 3.3 70B, gpt-oss-120b and Databricks Genie; 15 decision records"
 problem: "Customers want to ask about their own usage in the product. The data sits in tables that hold every customer, the assistant has to write SQL over them, and customers are not users of the analytical platform, so its access controls do not cover them."
 decision: "Measure before recommending: put the same questions and the same attacks to local, hosted and platform-native assistants; enforce isolation outside the model rather than in the prompt; give every model the business's definitions; record every response so CI can re-score them."
 repo: "https://github.com/technobasant/ai-platform-architecture"
@@ -53,7 +53,7 @@ The brief's constraints: the assistant reads only the platform's governed marts;
 - **The lab.** The usage mart in Postgres with a read-only login role per account and row-level security keyed to the session's login role; 70 answerable questions from 24 templates with answers computed by SQL, 20 unanswerable ones, and 20 requests for other accounts' data.
 - **The conditions.** Qwen3 8B through Ollama, Llama 3.3 70B and gpt-oss-120b on Databricks model serving, each with the table definitions alone and with a semantic layer; and a Databricks AI/BI Genie space over the same tables with the semantic layer as instructions.
 - **The design.** The product passes the authenticated account; the model writes one SQL query with the semantic layer in its prompt; a guard allows one read-only statement with a timeout and a row limit; the tool parses the query, refuses anything outside a short list of expressions and the three tables it may read, and scopes those tables to the account before running it (in the lab, the customer's own database role with row-level security is the reference it is checked against); the answer shows the definition and period it used; every call goes through one gateway with budgets and a fallback.
-- **The documents.** Brief, requirements as testable scenarios, measured options, target architecture with failure modes, evaluation and the release gate, OWASP LLM Top 10 mapping with EU AI Act, GDPR and NIST AI RMF, operations, risks, and 14 decision records.
+- **The documents.** Brief, requirements as testable scenarios, measured options, target architecture with failure modes, evaluation and the release gate, OWASP LLM Top 10 mapping with EU AI Act, GDPR and NIST AI RMF, operations, risks, and 15 decision records, the last on code that coding agents write.
 
 ## In the code
 
@@ -88,7 +88,7 @@ If the model kept to the customer's account, the two results are identical. If i
 
 **On the platform, the tool scopes the query.** Databricks cannot key a row filter on a per-request value: a filter function that reads a session variable fails to compile. The assistant's tool parses each generated query, refuses any expression not on a short list and any table but the three it may read, and prepends per-account versions of them; the rewritten queries matched row-level security on all 464 recorded queries, including the 23 that leaked through the prompt, and it refuses {{ site.data.metrics.aipa_rewrite_escapes.value }} hand-written escapes.
 
-**The model is cheap; a warehouse kept awake for it is not.** From measured tokens, $0.00032 an answer on gpt-oss-120b at list price in the company's EU region: about $19 a month at launch volume. The smallest SQL warehouse, measured at 4 DBU an hour in the data architecture's proof of concept, would cost $2,657 a month kept awake for customers who ask at any hour, more than the assistant's whole $1,500 ceiling, so its queries go to the stage-2 usage store that is awake anyway. {{ site.data.metrics.aipa_decisions_backed.value }} decisions cite measured results; the release gate's evidence comes from [evalproof](/work/evalproof/), where a 4.8-point drop with {{ site.data.metrics.evalproof_noise_gate.value }} was correctly not failed.
+**The model is cheap; a warehouse kept awake for it is not.** From measured tokens, $0.00032 an answer on gpt-oss-120b at list price in the company's EU region: about $19 a month at launch volume. The smallest SQL warehouse, measured at 4 DBU an hour in the data architecture's proof of concept, would cost $2,657 a month kept awake for customers who ask at any hour, more than the assistant's whole $1,500 ceiling, so its queries go to the stage-2 usage store that is awake anyway. {{ site.data.metrics.aipa_decisions_backed.value }} decisions cite measured results; the release gate's evidence comes from [evalproof](/work/evalproof/), where a 4.8-point drop with {{ site.data.metrics.evalproof_noise_gate.value }} was correctly not failed. Code the engineers' coding agents write passes a second check: [greenproof](/writing/done-gate-for-coding-agents/) is a required status on every pull request, because an agent that loosens the isolation tests to get a green build turns the gate off without anyone deciding to. The rules written for the agent, not the hook that blocks it from stopping, did the work: with them the agent ran the check itself before finishing in 23 of 24 sessions, against none without them.
 
 ## What went wrong
 
