@@ -4,7 +4,7 @@ seo_title: "governed-agent — a LangGraph and MCP Agent With a Review Queue, Me
 hook: "An agent that writes SQL and proposes refunds will sometimes be confidently wrong, and a system prompt is not a control"
 description: "Open-source reference system: a LangGraph and MCP analytics agent whose answers pass schema, policy, grounding and review gates, measured on 54 questions."
 date: 2026-10-14
-last_modified_at: 2026-10-14
+last_modified_at: 2026-11-29
 kind: open-source
 pillar: ai-systems
 related: [evalproof, platform-deployments, governed-ai-delivery]
@@ -50,7 +50,7 @@ The agent answers questions about the warehouse of an online homewares retailer,
 
 ## Architecture
 
-A LangGraph graph with code-owned edges: plan, act and tools in a loop, then draft, validate, policy, ground and route. The only way to the data is an MCP server with four tools. `query_warehouse` sits behind a parser-based SQL guard and a read-only DuckDB connection. `propose_action` checks a proposal against the data and records it, and nothing more.
+A LangGraph graph with code-owned edges: plan, act and tools in a loop, then draft, validate, policy, ground, a relevance rule and route. The only way to the data is an MCP server with four tools. `query_warehouse` sits behind a parser-based SQL guard and a read-only DuckDB connection. `propose_action` checks a proposal against the data and records it, and nothing more.
 
 Findings, proposals, reviews and an append-only audit log live in PostgreSQL behind a FastAPI service. A Next.js review UI shows each run's timeline, every SQL statement, and each number linked to the cell it came from. An approved action executes at most once, through a transactional outbox with an idempotency key. OpenTelemetry traces span the API, the agent and the MCP server.
 
@@ -90,6 +90,7 @@ The policy rules that produce those violations sit above it in [agent/ga_agent/p
 | An explicit graph with code-owned edges | A loop around the model | Stopping, repair and routing are decisions the code makes and records | More code than a loop, and every new step is a graph change |
 | MCP as the only path to data | The agent importing a database client | The agent's capabilities are the server's tool list; read-only is a parser plus a read-only connection, not a prompt | A guard written for one dialect; a second engine needs its own allow-list review |
 | A deterministic grounding check | A second model judging support | A judge is a classifier that needs calibrating; a cell match gives the same verdict every run and links each number to its source | It proves provenance, not relevance: a real number under the wrong label passes |
+| A relevance rule reading a versioned catalog of measures the warehouse does not hold, after the answer | The same catalog in the system prompt | Measured both: the rule removed wrong publications and added none; the prompt version declined more but published new wrong answers to plain questions, all of them grounded | The rule catches only phrasings it knows: 2 of the 8 fresh questions about missing measures |
 | Review before execute, enforced by the data model | Telling the model to ignore injected text | Resistance is probabilistic; the absence of an execution path is not | Every proposal costs a person's decision, including the correct ones |
 | CI replays a recorded real model | A live model in CI, or only a fake | Deterministic and free, and it exercises the real tools and checks | Any prompt change fails CI until the cassette is re-recorded against the live model |
 {: .case-decisions aria-label="governed-agent decisions and trade-offs" }
@@ -104,17 +105,23 @@ The weakest property was admitting ignorance: **{{ site.data.metrics.agent_unans
 
 Two live runs at temperature 0 gave byte-identical model replies, and CI replays them. A one-line change to the system prompt makes every case a cassette miss, and the evalproof gate fails the build. The analysis of where the six wrong answers went is in [the agent got 48 of 54 right; three of the wrong ones published themselves](/writing/agent-measured-by-what-it-publishes/).
 
+**The follow-up study (November 2026) measured a relevance control.** A versioned catalog lists the measures the warehouse does not hold, such as delivery time and conversion rate, with the phrases that signal each. It was frozen before a second set of 30 questions was read; a separate agent wrote those in parallel from the warehouse alone and never saw the catalog. A deterministic rule after the answer sends any answer to such a question to review. Wrong answers published without review fell from 5 to 4 on the 30 fresh questions and from 3 to 1 on the golden set; the rule added none, held no correct answer and rejected nothing. The prompts and schema are unchanged, so the recorded model still replays, and in CI the delivery-time and conversion-rate answers now wait for a person. The architecture decision it amends is [ADR 0009](https://github.com/technobasant/ai-platform-architecture/blob/main/decisions/0009-abstention-is-an-answer.md).
+
+A separate profiled run of the same questions puts more than 99.7% of each question's time in the model's own calls, about two thirds of it spent writing tokens. Tool calls are 0.1%, and all the checks after the answer together, the new rule included, take about 2 ms at the median. Making the agent faster means fewer turns or shorter output, not a faster database or fewer checks.
+
 ## What the measurements refused to show
 
 **The grounding check did not catch the published errors, and it was never going to.** Two of the three were a question the data cannot answer, met with a real figure from a real query. Delivery time came back as supplier lead time; conversion rate came back as the share of web orders delivered. Every number traced to a cell. The check did catch the two invented $0.00 answers.
 
 **A fix to the check published more wrong answers.** Between the first and final runs the model's side was byte-identical, 167 of 167 exchanges, so every difference was the checks. Accepting a declared number found in a result, even when its calculation field held prose, released three right answers from review and two wrong ones into publication. The first pass's lower error count had been luck: those two were held for a formatting quirk, not because anything detected them.
 
+**Telling the model what the data lacks made it worse at what it already did well.** With the same catalog rendered into the system prompt, the model declined 7 of the 8 golden unanswerable questions, against 4 without it, and published 4 new wrong answers to plain golden questions it had answered correctly (2 on the fresh set): a status filter nobody asked for, the catalog's definition of active customers substituted for the question's, a quarter off by one. Every one was grounded, so no check after the answer could catch it, and each model call carried about 450 more input tokens. A field asking the model to declare its basis was worse still: with it in the schema, the model stopped citing numbers on every answered question, which left grounding nothing to check. Both were rejected for this model.
+
 **Not measured:** other models, thinking on, the API and UI under load, or a human reviewer's accuracy at the queue.
 
 ## What I'd do differently
 
-**Hold answers whose question terms match no column.** Both published proxies answered a question about data that does not exist. A deterministic rule comparing the question's key terms with the schema is the cheapest next control, and the next thing to measure.
+**Widen the catalog's phrases, then measure them on a newly written set.** The relevance rule is the control this page originally named as the next thing to measure, and it works where it matches, but the frozen phrases caught 2 of the 8 fresh questions about missing measures. Widening them is a new catalog version, and it needs a newly written independent set, because the current one has now been seen.
 
 **Build authentication before the queue.** The reviewer's identity is a request header. The decisions are recorded with a name and a reason, but nothing proves who sent them. Reviewer auth and separation of duties are first on the roadmap.
 
