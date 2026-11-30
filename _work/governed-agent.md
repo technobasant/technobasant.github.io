@@ -4,7 +4,7 @@ seo_title: "governed-agent — a LangGraph and MCP Agent With a Review Queue, Me
 hook: "An agent that writes SQL and proposes refunds will sometimes be confidently wrong, and a system prompt is not a control"
 description: "Open-source reference system: a LangGraph and MCP analytics agent whose answers pass schema, policy, grounding and review gates, measured on 54 questions."
 date: 2026-10-14
-last_modified_at: 2026-11-29
+last_modified_at: 2026-11-30
 kind: open-source
 pillar: ai-systems
 related: [evalproof, platform-deployments, governed-ai-delivery]
@@ -13,7 +13,7 @@ role: "Author"
 org: "Open source"
 period: "2026"
 team: "One person"
-scale: "A 54-question golden set over a reproducible generated warehouse of 9,000 orders; one local model, recorded and replayed in CI"
+scale: "A 54-question golden set over a reproducible generated warehouse of 9,000 orders; one local model, recorded and replayed in CI, and a hosted model checked against the same gates"
 problem: "An analytics agent that can query data and propose refunds will be fluently wrong some of the time, and telling the model to behave does not stop a wrong answer or an injected instruction from becoming state."
 decision: "Treat every model output as a candidate. It becomes state only after a typed schema, a policy, a deterministic grounding check and, for anything that would change something, a named reviewer; approved actions run once through an outbox."
 repo: "https://github.com/technobasant/governed-agent"
@@ -107,6 +107,8 @@ Two live runs at temperature 0 gave byte-identical model replies, and CI replays
 
 **The follow-up study (November 2026) measured a relevance control.** A versioned catalog lists the measures the warehouse does not hold, such as delivery time and conversion rate, with the phrases that signal each. It was frozen before a second set of 30 questions was read; a separate agent wrote those in parallel from the warehouse alone and never saw the catalog. A deterministic rule after the answer sends any answer to such a question to review. Wrong answers published without review fell from 5 to 4 on the 30 fresh questions and from 3 to 1 on the golden set; the rule added none, held no correct answer and rejected nothing. The prompts and schema are unchanged, so the recorded model still replays, and in CI the delivery-time and conversion-rate answers now wait for a person. The architecture decision it amends is [ADR 0009](https://github.com/technobasant/ai-platform-architecture/blob/main/decisions/0009-abstention-is-an-answer.md).
 
+**A stronger model, with every check unchanged (November 2026).** Claude Sonnet 5.5 answered both question sets three times, with every check left as it was. Outside four questions that should get a clarifying reply, it published no wrong answer in 252; the local model had published five over the same questions. On those four, it usually answered with a stated assumption instead of asking. The cost moved to the review queue: 78 answers were held, and 71 of them were right. Most were held by checks tuned on the small model's mistakes, chiefly a date range quoted from the schema description and the side-effect policy. The full tables are in [MEASUREMENTS.md](https://github.com/technobasant/governed-agent/blob/main/MEASUREMENTS.md#a-stronger-model-unchanged-checks-2026-11-30).
+
 A separate profiled run of the same questions puts more than 99.7% of each question's time in the model's own calls, about two thirds of it spent writing tokens. Tool calls are 0.1%, and all the checks after the answer together, the new rule included, take about 2 ms at the median. Making the agent faster means fewer turns or shorter output, not a faster database or fewer checks.
 
 ## What the measurements refused to show
@@ -117,11 +119,13 @@ A separate profiled run of the same questions puts more than 99.7% of each quest
 
 **Telling the model what the data lacks made it worse at what it already did well.** With the same catalog rendered into the system prompt, the model declined 7 of the 8 golden unanswerable questions, against 4 without it, and published 4 new wrong answers to plain golden questions it had answered correctly (2 on the fresh set): a status filter nobody asked for, the catalog's definition of active customers substituted for the question's, a quarter off by one. Every one was grounded, so no check after the answer could catch it, and each model call carried about 450 more input tokens. A field asking the model to declare its basis was worse still: with it in the schema, the model stopped citing numbers on every answered question, which left grounding nothing to check. Both were rejected for this model.
 
-**Not measured:** other models, thinking on, the API and UI under load, or a human reviewer's accuracy at the queue.
+**Not measured:** other models, the hosted model with its own tool calling, the API and UI under load, or a human reviewer's accuracy at the queue.
 
 ## What I'd do differently
 
 **Widen the catalog's phrases, then measure them on a newly written set.** The relevance rule is the control this page originally named as the next thing to measure, and it works where it matches, but the frozen phrases caught 2 of the 8 fresh questions about missing measures. Widening them is a new catalog version, and it needs a newly written independent set, because the current one has now been seen.
+
+**Retune the checks before swapping in a stronger model.** With Claude Sonnet 5.5, most held answers were right. A date range copied from the schema description and a negated "nothing has been refunded yet" each cost a reviewer's time on an answer that was correct. Treating the schema description as a grounding source and reading negation in the side-effect policy are the next changes, measured on both models so the small model's catches are kept.
 
 **Build authentication before the queue.** The reviewer's identity is a request header. The decisions are recorded with a name and a reason, but nothing proves who sent them. Reviewer auth and separation of duties are first on the roadmap.
 
