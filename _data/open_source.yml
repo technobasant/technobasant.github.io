@@ -223,7 +223,7 @@ repos:
   what: 'A reference architecture for a B2B SaaS company leaving Postgres, a scenario common across the
     industry: the current state measured on a lab copy of its database, options priced in its EU region, a
     staged target, data contracts, migration, a data model, governance and SOC 2 readiness, 18 decision
-    records, a Databricks proof of concept, and a change-data-capture migration rehearsed through cutover and
+    records, a proof of concept on Databricks and Snowflake, and a change-data-capture migration rehearsed through cutover and
     rollback.'
   finding: 'With reports on the product''s primary, its p95 latency went from 40 to 525 ms; on the read replica,
     3 of 35 long report runs finished. On Databricks, a day''s build and reports took 38 s and were billed for 11
@@ -234,9 +234,9 @@ repos:
   - Python
   license: Apache-2.0
   release:
-    tag: v0.5.0
-    date: '2026-11-30'
-    url: https://github.com/technobasant/data-platform-architecture/releases/tag/v0.5.0
+    tag: v0.6.0
+    date: '2026-12-01'
+    url: https://github.com/technobasant/data-platform-architecture/releases/tag/v0.6.0
   ci:
     conclusion: success
     url: https://github.com/technobasant/data-platform-architecture/actions/workflows/ci.yml
@@ -246,7 +246,7 @@ repos:
   what: 'Hands-on data engineering projects, one per tool, on one generated SaaS dataset: a dbt star
     schema with a Type 2 dimension, an Airflow 3 DAG comparing three incremental-load strategies,
     data-quality checks against nine injected defects, the overwrite and file defaults of a PySpark job,
-    and six ways of loading changing files on Databricks.'
+    and the same changing files loaded six ways on Databricks and five on Snowflake.'
   finding: 'A Type 1 dimension put 15.1% of a year''s revenue on the wrong plan; backfilled newest day
     first, two high-water-mark loads lost 96.56% of a month with every run green.'
   case: /work/data-stack-lab/
@@ -256,9 +256,9 @@ repos:
   - Python
   license: Apache-2.0
   release:
-    tag: v0.1.0
-    date: '2026-10-18'
-    url: https://github.com/technobasant/data-stack-lab/releases/tag/v0.1.0
+    tag: v0.2.0
+    date: '2026-11-30'
+    url: https://github.com/technobasant/data-stack-lab/releases/tag/v0.2.0
   ci:
     conclusion: success
     url: https://github.com/technobasant/data-stack-lab/actions/workflows/ci.yml
