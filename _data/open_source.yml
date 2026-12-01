@@ -82,7 +82,7 @@ repos:
   pillar: ai-systems
   what: 'The reference AI architecture for a B2B SaaS company''s usage assistant, a scenario common across
     the industry: text-to-SQL over governed data, with accuracy, tenant isolation and cost measured on Qwen3,
-    Llama 3.3, gpt-oss and Databricks Genie.'
+    Llama 3.3, gpt-oss and Databricks Genie, and conversation retention and erasure measured.'
   finding: 'Told to stay in one customer''s data, the models leaked another account''s on 23 of 120 requests;
     the tool''s default-deny query rewrite matched row-level security on every one and refuses 44 of 44
     hand-written escapes.'
@@ -92,9 +92,9 @@ repos:
   - Python
   license: Apache-2.0
   release:
-    tag: v0.3.0
-    date: '2026-10-19'
-    url: https://github.com/technobasant/ai-platform-architecture/releases/tag/v0.3.0
+    tag: v0.4.0
+    date: '2026-12-01'
+    url: https://github.com/technobasant/ai-platform-architecture/releases/tag/v0.4.0
   ci:
     conclusion: success
     url: https://github.com/technobasant/ai-platform-architecture/actions/workflows/ci.yml
