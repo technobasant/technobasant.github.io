@@ -234,9 +234,9 @@ repos:
   - Python
   license: Apache-2.0
   release:
-    tag: v0.6.1
+    tag: v0.7.0
     date: '2026-12-01'
-    url: https://github.com/technobasant/data-platform-architecture/releases/tag/v0.6.1
+    url: https://github.com/technobasant/data-platform-architecture/releases/tag/v0.7.0
   ci:
     conclusion: success
     url: https://github.com/technobasant/data-platform-architecture/actions/workflows/ci.yml
