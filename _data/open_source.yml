@@ -265,11 +265,13 @@ repos:
 - name: pg-cdc-doctor
   url: https://github.com/technobasant/pg-cdc-doctor
   pillar: database-lifecycle
-  what: A read-only checker for PostgreSQL 13 to 19 that lists what will stop a CDC consumer from starting,
-    keeping up or surviving a failover, judged by the documented rules of Debezium, native logical
-    replication and 13 CDC services. It reads slot health and WAL retention, managed-service limits, the
-    live Kafka Connect connector and its offsets, and the subscriber of a native subscription, writes the
-    SQL behind its findings to a file for review, and runs as a GitHub Action.
+  what: 'A read-only checker for the ways CDC from PostgreSQL 13 to 19 fails: a stalled slot that fills
+    the disk, a failover that leaves the logical slot behind, a slot created again that skips rows, a
+    subscriber that stops on a new column. It reads the database and, when pointed at them, the Kafka
+    Connect connector and its offsets, a standby and the subscriber; judges each finding by the documented
+    rules of Debezium, native logical replication or one of 13 CDC services; writes the fix SQL to a file
+    for review; and runs before a consumer is connected, in CI as a GitHub Action, or on a schedule with
+    Prometheus output.'
   finding: 'A Debezium 3.7.1 connector whose stored offset came only from its initial snapshot resumes as
     RUNNING after its slot is dropped and created again, and the rows written in between are lost without
     an error. The tool catches it by comparing the slot with the offset in Kafka Connect. 75 checks; the
@@ -281,9 +283,9 @@ repos:
   - Python
   license: Apache-2.0
   release:
-    tag: v0.2.0
+    tag: v0.2.1
     date: '2026-12-01'
-    url: https://github.com/technobasant/pg-cdc-doctor/releases/tag/v0.2.0
+    url: https://github.com/technobasant/pg-cdc-doctor/releases/tag/v0.2.1
   ci:
     conclusion: success
     url: https://github.com/technobasant/pg-cdc-doctor/actions/workflows/ci.yml
