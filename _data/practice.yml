@@ -9,17 +9,19 @@
   title: "Migrations that don't stop the product"
   blurb: >-
     Databases and pipelines that have outgrown their design: measure first,
-    stop the damage now, then scale out or migrate in stages with a way back.
+    stop the damage now, then scale out, or move readers by change data
+    capture with the cutover and the way back rehearsed.
   case: postgres-scale-out-citus
   post: read-replica-cancelled-the-reports
-  repo: distributed-db-lab
-  repo_blurb: "A Citus migration planned from the catalog, rebalanced under load"
+  repo: pg-cdc-doctor
+  repo_blurb: "Read-only checks for the ways CDC from PostgreSQL fails"
 
 - id: data-platforms
   title: "Platforms chosen on evidence and run at scale"
   blurb: >-
-    A platform picked by a proof of concept with criteria fixed in advance, then
-    ingestion, lakehouse and serving that stay correct, recoverable and
+    A platform picked by a proof of concept with criteria fixed in advance
+    (Databricks and Snowflake scored on one workload, the decision recorded),
+    then ingestion, lakehouse and serving that stay correct, recoverable and
     affordable as volume grows.
   case: data-platform-practice
   post: choosing-where-the-data-lives

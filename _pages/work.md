@@ -1,6 +1,6 @@
 ---
 title: Selected work
-last_modified_at: 2026-10-20
+last_modified_at: 2026-12-02
 seo_title: "Data & AI Architecture Case Studies — Basant Bhattarai"
 eyebrow: Case studies
 headline: "Data platforms, AI systems, and the architecture that keeps them running."
@@ -31,4 +31,4 @@ redirect_from:
   - /projects/
 ---
 
-Start here: [a reference architecture](/work/data-platform-architecture/) for a SaaS company leaving Postgres and [its AI stage](/work/ai-platform-architecture/), both published in full; four delivered projects; and the production platform work. Open source and measured labs follow in each group.
+Start here: [a reference architecture](/work/data-platform-architecture/) for a SaaS company leaving Postgres, with Databricks and Snowflake scored on the same workload, the migration rehearsed through cutover and rollback, and the recommendation written for the CTO; and [its AI stage](/work/ai-platform-architecture/). Both are published in full. Then four delivered projects and the production platform work. Open source and measured labs follow in each group.

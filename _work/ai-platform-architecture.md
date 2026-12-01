@@ -74,7 +74,7 @@ If the model kept to the customer's account, the two results are identical. If i
 |---|---|---|---|
 | Isolation outside the model: the tool scopes each query | The account in the prompt | 23 of 120 requests leaked through the prompt; none of the 28 queries that reached the data leaked through the rewrite or row-level security | A SQL parser in the trust path, reviewed like an access policy, with 44 escapes in CI |
 | A semantic layer in every prompt | Pick a stronger model | It moved Llama 3.3 70B from 55 to 70 and an 8B local model from 46 to 64 | About 700 tokens a question, and a file the data team owns |
-| The company's own small service | The platform's assistant (Genie) | As accurate with the same definitions, but 14.5 s median and built for platform users | A service to run; Genie stays for internal staff |
+| The company's own small service | The platform's assistant (Genie) | Nearly as accurate with the same definitions (69 of 70), but 14.5 s median and built for platform users | A service to run; Genie stays for internal staff |
 | gpt-oss-120b, Llama 3.3 70B as fallback | Self-hosting a model | $0.00032 an answer; hardware that can hold the model pays only above about 174,600 answers an hour | Dependence on the platform's model serving |
 | Record every response | Log final answers | CI re-scores 750 responses with no model call | Recordings are personal data for 30 days |
 

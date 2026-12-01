@@ -110,17 +110,23 @@ layout: default
       Number first, then what it measured, then where it was measured and the
       write-up that holds the method. Every value is quoted from the linked
       write-up (_data/findings.yml); a slug that no longer resolves drops its row
-      rather than linking nowhere.
+      rather than linking nowhere. A finding with no write-up yet names a case
+      study (`case`, a slug, same rule) or a repository (`url` + `label`).
     {%- endcomment -%}
     <ol class="findings">
       {%- for _f in site.data.findings -%}
-      {%- assign _fp = site.posts | where: "slug", _f.post | first -%}
-      {%- if _fp %}
+      {%- assign _fp = nil -%}
+      {%- if _f.post -%}{%- assign _fp = site.posts | where: "slug", _f.post | first -%}
+      {%- elsif _f.case -%}{%- assign _fp = site.work | where: "slug", _f.case | first -%}{%- endif -%}
+      {%- if _fp -%}{%- assign _fhref = _fp.url | relative_url -%}{%- assign _flabel = _fp.title -%}
+      {%- elsif _f.url -%}{%- assign _fhref = _f.url -%}{%- assign _flabel = _f.label -%}
+      {%- else -%}{%- assign _fhref = nil -%}{%- endif -%}
+      {%- if _fhref %}
       <li data-pillar="{{ _f.pillar }}">
-        <a href="{{ _fp.url | relative_url }}">
+        <a href="{{ _fhref }}"{% unless _fp %} rel="noopener"{% endunless %}>
           <strong class="findings__value">{{ _f.value }}</strong>
           <span class="findings__claim">{{ _f.claim }}</span>
-          <span class="findings__source">{%- if _f.source %}<b>{{ _f.source }}</b> {% endif %}{{ _fp.title }}</span>
+          <span class="findings__source">{%- if _f.source %}<b>{{ _f.source }}</b> {% endif %}{{ _flabel }}</span>
         </a>
       </li>
       {%- endif -%}
