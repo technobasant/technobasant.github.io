@@ -629,8 +629,8 @@ dpa_break_even:
 
 # ── ai-platform-architecture (2026) ─────────────────────────────────────────
 aipa_decisions_backed:
-  value: "14 of 15"
-  label: "decisions for the usage assistant accepted on measured results; the other waits on a retention drill"
+  value: "15 of 16"
+  label: "decisions for the usage assistant accepted on measured results; the other, the model on Snowflake, waits on a measurement on the paid account"
   method: "each decision record cites figures from evidence/evidence.yml, generated into the record by scripts/build.py; CI fails if a figure drifts, a section of the template is missing, or a source link breaks"
   scope: "independent"
   source: "ai-platform-architecture (2026)"
