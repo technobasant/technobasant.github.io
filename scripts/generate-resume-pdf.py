@@ -408,11 +408,11 @@ def build_story(
     # the case studies carry the detail.
     story += section("Selected open source", s)
     story += bullets([
-        "<b>data-platform-architecture</b> and <b>ai-platform-architecture</b> (reference architectures): "
-        "a SaaS company leaving Postgres, measured: 18 decision records, a Kimball model, SOC 2 readiness, a cost "
-        "model and a Databricks proof of concept; then its AI usage assistant.",
-        "<b>spark-sql-kinesis</b> (maintainer): Kinesis source and sink for Spark 4.2 on AWS SDK v2, on Maven "
-        "Central; an idle shard costs one GetRecords call, not a multi-second floor per batch.",
+        "<b>data-platform-architecture</b> and <b>ai-platform-architecture</b> (reference architectures): a SaaS "
+        "company leaving Postgres: 18 decisions, Databricks and Snowflake scored head to head, CDC cutover and "
+        "rollback rehearsed, a CTO recommendation; then its AI assistant.",
+        "<b>spark-sql-kinesis</b> and <b>pg-cdc-doctor</b> (maintainer): a Kinesis source and sink for Spark 4.2 on "
+        "Maven Central; read-only checks for the ways CDC from PostgreSQL 13 to 19 fails, before the data goes missing.",
         # The AI evidence, with its measured figures: one bullet on agents in a
         # paid role was the whole AI Engineer case before this.
         f"<b>governed-agent</b> and <b>evalproof</b> (LangGraph, MCP, LLM evaluation): answers matched a SQL-computed "
@@ -439,7 +439,7 @@ def build_story(
         (
             "Data platforms",
             "Python, SQL and Scala; Kafka and Kinesis ingestion; Spark/PySpark, including the Spark 4 migration; Airflow; Iceberg, "
-            "Hive Metastore, dbt and lakehouse modelling; Databricks with Unity Catalog; Snowflake (working knowledge); CI/CD with GitHub "
+            "Hive Metastore, dbt and lakehouse modelling; Databricks with Unity Catalog; Snowflake (proof of concept against Databricks); CI/CD with GitHub "
             "Actions, Kubernetes, Docker and Terraform; data quality, lineage and recovery; Prometheus and Grafana.",
         ),
         (

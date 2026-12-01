@@ -5,7 +5,8 @@
 # limits are stated. `post` is a slug; a slug that does not resolve renders
 # nothing, so check the build after renaming a post. `source` says where the
 # figure was measured: "Reference architecture" is the public reference
-# architecture for a B2B SaaS company, on a lab copy of its database.
+# architecture for a B2B SaaS company, on a lab copy of its database;
+# "Production" is a result from paid work, stated with how it was measured.
 # A finding with no write-up yet takes `case` (a case-study slug) or `url` and
 # `label` instead of `post`; swap in `post` once the write-up is published.
 
@@ -15,9 +16,21 @@
   pillar: data-platforms
   source: "Reference architecture"
 
+- value: "60%"
+  claim: "faster delivery of recurring analytics requests with governed AI, each generated answer keeping its source evidence and a review path; a workflow-level before/after in production, not a controlled experiment"
+  case: governed-ai-delivery
+  pillar: ai-systems
+  source: "Production"
+
 - value: "23 s / 5.8 s"
   claim: "to move one reader from the read replica to the platform once every reconciliation check was green, and to roll it back with the same answers as before"
   case: data-platform-architecture
+  pillar: database-lifecycle
+  source: "Reference architecture"
+
+- value: "40 → 525 ms"
+  claim: "the product's p95 latency once two analysts' reports ran on its Postgres primary; moved to a read replica, 3 of 35 long reports finished"
+  post: read-replica-cancelled-the-reports
   pillar: database-lifecycle
   source: "Reference architecture"
 
@@ -27,12 +40,6 @@
   label: "pg-cdc-doctor, check CDC082"
   pillar: database-lifecycle
   source: "Open source"
-
-- value: "40 → 525 ms"
-  claim: "the product's p95 latency once two analysts' reports ran on its Postgres primary; moved to a read replica, 3 of 35 long reports finished"
-  post: read-replica-cancelled-the-reports
-  pillar: database-lifecycle
-  source: "Reference architecture"
 
 - value: "11 min"
   claim: "billed for a day's build and reports that took 38 seconds on Databricks' smallest SQL warehouse; 95% of it was waiting to stop"
