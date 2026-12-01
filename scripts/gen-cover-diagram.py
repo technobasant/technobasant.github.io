@@ -2160,6 +2160,60 @@ def done_gate_limits() -> str:
     return "".join(body)
 
 
+def slot_gap() -> str:
+    """A connector's stored offset before the gap, a recreated slot after it, and the rows in between."""
+    # Figures from pg-cdc-doctor's cdc082 scenarios (Debezium 3.7.1, 2026-12-01):
+    # snapshot-only offset at row 5, gap rows 11-15, rows 16-20 after the new slot.
+    body = _head("POSTGRES CDC · DEBEZIUM 3.7.1 · A RECREATED SLOT",
+                 "The connector said RUNNING.",
+                 "Rows 11 to 15 never arrived.")
+    # 15 cells and two group gaps span the full 2100 between the margins.
+    gutter, sep, top, h = 14, 96, 560, 120
+    cell = (W - 300 - 2 * sep - 12 * gutter) / 15
+    step = cell + gutter
+    groups = [("SNAPSHOT · OFFSET", range(1, 6), "ok"),
+              ("SLOT GONE", range(11, 16), "lost"),
+              ("NEW SLOT", range(16, 21), "ok")]
+    x = 150
+    starts = []
+    for label, ids, kind in groups:
+        starts.append(x)
+        body.append(_t(x, top - 34, label, ACCENT if kind == "lost" else MUTED, 24, tracking=3))
+        for i in ids:
+            lost = kind == "lost"
+            dash = ' stroke-dasharray="10 9"' if lost else ""
+            edge = ACCENT if lost else LINE
+            body += [
+                f'<rect x="{x:.1f}" y="{top}" width="{cell:.1f}" height="{h}" rx="6" '
+                f'fill="{PAPER if lost else PANEL}" stroke="{edge}" stroke-width="{3 if lost else 2}"{dash}/>',
+                # gap numerals in brass: muted grey on the dark plate was the faintest text on the cover
+                _t(f"{x + cell / 2:.1f}", top + h / 2 + 12, str(i), ACCENT if lost else INK, 34, "middle"),
+            ]
+            x += step
+        x += sep - gutter
+    # the two positions that disagree, joined under the rows neither covers
+    off_x = starts[0] + 4 * step + cell
+    slot_x = starts[2]
+    rail = top + h + 50
+    body.append(f'<line x1="{off_x:.1f}" y1="{rail}" x2="{slot_x:.1f}" y2="{rail}" stroke="{ACCENT}" '
+                f'stroke-width="3" stroke-dasharray="10 9"/>')
+    body.append(_t(f"{(off_x + slot_x) / 2:.1f}", rail + 76, "never sent", ACCENT, 27, "middle"))
+    for px, label in ((off_x, "stored offset"), (slot_x, "slot starts here")):
+        body += [
+            f'<line x1="{px:.1f}" y1="{top + h + 16}" x2="{px:.1f}" y2="{top + h + 84}" stroke="{ACCENT}" '
+            f'stroke-width="4"/>',
+            _t(f"{px:.1f}", top + h + 126, label, MUTED, 27, "middle"),
+        ]
+    body += [
+        _strip_row(150, 880, W - 300, 92, "offset from the initial snapshot",
+                   "RUNNING · 11 to 15 missing · no error", accent=True),
+        _strip_row(150, 992, W - 300, 92, "offset from streaming",
+                   "FAILED · \"trying to read change stream\""),
+    ]
+    body += _foot("Kafka 4.0.0 · Kafka Connect · PostgreSQL 13, 17, 19", "pg-cdc-doctor CDC082")
+    return "".join(body)
+
+
 DIAGRAMS = {"patroni-pg18": patroni_pg18, "pgbackrest-patroni": pgbackrest_patroni,
             "lakehouse-spine": lakehouse_spine,
             "lakehouse-medallion": lakehouse_medallion,
@@ -2213,7 +2267,8 @@ DIAGRAMS = {"patroni-pg18": patroni_pg18, "pgbackrest-patroni": pgbackrest_patro
             "erasure-model": erasure_model,
             "store-choice": store_choice,
             "done-gate": done_gate,
-            "done-gate-limits": done_gate_limits}
+            "done-gate-limits": done_gate_limits,
+            "slot-gap": slot_gap}
 
 def svg_for(name: str) -> str:
     return (

@@ -79,7 +79,7 @@ The table lists the row ids the harness asserts: it looks for each id named in t
 
 **Snapshot only.** The harness waited for RUNNING, waited another 15 seconds, and read the topic. Rows 1 to 5 were there, and so were rows 16 and 20, written after the new slot was created. Rows 11 to 15 were not. The connector reported RUNNING, the state a healthy connector reports.
 
-**Streamed first.** The task went to FAILED on resume. Its trace contains `trying to read change stream starting at`; in the tool's documentation the full message reads "The connector is trying to read change stream starting at ... but this is no longer available on the server". Rows 11 to 20 never reached the topic, and this time the connector said so. A failed task is something an alert on connector state can see.
+**Streamed first.** The task went to FAILED on resume. Its trace contains `trying to read change stream starting at`; in the tool's documentation the full message reads "The connector is trying to read change stream starting at ... but this is no longer available on the server". None of the rows checked after the gap, 11 to 15, 16 and 20, reached the topic, and this time the connector said so. A failed task is something an alert on connector state can see.
 
 The tail of that message, "no longer available on the server", also appeared in a third scenario, where the slot was dropped and not created again and the connector had streamed first: the task failed at its next start. We did not measure a snapshot-only connector whose slot is simply gone.
 
