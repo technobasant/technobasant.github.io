@@ -49,8 +49,13 @@ The architecture work that can be read in full is a reference architecture for
 a B2B SaaS company leaving Postgres, a scenario common across the industry
 (https://github.com/technobasant/data-platform-architecture): the current state
 measured on a lab copy of its database, 18 decision records, a Kimball data
-model, governance and SOC 2 readiness, a cost model, and a proof of concept on
-Databricks. Its AI stage (https://github.com/technobasant/ai-platform-architecture)
+model, governance and SOC 2 readiness, a cost model, a proof of concept that
+scored Databricks and Snowflake on the same workload against weights fixed in
+advance (Databricks 93.4, Snowflake 91.8: inside the 5-point tie band, so the
+lower 36-month bill chose Snowflake), a change-data-capture migration rehearsed
+through cutover ({{ site.data.metrics.dpa_cutover.value }}) and rollback (5.8 s), one field traced from the product to the
+assistant and erased, and a one-page investment recommendation for the CTO with
+the first 90 days. Its AI stage (https://github.com/technobasant/ai-platform-architecture)
 is a usage assistant whose tenant isolation, accuracy and cost were measured on
 three models and Databricks Genie.
 
@@ -64,13 +69,18 @@ fleet; and short-text classification and alerting for a lakehouse team.
 
 Outside the day job he maintains spark-sql-kinesis
 (https://github.com/technobasant/spark-sql-kinesis), an open-source Amazon
-Kinesis source and sink for Spark 4 on AWS SDK v2; runs a multi-engine
+Kinesis source and sink for Spark 4 on AWS SDK v2, and pg-cdc-doctor
+(https://github.com/technobasant/pg-cdc-doctor), a read-only checker for the
+ways change data capture from PostgreSQL 13 to 19 fails, judged by the
+documented rules of Debezium, native logical replication or one of 13 CDC
+services; runs a multi-engine
 high-availability lab where claims are published with a reproducible test
 plan; publishes eight from-scratch reference systems, each with its method and
 measurements in the repository (LLM evaluation, a governed agent, filtered
 vector retrieval, real-time ML, exactly-once streaming, data contracts,
 progressive delivery and sharded databases), written up in the "Reference
-systems, measured" series; and builds the independent products listed below.
+systems, measured" series; and has built two products, listed with the case
+studies below.
 
 He also writes the operating model for coding agents in existing repositories
 (Cursor, Claude Code, Codex): short `AGENTS.md`, nested package rules,

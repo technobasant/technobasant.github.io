@@ -5,13 +5,40 @@
 # limits are stated. `post` is a slug; a slug that does not resolve renders
 # nothing, so check the build after renaming a post. `source` says where the
 # figure was measured: "Reference architecture" is the public reference
-# architecture for a B2B SaaS company, on a lab copy of its database.
+# architecture for a B2B SaaS company, on a lab copy of its database;
+# A finding with no write-up yet takes `case` (a case-study slug) or `url` and
+# `label` instead of `post`; swap in `post` once the write-up is published.
+
+- value: "93.4 vs 91.8"
+  claim: "Databricks against Snowflake on the same workload, scored on weights fixed before the last figure was in; inside the 5-point tie band, so the lower 36-month bill decided: Snowflake"
+  case: data-platform-architecture
+  pillar: data-platforms
+  source: "Reference architecture"
+
+- value: "23 of 120"
+  claim: "requests for another customer's data leaked when isolation was left to the prompt; run as the customer's database role, none did"
+  post: prompt-is-not-tenant-isolation
+  pillar: ai-systems
+  source: "Reference architecture"
+
+- value: "23 s / 5.8 s"
+  claim: "to move one reader from the read replica to the platform once every reconciliation check was green, and to roll it back with the same answers as before"
+  case: data-platform-architecture
+  pillar: database-lifecycle
+  source: "Reference architecture"
 
 - value: "40 → 525 ms"
   claim: "the product's p95 latency once two analysts' reports ran on its Postgres primary; moved to a read replica, 3 of 35 long reports finished"
   post: read-replica-cancelled-the-reports
   pillar: database-lifecycle
   source: "Reference architecture"
+
+- value: "RUNNING"
+  claim: "is what a Debezium 3.7.1 connector holding only its snapshot offset reported after its replication slot was created again; the five rows written in between never reached Kafka, and no error said so"
+  url: "https://github.com/technobasant/pg-cdc-doctor"
+  label: "pg-cdc-doctor, check CDC082"
+  pillar: database-lifecycle
+  source: "Open source"
 
 - value: "11 min"
   claim: "billed for a day's build and reports that took 38 seconds on Databricks' smallest SQL warehouse; 95% of it was waiting to stop"
@@ -30,12 +57,6 @@
   post: type-1-dimension-revenue-wrong-plan
   pillar: data-platforms
   source: "Lab"
-
-- value: "23 of 120"
-  claim: "requests for another customer's data leaked when isolation was left to the prompt; run as the customer's database role, none did"
-  post: prompt-is-not-tenant-isolation
-  pillar: ai-systems
-  source: "Reference architecture"
 
 - value: "p = 0.39"
   claim: "A 4.8-point eval drop that 12 changed answers out of 83 could not separate from noise"

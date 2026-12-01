@@ -1,6 +1,6 @@
 ---
 title: Résumé
-last_modified_at: 2026-11-10
+last_modified_at: 2026-12-02
 seo_title: "Basant Bhattarai — Senior Data Engineer · AI Engineer · Data & AI Architect résumé"
 eyebrow: Career
 headline: "Senior Data Engineer · AI Engineer · Data & AI Architect — 9+ years in industry."
@@ -83,8 +83,9 @@ Senior data engineer and data and AI architect with 9+ years in industry. As Sen
 
 ## Selected open source
 
-- **Reference architectures**, published in full: [data-platform-architecture](/work/data-platform-architecture/), a SaaS company leaving Postgres — the current state measured, 18 decision records, a Kimball data model, governance and SOC 2 readiness, a cost model, a proof of concept on Databricks and a CDC migration rehearsed through cutover and rollback; and [ai-platform-architecture](/work/ai-platform-architecture/), its usage assistant, with tenant isolation, accuracy and cost measured on three models and Genie.
+- **Reference architectures**, published in full: [data-platform-architecture](/work/data-platform-architecture/), a SaaS company leaving Postgres — the current state measured, 18 decision records, a Kimball data model, governance and SOC 2 readiness, a cost model, a proof of concept that scored Databricks and Snowflake on the same workload and chose Snowflake on a tie, a CDC migration rehearsed through cutover ({{ site.data.metrics.dpa_cutover.value }}) and rollback (5.8 s), and a one-page investment recommendation for the CTO; and [ai-platform-architecture](/work/ai-platform-architecture/), its usage assistant, with tenant isolation, accuracy and cost measured on three models and Genie.
 - **[spark-sql-kinesis](https://github.com/technobasant/spark-sql-kinesis)** — maintainer of a Kinesis source and sink for Spark 4.2 on AWS SDK v2, published to Maven Central; an idle shard costs one `GetRecords` call instead of a multi-second floor per batch.
+- **[pg-cdc-doctor](https://github.com/technobasant/pg-cdc-doctor)** — a read-only checker for the ways CDC from PostgreSQL 13 to 19 fails: a stalled slot that fills the disk, a failover that leaves the logical slot behind, a slot created again that skips rows. It judges each finding by the documented rules of Debezium, native logical replication or one of 13 CDC services, writes the fix SQL for review, and runs in CI as a GitHub Action; on PyPI.
 - **[evalproof](/work/evalproof/)** — LLM evaluation as measurement: judge calibration, and CI gates that fail only on drops that are both large and significant (paired McNemar, bootstrap and permutation tests), extended to agents (assertions on the tools they called) and repeated trials (pass@k, flaky cases).
 - **[governed-agent](/work/governed-agent/)** — a LangGraph and MCP agent whose answers become state only after schema, policy, grounding and, where required, a person.
 - **[distributed-db-lab](/work/distributed-db-lab/)** — Citus sharding, online rebalance and tenant isolation, measured against TimescaleDB and a replicated ClickHouse cluster.
@@ -101,7 +102,7 @@ Senior data engineer and data and AI architect with 9+ years in industry. As Sen
   </li>
   <li>
     <h3>Data platforms</h3>
-    <p>Batch and streaming ingestion, Spark/PySpark processing, Airflow orchestration, Iceberg, Hive and dbt modelling, Kubernetes capacity, contracts, lineage, and cost. Databricks: a production classifier rebuilt on a lakehouse, a proof of concept on Unity Catalog under OpenTofu, and AI/BI Genie evaluated against three models. Evidence: <a href="/work/data-platform-practice/">production platform case study</a>; <a href="/work/streaming-platform/">exactly-once streaming, measured</a>.</p>
+    <p>Batch and streaming ingestion, Spark/PySpark processing, Airflow orchestration, Iceberg, Hive and dbt modelling, Kubernetes capacity, contracts, lineage, and cost. Databricks: a production classifier rebuilt on a lakehouse, a proof of concept on Unity Catalog under OpenTofu, and AI/BI Genie evaluated against three models. Snowflake: the same dbt project run unchanged, loaders, tag-based masking and governance owned by Terraform, scored against Databricks in the same proof of concept. Evidence: <a href="/work/data-platform-practice/">production platform case study</a>; <a href="/work/streaming-platform/">exactly-once streaming, measured</a>.</p>
   </li>
   <li>
     <h3>AI engineering</h3>
