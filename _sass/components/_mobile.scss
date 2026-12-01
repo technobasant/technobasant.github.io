@@ -1,0 +1,662 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// MOBILE — the phone-only "app" layer.
+//
+// Everything here sits below the nav breakpoint, the one at which the header
+// nav is hidden and the menu button appears. At and above it nothing in this
+// file applies, so desktop renders exactly as it did before. The query is the
+// exact complement of the nav's `min-width: $nav-bp`, and `screen` keeps it out
+// of print, where the page box is narrower than the breakpoint.
+//
+// Contents, in order:
+//   1. Touch and feel      tap highlight, pressed states, 44px targets, hover
+//   2. Bottom tab bar
+//   3. Menu as a bottom sheet
+//   4. Inset grouped lists (practice, findings, work, writing)
+//   5. Page transitions    cross-document view transitions
+//
+// Motion follows _motion.scss: colour, background-color, border-color, opacity,
+// transform, translate, outline-color and box-shadow only, never `all`, and all
+// of it stops under prefers-reduced-motion.
+// ─────────────────────────────────────────────────────────────────────────────
+
+@use "nav";
+
+$phone-max: calc(#{nav.$nav-bp} - 0.02px);
+
+@mixin phone {
+  @media screen and (max-width: #{$phone-max}) {
+    @content;
+  }
+}
+
+// Off everywhere by default; the phone block below turns it on.
+.tabbar {
+  display: none;
+}
+
+@include phone {
+  :root {
+    --tabbar-h: 56px;
+    --tabbar-space: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    --sheet-r: 16px;
+    --group-r: 12px;
+    --tap: 44px;
+    // Taps get a pressed state (below), not the UA's grey flash.
+    -webkit-tap-highlight-color: transparent;
+    // Anchors and focused controls scroll clear of the tab bar.
+    scroll-padding-block-end: calc(var(--tabbar-space) + var(--sp-4));
+  }
+
+  // The footer clears the bar. Side padding is the landscape notch: the
+  // viewport meta is `viewport-fit=cover`, so the page now reaches the screen
+  // edge and the safe-area insets are ours to honour. Both are 0 in portrait.
+  body {
+    padding-block-end: var(--tabbar-space);
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+
+  // ═══ 1. Touch and feel ═════════════════════════════════════════════════════
+
+  // Pressed state for every row-like link. Background tint from tokens, 120ms.
+  :is(
+      .capability__evidence a,
+      .portfolio-proof--strip a,
+      .footer-col a,
+      .writing-groups-nav a,
+      .portfolio-contact__links a,
+      .section-more,
+      .repo__name a,
+      .repo__links a,
+      .nav-dialog .nav__link
+    ) {
+    border-radius: var(--r-md);
+    transition: background-color var(--dur-1) var(--ease-standard),
+      color var(--dur-1) var(--ease-standard);
+  }
+
+  :is(
+      .capability__evidence a,
+      .portfolio-proof--strip a,
+      .footer-col a,
+      .writing-groups-nav a,
+      .portfolio-contact__links a,
+      .section-more,
+      .repo__name a,
+      .repo__links a,
+      .nav-dialog .nav__link
+    ):active {
+    background: var(--surface-2);
+  }
+
+  // Tap targets: 44px for link lists and rows. Inline links inside running
+  // prose are exempt (WCAG 2.5.8) and stay inline.
+  .capability__evidence li {
+    display: grid;
+  }
+
+  .capability__evidence a,
+  .portfolio-proof--strip a,
+  .writing-groups-nav a,
+  .repo__name a,
+  .repo__links a,
+  .footer-col a,
+  .portfolio-contact__links a,
+  .section-more {
+    min-block-size: var(--tap);
+  }
+
+  .capability__evidence a {
+    display: flex;
+    align-items: center;
+    padding-block: var(--sp-2);
+  }
+
+  .portfolio-proof--strip a {
+    align-items: center;
+  }
+
+  .writing-groups-nav a,
+  .repo__name a,
+  .repo .repo__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  // Each jump link is now 44px tall, so the row gap that separated 20px lines
+  // is no longer needed.
+  .writing-groups-nav {
+    row-gap: 0;
+  }
+
+  // The menu rows carry a hairline; a radius would curl its ends.
+  .nav-dialog .nav__link {
+    border-radius: 0;
+  }
+
+  // `.footer-col a` is already inline-flex; this only lifts the 36–40px floor
+  // that applies between 30rem and the breakpoint.
+  .footer-col a {
+    min-block-size: var(--tap);
+  }
+
+  // The public samples under each engagement are a list of links, one per row.
+  .engagement-card__samples a {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--tap);
+    border-radius: var(--r-md);
+    transition: background-color var(--dur-1) var(--ease-standard);
+  }
+
+  .engagement-card__samples a:active {
+    background: var(--surface-2);
+  }
+
+  // A release tag in a no-wrap span, and an option name in a finding, are long
+  // unbreakable words; at 320px on /open-source/ they pushed the whole page to
+  // 368px wide. Let those two, and only those, wrap.
+  .repo__meta span a {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .repo__finding {
+    overflow-wrap: anywhere;
+  }
+
+  // Hover must not stick after a tap. Touch has no hover, so anything that
+  // moves, re-tints a card or underlines under `:hover` is put back. Keyboard
+  // focus is untouched.
+  @media (hover: none) {
+    .post-card:hover,
+    .case-card:hover {
+      background: var(--surface-1);
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-1);
+      transform: none;
+    }
+
+    .case-card--portfolio:hover {
+      background: transparent;
+      border-color: var(--line);
+      box-shadow: none;
+    }
+
+    .post-card:hover .post-card__title a,
+    .case-card:hover .post-card__title a {
+      color: var(--ink-1);
+    }
+
+    .post-card:hover .post-card__open,
+    .post-card:focus-within .post-card__open,
+    .case-card:hover .case-card__open {
+      color: var(--ink-3);
+      transform: none;
+    }
+
+    .portfolio-proof--strip a:hover span,
+    .footer-col a:hover {
+      text-decoration: none;
+    }
+
+    .findings a:hover {
+      background: transparent;
+    }
+  }
+
+  // ═══ 2. Bottom tab bar ═════════════════════════════════════════════════════
+
+  .tabbar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 40;
+    padding-block-end: env(safe-area-inset-bottom);
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    // Same glass as .site-header.
+    background: color-mix(in oklab, var(--surface-0) 82%, transparent);
+    border-block-start: 1px solid var(--line);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .tabbar {
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      backdrop-filter: blur(14px) saturate(1.4);
+    }
+  }
+
+  .tabbar__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-inline-size: 0;
+    min-block-size: var(--tabbar-h);
+    padding-block: var(--sp-1);
+    color: var(--ink-3);
+    text-decoration: none;
+    transition: color var(--dur-1) var(--ease-standard);
+  }
+
+  // Material 3 style indicator: the pill sits behind the icon only.
+  .tabbar__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 56px;
+    block-size: 28px;
+    border-radius: 14px;
+    transition: background-color var(--dur-1) var(--ease-standard);
+  }
+
+  .tabbar__label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .tabbar__link[aria-current="page"] {
+    color: var(--ink-1);
+  }
+
+  .tabbar__link[aria-current="page"] .tabbar__label {
+    font-weight: 650;
+  }
+
+  .tabbar__link[aria-current="page"] .tabbar__icon {
+    background: var(--accent-tint);
+  }
+
+  .tabbar__link:active .tabbar__icon {
+    background: var(--surface-3);
+  }
+
+  .tabbar__link[aria-current="page"]:active .tabbar__icon {
+    background: color-mix(in oklab, var(--accent) 28%, transparent);
+  }
+
+  // Inset ring: the cells touch the screen edge, so an outset ring is clipped.
+  .tabbar__link:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -4px;
+    border-radius: var(--r-md);
+  }
+
+  // ═══ 3. Menu as a bottom sheet ═════════════════════════════════════════════
+  // CSS only. The dialog, its focus trap and its open/close JS are unchanged.
+
+  .nav-dialog {
+    inset-block: auto 0;
+    inset-inline: 0;
+    height: auto;
+    max-height: none;
+    max-block-size: 85dvh;
+    padding-block-start: var(--sp-5);
+    padding-block-end: calc(var(--sp-5) + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(circle at 88% 0%, var(--accent-tint), transparent 14rem),
+      var(--surface-1);
+    border-start-start-radius: var(--sheet-r);
+    border-start-end-radius: var(--sheet-r);
+    border-block-start: 1px solid var(--line);
+    overscroll-behavior: contain;
+  }
+
+  // Grabber. Absolute so it is not a grid item and does not claim a row.
+  .nav-dialog::before {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--sp-2);
+    inset-inline-start: 50%;
+    inline-size: 36px;
+    block-size: 5px;
+    border-radius: var(--r-full);
+    background: var(--line-control);
+    translate: -50% 0;
+    pointer-events: none;
+  }
+
+  // Dim the page behind. --accent-on is near-black in both themes, so this is a
+  // scrim in light as well as dark; --surface-0 would wash light mode out.
+  .nav-dialog::backdrop {
+    background: color-mix(in oklab, var(--accent-on) 62%, transparent);
+  }
+
+  // A sheet's links are a list, not a poster: smaller than the full-screen
+  // drawer they replace, still well above 44px.
+  .nav-dialog nav {
+    padding-block: var(--sp-3);
+    font-size: clamp(1.5rem, 7vw, 2rem);
+  }
+
+  .nav-dialog .nav__link {
+    min-block-size: 3.5rem;
+    padding-block: var(--sp-3);
+    font-size: clamp(1.5rem, 7vw, 2rem);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-dialog {
+      translate: 0 100%;
+      opacity: 1;
+      transition: translate 220ms var(--ease-out),
+        overlay 220ms var(--ease-out) allow-discrete,
+        display 220ms var(--ease-out) allow-discrete;
+    }
+
+    .nav-dialog[open] {
+      translate: 0 0;
+      opacity: 1;
+    }
+
+    @starting-style {
+      .nav-dialog[open] {
+        translate: 0 100%;
+        opacity: 1;
+      }
+    }
+  }
+
+  // ═══ 4. Inset grouped lists ════════════════════════════════════════════════
+  // iOS Settings style: a --surface-1 group, 12px radius, 1px hairlines between
+  // rows, inset by the page gutter (the lists already sit inside .wrap). A row
+  // whose whole surface is one link ends in a chevron.
+
+  :is(.capability-list, .portfolio-findings .findings, .portfolio-work__list--index) {
+    overflow: hidden;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: var(--group-r);
+  }
+
+  // Trailing chevron, drawn with borders so it follows currentColor-free tokens.
+  %chevron {
+    content: "";
+    position: absolute;
+    inset-inline-end: var(--sp-4);
+    inset-block-start: 50%;
+    inline-size: 8px;
+    block-size: 8px;
+    border-block-start: 2px solid var(--ink-3);
+    border-inline-end: 2px solid var(--ink-3);
+    translate: 0 -50%;
+    rotate: 45deg;
+    pointer-events: none;
+  }
+
+  // ── Practice rows (homepage) ──
+  // The number gutter goes: the index becomes a small label above the title and
+  // the content takes the full row.
+  .capability {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-2);
+    padding: var(--sp-4);
+    border-block-end: 1px solid var(--line);
+  }
+
+  .capability:last-child {
+    border-block-end: 0;
+  }
+
+  .capability__index {
+    font-weight: 600;
+    letter-spacing: var(--ls-label);
+  }
+
+  .capability__copy p {
+    margin-block-start: var(--sp-2);
+  }
+
+  .capability__evidence {
+    grid-column: 1;
+    gap: var(--sp-1);
+    margin-block-start: var(--sp-2);
+  }
+
+  // ── Findings ledger (homepage) ──
+  .portfolio-findings .findings a {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-1);
+    padding: var(--sp-4);
+    padding-inline-end: calc(var(--sp-4) + 1.5rem);
+    min-block-size: var(--tap);
+    border-block-end: 1px solid var(--line);
+    transition: background-color var(--dur-1) var(--ease-standard);
+  }
+
+  .portfolio-findings .findings li:last-child a {
+    border-block-end: 0;
+  }
+
+  .portfolio-findings .findings a::after {
+    @extend %chevron;
+  }
+
+  .portfolio-findings .findings a:active {
+    background: var(--surface-2);
+  }
+
+  // The row is flush with the group edge, which clips an outset ring.
+  .portfolio-findings .findings a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  // ── Work index ──
+  .portfolio-work__list--index {
+    margin-block-start: var(--sp-4);
+  }
+
+  // The card was only linked through its title (the stretch pseudo-element is
+  // bounded by the title's positioned box). Un-position the children so the
+  // link covers the whole surface, as it does on .post-card.
+  .case-card > :not(.case-card__index) {
+    position: static;
+    z-index: auto;
+  }
+
+  // The 2.25rem number gutter goes here too: one column, the index a small
+  // label above the badge, so the title and the case's figures get the width.
+  .case-card--portfolio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+
+  .case-card--portfolio :is(
+      .case-card__index,
+      .badge,
+      .post-card__title,
+      .case-card__role,
+      .case-card__hook,
+      .case-card__metrics,
+      .case-card__stack,
+      .case-card__thumb,
+      .post-card__tags,
+      .case-card__open,
+      .post-card__meta > span:last-child
+    ) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .case-card--portfolio {
+    margin-inline: 0;
+    padding: var(--sp-4);
+    padding-inline-end: calc(var(--sp-4) + 1.5rem);
+    border-block-end: 1px solid var(--line);
+    transition: background-color var(--dur-1) var(--ease-standard);
+  }
+
+  .case-card--portfolio:last-child {
+    border-block-end: 0;
+  }
+
+  .case-card--portfolio::after {
+    @extend %chevron;
+  }
+
+  .case-card--portfolio .case-card__open {
+    display: none;
+  }
+
+  .case-card--portfolio:has(a:focus-visible) {
+    outline-offset: -3px;
+  }
+
+  // ── Writing index ──
+  // Group headers are rows inside the one list, so each post row carries its
+  // own hairline, and the first and last row of a group carry the corners.
+  .writing-feed {
+    border-block-start: 0;
+  }
+
+  .writing-feed > .writing-group {
+    border-block-end: 0;
+    padding-block: var(--sp-6) var(--sp-3);
+  }
+
+  .writing-feed > .writing-group:first-child {
+    padding-block-start: var(--sp-2);
+  }
+
+  .writing-feed > li:not(.writing-group) {
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-block-end: 0;
+  }
+
+  .writing-feed > .writing-group + li {
+    border-start-start-radius: var(--group-r);
+    border-start-end-radius: var(--group-r);
+  }
+
+  .writing-feed > li:not(.writing-group):last-child,
+  .writing-feed > li:not(.writing-group):has(+ .writing-group) {
+    border-block-end: 1px solid var(--line);
+    border-end-start-radius: var(--group-r);
+    border-end-end-radius: var(--group-r);
+  }
+
+  // While a search or filter is live the group headers hide and the hits read
+  // as one ranked list, so the first-and-last rule above no longer holds:
+  // every visible row becomes its own small group.
+  .page--writing.is-filtering .writing-feed {
+    display: grid;
+    gap: var(--sp-3);
+  }
+
+  .page--writing.is-filtering .writing-feed > li:not(.writing-group) {
+    border-block-end: 1px solid var(--line);
+    border-radius: var(--group-r);
+  }
+
+  // The desktop row bleeds past the column by a gutter and draws its own
+  // hairline and radius; inside a group the <li> owns all three.
+  .writing-feed .post-card {
+    margin-inline: 0;
+    padding: var(--sp-4);
+    padding-inline-end: calc(var(--sp-4) + 1.5rem);
+    border-block-end: 0;
+    border-radius: inherit;
+    transition: background-color var(--dur-1) var(--ease-standard);
+  }
+
+  // As with the case cards: the children were positioned, which bounded the
+  // link's stretch pseudo-element to the title. Un-positioned, the whole row
+  // is the link. Nothing else in a post card is interactive (tags are spans).
+  .writing-feed .post-card > :not(.post-card__index) {
+    position: static;
+    z-index: auto;
+  }
+
+  .writing-feed .post-card::after {
+    @extend %chevron;
+  }
+
+  .writing-feed .post-card__open {
+    display: none;
+  }
+
+  .writing-feed .post-card:has(a:focus-visible) {
+    outline-offset: -3px;
+  }
+
+  // Pressed: tint on rows (`.writing-feed .post-card:hover` would otherwise
+  // out-rank a plain `:active` under (hover: none)).
+  .writing-feed .post-card:active,
+  .writing-feed .post-card:hover:active,
+  .case-card--portfolio:active,
+  .case-card--portfolio:hover:active {
+    background: var(--surface-2);
+  }
+
+  @media (hover: none) {
+    .writing-feed .post-card:hover {
+      background: transparent;
+    }
+  }
+
+  // Free-standing cards (related posts, related cases, tag pages) press in.
+  @media (prefers-reduced-motion: no-preference) {
+    .post-card:not(.writing-feed .post-card):active,
+    .case-card:not(.case-card--portfolio):active {
+      transform: scale(0.98);
+    }
+  }
+
+  .post-card:not(.writing-feed .post-card):active,
+  .case-card:not(.case-card--portfolio):active {
+    background: var(--surface-2);
+  }
+
+  .post-card,
+  .case-card {
+    transition-duration: var(--dur-1);
+  }
+
+  // ═══ 5. Page transitions ═══════════════════════════════════════════════════
+  // Cross-document view transitions. Progressive enhancement: browsers without
+  // support navigate as before. The header and tab bar are named so they stay
+  // put while the page between them changes.
+
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+
+    .site-header {
+      view-transition-name: site-header;
+    }
+
+    .tabbar {
+      view-transition-name: tabbar;
+    }
+
+    ::view-transition-old(root) {
+      animation: mobile-page-out 180ms var(--ease-standard) both;
+    }
+
+    ::view-transition-new(root) {
+      animation: mobile-page-in 220ms var(--ease-out) both;
+    }
+  }
+}
+
+@keyframes mobile-page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes mobile-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

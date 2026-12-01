@@ -2,7 +2,7 @@
 <html lang="{{ site.lang | default: 'en' }}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {%- comment -%} Light first, matching the bootstrap below: `color-scheme` is read
 before CSS lands and decides scrollbars and form controls, so listing dark first
 told the UA to paint dark chrome for a light-first site. {%- endcomment %}
@@ -64,6 +64,7 @@ if(m)m.setAttribute('content',t==='dark'?'#0d0f12':'#fbfaf8');})();
   </main>
 
   {% include footer.html %}
+  {% include tabbar.html %}
 
   <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 </body>
