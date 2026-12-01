@@ -766,11 +766,11 @@ sf_erasure_time_travel:
 sf_bi_speed:
   value: "7.83 s"
   label: "the slowest BI report's median on the smallest Snowflake warehouse with eight analysts at once; 1.78 s with two"
-  method: "the four queries the BI tool runs today, on the company's data at today's scale (31.5 million events); an X-Small warehouse with one cluster on Snowflake Enterprise 10.42, result cache off; every statement found in the query history, none from the cache, none queued"
+  method: "the four queries the BI tool runs today, on the company's data at today's scale (31.5 million events); an X-Small Gen2 warehouse with one cluster on Snowflake Enterprise 10.42, result cache off; every statement found in the query history, none from the cache, none queued"
   scope: "independent"
   source: "data-platform-architecture (2026)"
   window: "measured Nov 2026"
-  context: "Databricks' smallest warehouse ran the same set in 2.82 s at the slowest with eight analysts. Not like for like on hardware; at 7.8 s the dashboards stay usable but are no longer interactive."
+  context: "Databricks' smallest warehouse ran the same set in 2.82 s at the slowest with eight analysts, at $3.64 an hour against Snowflake's $5.27. Not like for like on hardware; at 7.8 s the dashboards stay usable but are no longer interactive."
 
 sf_terraform_coverage:
   value: "8 of 8"
@@ -782,13 +782,13 @@ sf_terraform_coverage:
   context: "On Databricks the mask function had no resource and needed a SQL step between two applies; on Snowflake the policy body is a resource."
 
 sf_day_credits:
-  value: "0.0195 credits"
-  label: "for one day's build and reports on the smallest Snowflake warehouse: 10 s of work, 70 s awake with a 60-second auto-suspend, 85% of it the wait"
-  method: "Snowflake Enterprise 10.42, an X-Small warehouse started from suspended at the top of an hour; the daily build (350,000 events, three days of the usage mart, the contract check) and the four reports by two analysts; uptime from the warehouse's statement history plus the auto-suspend, at 1 credit an hour"
+  value: "0.0264 credits"
+  label: "for one day's build and reports on the smallest Snowflake warehouse: 10 s from first statement to last, 70 s awake with a 60-second auto-suspend, 85% of it the wait"
+  method: "Snowflake Enterprise 10.42, an X-Small Gen2 warehouse started from suspended at the top of an hour; the daily build (350,000 events, three days of the usage mart, the contract check) and the four reports by two analysts; uptime from the warehouse's statement history plus the auto-suspend, at 1.35 credits an hour, the rate the billing tables also give"
   scope: "independent"
   source: "data-platform-architecture (2026)"
   window: "measured Nov 2026"
-  context: "$0.08 at the Enterprise price in AWS EU Dublin. The same day on Databricks was billed 0.743 DBU, 95% of it waiting for a 10-minute auto-stop: the idle timeout sets the bill on both."
+  context: "$0.10 at the Enterprise price in AWS EU Dublin. The same day on Databricks was billed 0.743 DBU, 95% of it waiting for a 10-minute auto-stop: the idle timeout sets the bill on both."
 
 dsl_dbt_snowflake:
   value: "11, 46, 3"
