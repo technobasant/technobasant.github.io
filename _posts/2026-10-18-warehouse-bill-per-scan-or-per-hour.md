@@ -3,7 +3,7 @@ title: "Per scan or per hour: the number that decides an analytics bill"
 seo_title: "Snowflake vs Databricks vs BigQuery vs Athena cost: the per-scan break-even"
 description: "Per-scan billing beats per-hour warehouses until an hour of compute scans about 1.4 to 3.4 TB. The break-even from list prices, and how to find your own number."
 date: 2026-10-18 18:00:00 +0545
-last_modified_at: 2026-10-19
+last_modified_at: 2026-12-01
 type: essay
 pillar: data-platforms
 tags:
@@ -59,7 +59,7 @@ Put on one axis, the comparison comes down to a single number: how many terabyte
 
 This comes from the cost model in [data-platform-architecture v0.1.0](https://github.com/technobasant/data-platform-architecture/tree/v0.1.0), a reference architecture for a SaaS data platform whose other decisions are each backed by measurements in public labs. The cost model is not one of those measurements. It is arithmetic on on-demand list prices, retrieved from each vendor's own pricing page on 18 October 2026, for AWS us-east-1 (BigQuery: US multi-region). Every price, its source and the quoted line are in [`cost/prices.yml`](https://github.com/technobasant/data-platform-architecture/blob/v0.1.0/cost/prices.yml).
 
-*Updated 19 October 2026:* the repository has since become a reference architecture for one company, whose data must stay in one EU region and whose requirements need Snowflake Enterprise. Re-priced for AWS EU (Ireland) at those editions, a medium engine-hour costs $15.60 to $21.84 and the line against Athena moves to 3.1–4.4 TB; the arithmetic below, on the first version's US prices, is unchanged as arithmetic.
+*Updated 19 October 2026, re-priced 1 December 2026:* the repository has since become a reference architecture for one company, whose data must stay in one EU region and whose requirements need Snowflake Enterprise. Re-priced for AWS EU (Ireland) at those editions, on Snowflake's Gen2 warehouses (the default for a new warehouse, 5.4 credits an hour for a Medium where Gen1 uses 4), a medium engine-hour costs $21.06 to $28.08 and the line against Athena moves to 4.2–5.6 TB; the arithmetic below, on the first version's US prices, is unchanged as arithmetic.
 
 ## The break-even
 
