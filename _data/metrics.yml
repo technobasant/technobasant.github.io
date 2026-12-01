@@ -845,21 +845,21 @@ dpa_cdc_lag:
   context: "Median 0.58 s. With capture killed mid-batch and restarted, 0 of 10,579 changes were lost; the re-sent duplicates were removed by log position. Measures the platform's side of the stream, not a managed service's throughput."
 
 dpa_cutover:
-  value: "27 s"
-  label: "to move one reader from the read replica to the platform, from the decision to its first report answered, with every reconciliation check green; rolling it back took 6.6 s"
+  value: "23 s"
+  label: "to move one reader from the read replica to the platform, from the decision to its first report answered, with every reconciliation check green; rolling it back took 5.8 s"
   method: "three reports over 90 days answered by the replica and by the platform while the product kept writing; before the switch, rows per table, events per day and invoice totals per month to the cent reconciled up to a fixed time"
   scope: "independent"
   source: "data-platform-architecture (2026)"
-  window: "measured Nov 2026"
-  context: "Times the work around the switch, not the 10 working days of side-by-side running the plan requires before a reader moves. The reconciliation ran in 10 s and caught both errors put into it on purpose: one cent on one invoice and one missing event."
+  window: "measured Dec 2026"
+  context: "Times the work around the switch, not the 10 working days of side-by-side running the plan requires before a reader moves. The reconciliation ran in 8.6 s and caught both errors put into it on purpose: one cent on one invoice and one missing event."
 
 dpa_slot_loss:
-  value: "113 s"
+  value: "100 s"
   label: "from recreating a lost replication slot to a green reconciliation, re-copying 31.2 million rows; every row's current state came back, none of the 20 versions made and replaced during the 3-minute gap did"
   method: "the slot dropped while capture was stopped and the product kept writing; recreated, the tables re-copied, capture resumed and the reconciliation run"
   scope: "independent"
   source: "data-platform-architecture (2026)"
-  window: "measured Nov 2026"
+  window: "measured Dec 2026"
   context: "The gap's 30 deletes were dated at the re-copy, 150 s after they happened. A stopped slot held back 3.65 MB of log a minute at the product's rate, about 98 hours to the storage alert per 100 GiB free: the alert is what keeps a slot from being lost."
 
 # ── platform-deployments (open source, 2026) ────────────────────────────────

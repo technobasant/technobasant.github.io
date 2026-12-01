@@ -282,7 +282,7 @@ data-platform-architecture:
       note: "Reports slow the product or are cancelled: 3 of 35 finished on the replica; a reports-only replica with a long delay is the stopgap (0001)."
     - name: "Capture"
       tech: ["CDC", "S3 files"]
-      note: "Every change from the log, 1.1 s at peak and none lost in a crash; one reader cut over in 27 s, rolled back in 6.6 s (0002); files immutable, loads by key (0003)."
+      note: "Every change from the log, 1.1 s at peak and none lost in a crash; one reader cut over in 23 s, rolled back in 5.8 s (0002); files immutable, loads by key (0003)."
     - name: "Record"
       tech: ["Delta", "Iceberg"]
       note: "An open format in the client's bucket (0006); restorable for 7 days (0015)."
@@ -291,10 +291,10 @@ data-platform-architecture:
       note: "A Type 2 star reconciled to Stripe (0007); contracts in producers' CI (0013)."
     - name: "Govern"
       tech: ["tags", "row filters"]
-      note: "Masking follows the classification tag, owned by Terraform; erasure within 15 days (0011, 0012)."
+      note: "Masking follows the classification tag, owned by Terraform; an erased row beyond the customer's recovery in 14 days and anyone's in 21, and one e-mail address traced through every copy (0011, 0012)."
     - name: "Choose"
       tech: ["PoC", "cost model"]
-      note: "Databricks or Snowflake, by criteria fixed before the proof of concept; both halves are measured (0005)."
+      note: "Snowflake, on a tie under criteria fixed before the proof of concept, by the lower bill at 36 months (0005)."
 
 ai-platform-architecture:
   label: "The usage assistant: the path a customer's question takes, and the decision behind each step"
