@@ -7,7 +7,7 @@ Live: [basantbhattarai.com.np](https://basantbhattarai.com.np)
 
 - Authority over decoration — outcomes and ownership, not tool laundry lists
 - ClickHomes appears only under **Work** (`/projects/`)
-- Consulting availability is on **About** only — not the landing page
+- Consulting scope and availability live on **/hire/**, from `_data/availability.yml`; no fees anywhere on the site
 - CV source of truth: `cv/` (local copy of `realestate/cv/`; not committed, because this repo is public and the seeds carry employer detail)
 - Job apply agent (standalone): `/Users/basant/personal_projects/job-apply-agent`
 

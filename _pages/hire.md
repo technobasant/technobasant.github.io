@@ -1,6 +1,6 @@
 ---
 title: Work with me
-last_modified_at: 2026-11-10
+last_modified_at: 2026-12-01
 seo_title: "Data & AI Architecture Consulting — Basant Bhattarai"
 eyebrow: "Consulting, contract or full-time"
 headline: "Data and AI architecture across the whole platform: reviewed, chosen and built."
@@ -26,6 +26,8 @@ Each one ends in written deliverables you keep, and in a full-time role it is th
   <h3>{{ e.title }}</h3>
   {%- if e.for %}<p class="engagement-card__for">{{ e.for }}</p>{% endif %}
   <p>{{ e.blurb }}</p>
+  {%- if e.shape %}<p class="engagement-card__terms"><strong>How it runs.</strong> {{ e.shape }}</p>{% endif %}
+  {%- if e.accepted %}<p class="engagement-card__terms"><strong>Done when.</strong> {{ e.accepted }}</p>{% endif %}
   {%- if e.samples %}
   <ul class="engagement-card__samples" aria-label="Public samples">
     {%- for s in e.samples %}
@@ -36,6 +38,17 @@ Each one ends in written deliverables you keep, and in a full-time role it is th
 </article>
 {% endfor %}
 </div>
+
+## Where most engagements start
+
+A company that has not yet decided to build usually starts with a three-week assessment. It answers one question: should analytics move off the product database, onto what, in what order and at what monthly cost, and what would a proof of concept have to show before anyone signs a contract?
+
+- **What you provide.** An hour each with the CTO, finance, the data lead, security and product engineering; read access to the database's statistics and slow-query log, the BI tool's query log and the cloud bill. No customer data.
+- **What you keep.** Everything is written in your repository from day one: the current state measured from the logs, requirements with targets, the options and a cost model you can change, decision records, a risk register with owners, a roadmap, the proof-of-concept plan with its scoring rule, and a one-page recommendation.
+- **How it ends.** Your owner presents the recommendation to the CTO, and I answer only what they cannot.
+- **What it leaves out.** The proof of concept itself, building or migrating anything, and vendor negotiation.
+
+[The full scope, with its risks](https://github.com/technobasant/data-platform-architecture/blob/main/docs/18-first-assessment.md) · [what it produces, worked end to end](/work/data-platform-architecture/)
 
 ## Availability
 
