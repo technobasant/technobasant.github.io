@@ -23,7 +23,7 @@ recommended:
     why: "Delivered project: the managed-or-self-run rule and failover tested on a fleet."
   - url: /hire/
     title: "Work with me"
-    why: "Engagements, what each hands over, and a public sample of each deliverable."
+    why: "Engagements: what each hands over, how it runs, when it is done, and a public sample of each; most start with a three-week assessment."
   - url: /work/governed-ai-delivery/
     title: "Turning model output into product state you can audit"
     why: "Product agents: typed state, provenance, evaluation, review, fallback."

@@ -148,7 +148,7 @@ Last updated {{ site.data.availability.updated | date: "%Y-%m-%d" }}.
 
 Consulting and contract engagements:
 {% for e in site.data.availability.engagements %}
-- {{ e.title }} — {{ e.blurb }}
+- {{ e.title }} — {{ e.blurb }}{% if e.shape %} How it runs: {{ e.shape }}{% endif %}{% if e.accepted %} Done when: {{ e.accepted }}{% endif %}
 {%- endfor %}
 
 Work declined:
