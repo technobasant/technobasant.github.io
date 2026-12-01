@@ -224,7 +224,7 @@ repos:
     industry: the current state measured on a lab copy of its database, options priced in its EU region, a
     staged target, data contracts, migration, a data model, governance and SOC 2 readiness, 18 decision
     records, a proof of concept on Databricks and Snowflake, and a change-data-capture migration rehearsed through cutover and
-    rollback.'
+    rollback, and one e-mail address traced through every copy and erased.'
   finding: 'With reports on the product''s primary, its p95 latency went from 40 to 525 ms; on the read replica,
     3 of 35 long report runs finished. On Databricks, a day''s build and reports took 38 s and were billed for 11
     minutes awake.'
@@ -234,9 +234,9 @@ repos:
   - Python
   license: Apache-2.0
   release:
-    tag: v0.7.0
+    tag: v0.8.0
     date: '2026-12-01'
-    url: https://github.com/technobasant/data-platform-architecture/releases/tag/v0.7.0
+    url: https://github.com/technobasant/data-platform-architecture/releases/tag/v0.8.0
   ci:
     conclusion: success
     url: https://github.com/technobasant/data-platform-architecture/actions/workflows/ci.yml
