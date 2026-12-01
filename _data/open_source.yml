@@ -262,6 +262,28 @@ repos:
   ci:
     conclusion: success
     url: https://github.com/technobasant/data-stack-lab/actions/workflows/ci.yml
+- name: pg-cdc-doctor
+  url: https://github.com/technobasant/pg-cdc-doctor
+  pillar: database-lifecycle
+  what: A read-only checker for PostgreSQL 13 to 18 that lists what will stop a Debezium or pgoutput
+    consumer from starting or keeping up, with stable finding IDs, failover readiness on a primary and a
+    standby, and a Debezium connector file compared with the live database.
+  finding: 'A session with default_transaction_read_only on still creates a replication slot and runs ALTER
+    SYSTEM on PostgreSQL 13 to 18, so the tool also allowlists every function it calls. 78 scenarios pass on
+    each version.'
+  package:
+    name: PyPI
+    url: https://pypi.org/project/pg-cdc-doctor/
+  languages:
+  - Python
+  license: Apache-2.0
+  release:
+    tag: v0.1.0
+    date: '2026-12-01'
+    url: https://github.com/technobasant/pg-cdc-doctor/releases/tag/v0.1.0
+  ci:
+    conclusion: success
+    url: https://github.com/technobasant/pg-cdc-doctor/actions/workflows/ci.yml
 - name: distributed-db-lab
   url: https://github.com/technobasant/distributed-db-lab
   pillar: database-lifecycle
