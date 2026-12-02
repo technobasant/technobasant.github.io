@@ -1,0 +1,14 @@
+# Evidence callout for _posts/2026-10-03-removing-static-aws-keys-spark-trino-irsa.md,
+# under "A crash with a clock in it". Figures are the post's own: the first metric from
+# the section's opening paragraph ("Four crashes, all between 6h49m and 6h59m after
+# driver start", both production regions) and the Boundary note (6h49m–6h59m across four
+# crashes); the second from the section's last paragraph ("zero occurrences ... in either
+# region in the following 16 hours"). The method line is the Boundary note's wording.
+label: "When the streaming jobs crashed, and what followed the fix"
+metrics:
+  - value: "6h49m–6h59m"
+    label: "after driver start: four crashes with Connection pool shut down, in both production regions"
+    tone: danger
+  - value: "0 occurrences"
+    label: "of Connection pool shut down in either region in the 16 hours after the fix deployed; every job passed its first predicted crash point at about 6h50m, and most passed a second"
+method: "Field observations from one migration across a few clusters, in August and September 2026, not a lab benchmark: the four crashes and the 16-hour window come from production logs recorded in commit messages and an incident write-up at the time. That window is short."

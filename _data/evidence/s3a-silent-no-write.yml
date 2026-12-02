@@ -1,0 +1,17 @@
+# Evidence callout for _posts/2026-10-03-spark-4-s3a-committer-wrote-nothing.md, after the
+# two opening paragraphs. Figures and wording are the post's own: "read 9,029 records ...
+# reported every micro-batch as successful, and wrote nothing", "The stage counters said 25
+# rows had been written", "65 incomplete multipart uploads at the final table paths ...
+# invisible to aws s3 ls, still there a day later", and the Boundary note (staging
+# deployment before the fix; "about an hour of bad writes, still pending a day later").
+label: "What the Spark 4.2 streaming job did on staging before the fix"
+metrics:
+  - value: "9,029"
+    label: "records read from Kinesis; every micro-batch was reported as successful"
+  - value: "0 objects"
+    label: "written, while the stage counters said 25 rows had been written"
+    tone: danger
+  - value: "65"
+    label: "incomplete multipart uploads at the final table paths, invisible to aws s3 ls, still there a day later"
+    tone: danger
+method: "The staging deployment before the fix: Spark 4.2 with Hadoop 3.5.0 and AWS SDK v2, about an hour of bad writes, still pending a day later. No task failed and no batch failed."

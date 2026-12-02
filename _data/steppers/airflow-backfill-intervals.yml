@@ -1,0 +1,92 @@
+# Mechanism stepper for _posts/2026-10-18-airflow-3-daily-no-data-interval.md, under
+# "A high-water mark remembers how far, not what" and "Airflow 3 changed what @daily
+# means". Every caption, label and figure is the post's own wording or number: the
+# newest-first backfill (30 September's 3,076 events kept, 86,432 lost, 96.56%, 30 green
+# runs), the data-interval model (lost 0 in the first three backfills), and Airflow 3's
+# default @daily (CronTriggerTimetable, empty range, 0 of 89,508 events, lost 89,508
+# (100%), 1 September's 2,996 arrivals, 72 events from 1 October). Authoring rules: see
+# replica-conflict.yml and _includes/stepper.html.
+title: "What each incremental load sees in a backfill"
+caption: "September, 89,508 distinct events, one run per day, each table compared with every event that actually arrived."
+nodes:
+  - { id: run, label: "Run", sub: "one per day" }
+  - { id: filter, label: "Filter", sub: "what picks the batch" }
+  - { id: table, label: "Table", sub: "scored against the truth" }
+edges:
+  - { from: run, to: filter }
+  - { from: filter, to: table }
+counters:
+  - { id: mark, label: "Mark in the table" }
+  - { id: loaded, label: "Loaded" }
+  - { id: lost, label: "Lost" }
+scenarios:
+  - label: "Arrival mark, backfilled newest day first"
+    tab: "Arrival mark"
+    tab_short: "Mark"
+    setting: "received_at > the newest arrival already loaded; the month run newest day first"
+    steps:
+      - caption: "The first run processes 30 September. A high-water mark records how far the table has got, not which days it has seen."
+        active: [run, filter, table]
+        nodes:
+          run: { state: ok, text: "30 September" }
+          table: { state: ok, text: "3,076 events" }
+        counters:
+          mark: "30 September"
+          loaded: "3,076 events"
+      - caption: "Any day processed after a later one falls below the mark and is skipped without an error."
+        active: [run, filter]
+        nodes:
+          run: { state: ok, text: "green" }
+          filter: { state: danger, text: "below the mark" }
+      - caption: "Both watermark models kept only the first day they processed, 30 September's 3,076 events, and skipped everything below it. That is 96.56% of the month gone, with 30 green runs."
+        active: [run, filter, table]
+        nodes:
+          run: { state: ok, text: "30 of 30 green" }
+          table: { state: danger, text: "96.56% gone" }
+        counters:
+          lost: "86,432 (96.56%)"
+  - label: "Data interval, in any order"
+    tab: "Data interval"
+    tab_short: "Interval"
+    setting: "received_at inside this run's data interval, with a replacing write"
+    steps:
+      - caption: "Each run asks for its own window and nothing else, so order does not matter."
+        active: [run, filter]
+        nodes:
+          filter: { state: ok, text: "its own window" }
+      - caption: "land and the model both replace by key, so a re-run is harmless."
+        active: [filter, table]
+        nodes:
+          table: { state: ok, text: "replaced by key" }
+      - caption: "The data-interval model lost nothing in all three of those backfills: in order, with the 10 September file landing late and the 10th re-run, and newest day first."
+        active: [run, filter, table]
+        nodes:
+          run: { state: ok, text: "green" }
+          table: { state: ok, text: "nothing lost" }
+        counters:
+          lost: "0"
+  - label: "Airflow 3's default @daily"
+    tab: "Default @daily"
+    tab_short: "@daily"
+    setting: "schedule=\"@daily\" on Airflow 3.3; the data-interval model, 30 runs"
+    steps:
+      - caption: "In Airflow 3 the same string becomes a CronTriggerTimetable, because [scheduler] create_cron_data_intervals now defaults to False. A trigger timetable fires at the cron time and has no interval: data_interval_start and data_interval_end are both the moment it fired."
+        active: [run]
+        nodes:
+          run: { state: warn, text: "start = end" }
+      - caption: "For the window-based model that means received_at >= midnight and received_at < midnight. That is an empty range."
+        active: [run, filter]
+        nodes:
+          filter: { state: danger, text: "empty range" }
+      - caption: "All 30 runs succeeded and the table received nothing: it loaded 0 of 89,508 events."
+        active: [run, filter, table]
+        nodes:
+          run: { state: ok, text: "30 of 30 green" }
+          table: { state: danger, text: "nothing" }
+        counters:
+          loaded: "0 of 89,508 events"
+          lost: "89,508 (100%)"
+      - caption: "A second effect: land picks its partition from data_interval_start, which on this schedule is the day that has just begun, not the one that has just ended. So the run meant for 1 September loaded 2 September's file. The watermark models never saw 1 September's 2,996 arrivals, and the last run pulled in 72 events from 1 October."
+        active: [run, table]
+        nodes:
+          table: { state: warn, text: "the wrong day's file" }

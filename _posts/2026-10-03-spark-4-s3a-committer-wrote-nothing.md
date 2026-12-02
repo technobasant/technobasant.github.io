@@ -55,6 +55,8 @@ A Spark 4.2 streaming job on staging read 9,029 records from Kinesis, reported e
 
 What it left behind was 65 incomplete multipart uploads at the final table paths. They were invisible to `aws s3 ls`, still there a day later, and billed as storage the whole time. Nothing in the job's own telemetry told that apart from a quiet hour.
 
+{% include evidence.html id="s3a-silent-no-write" %}
+
 **Operating rule.** After any Spark or Hadoop upgrade that touches the S3 write path, a green batch is not evidence of output. The evidence is objects that landed and a multipart-upload count that returns to zero. Everything that reports success from inside the job — exit codes, batch status, row counters — can be true while nothing becomes visible.
 
 This is how the Spark 3.4.1 → 4.2.0 upgrade on the streaming analytics platform I work on lost data quietly in more than one place, and what now stops each of them. Hadoop 3.3.4 became 3.5.0 and AWS SDK v1 became v2 in the same move.
@@ -106,6 +108,8 @@ Task committer attempt_...: No pending uploads to commit
 ```
 
 On hadoop-aws 3.3.4, S3A completed those direct writes itself. The committer was a no-op and the output landed anyway, which is why this exact configuration ran in production for years while printing that line on every batch. On hadoop-aws 3.5.0, in cluster mode, the same writes stayed as pending multipart uploads that nothing ever completed. The branch above is unchanged between v3.4.1 and v4.2.0; the behaviour changed underneath it.
+
+{% include stepper.html id="s3a-committer-bypass" %}
 
 | Signal | What it said | What was true |
 | --- | --- | --- |

@@ -115,6 +115,8 @@ The staging stream has sixteen shards and the executor had one core, so one task
 
 [Enhanced fan-out](https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html) does not help. Both publishers feed the same queue and the reader has no branch on consumer type. The queue exists because fan-out pushes records and needs a buffer; polling inherits the cost without needing it.
 
+{% include stepper.html id="kinesis-idle-floor" %}
+
 ## What it costs to tune the floor away
 
 The model points at two levers, and both cost something. This is the part of "slower and heavier" that is easy to miss: the awslabs connector can be made faster, but only by spending resources the synchronous connector never needed.
@@ -145,6 +147,7 @@ That is a data-safety guard — it stops a slow fetch being mistaken for an empt
 | --- | --- | --- |
 | 1 slot, 10 s floor (defaults) | 10.1–11.9 s, serialised | 174 s |
 | 16 slots, 6 s floor (lowest legal) | 8.4 s, all in parallel | **47 s** |
+{: .bars data-bars="Batch (addBatch)" aria-label="Staging batch time under the default and the tuned configuration of the awslabs connector" }
 
 That is 3.7× on the batch, and most of the remaining 39 seconds are sequential table writes, not the connector. But the best the awslabs design can do on an idle shard is six seconds, against one round trip, and it costs a slot and a queue per shard to get there. Upstream has tracked the wait since 2024 ([issue #11](https://github.com/awslabs/spark-sql-kinesis-connector/issues/11)). I have since opened [PR #99](https://github.com/awslabs/spark-sql-kinesis-connector/pull/99), which adds an opt-in `kinesis.stopReadWhenMillisBehindLatestIsZero` so a caught-up shard stops without waiting out its polls; it is open and in review. Until a release includes it, six seconds is the floor.
 
@@ -159,6 +162,8 @@ Staging proved the mechanism. It could not show whether Spark 4 on the awslabs c
 The live job, which nobody had touched, **slowed by roughly 70%** as soon as the shadow started, and its consumer's iterator age rose by about 40%. Incoming volume was flat, so traffic was ruled out. Throttling appeared only while the shadow ran. The cause is a documented limit I had not taken seriously enough: Kinesis gives each shard [five `GetRecords` calls per second and 2 MB/s of reads](https://docs.aws.amazon.com/streams/latest/dev/service-sizes-and-limits.html), *shared across every shared-throughput consumer*. A second consumer doubles read demand on every shard, and both back off.
 
 So every number the shadow produced was taken under contention it created. Its best batch was 2.5× the live job's uncontended median, and that is not a measurement of Spark 4. It is a measurement of two consumers fighting over one budget.
+
+{% include evidence.html id="kinesis-shadow-contention" %}
 
 One observation did not fit even after allowing for that. Some of the shadow's read stages were floor-bound exactly as the model predicts. But the dominant read stage in each batch ran two to three orders of magnitude slower per task than the synchronous connector on the same stream. In production the idle floor was not the main cost; backlog per task and throttled retry backoff are the likely candidates, and I did not establish which.
 

@@ -102,6 +102,8 @@ In Airflow 2, `schedule="@daily"` meant a data interval from one midnight to the
 
 For the window-based model that means `received_at >= midnight and received_at < midnight`. That is an empty range. All 30 runs succeeded and the table received nothing. There was a second effect upstream: `land` picks its partition from `data_interval_start`, which on this schedule is the day that has just begun, not the one that has just ended. So the run meant for 1 September loaded 2 September's file. The watermark models never saw 1 September's 2,996 arrivals, and the last run pulled in 72 events from 1 October.
 
+{% include stepper.html id="airflow-backfill-intervals" %}
+
 The fix is one line, and it belongs in the DAG rather than in configuration:
 
 ```python
