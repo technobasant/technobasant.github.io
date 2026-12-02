@@ -35,8 +35,7 @@
 
 - value: "RUNNING"
   claim: "is what a Debezium 3.7.1 connector holding only its snapshot offset reported after its replication slot was created again; the five rows written in between never reached Kafka, and no error said so"
-  url: "https://github.com/technobasant/pg-cdc-doctor"
-  label: "pg-cdc-doctor, check CDC082"
+  post: debezium-running-recreated-slot-lost-rows
   pillar: database-lifecycle
   source: "Open source"
 

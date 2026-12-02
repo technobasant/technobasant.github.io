@@ -67,6 +67,8 @@ Debezium 3.7.1.Final on Kafka Connect, with one Kafka 4.0.0 broker in KRaft mode
 
 The second case is the same with one change. Before the stop, rows 6 to 10 are inserted and the connector is left to stream them, until its offset stops moving. Its stored offset was then written while streaming, not by the snapshot. The first case skips rows 6 to 10 so that the rows of the gap are 11 to 15 in both.
 
+{% include stepper.html id="slot-gap" %}
+
 ## What the connector did
 
 | Case | Stored offset written by | After the resume | In the topic | Not in the topic | Error |
@@ -115,6 +117,8 @@ The re-snapshot is the way back, and we rehearsed it at the lab's size. The lab 
 - **Time.** 100 seconds from the new slot to a green reconciliation, 51 of them the snapshot.
 - **Current state.** No row's current state was lost. All 2,160 events written in the gap arrived in staging.
 - **History.** None of the 20 intermediate versions made in the gap appeared. 10 accounts and 10 users had each been changed twice in the gap, and the copy holds only the last state of each. The 30 user deletes in the gap were dated at the snapshot, 150.5 seconds after their real commit.
+
+{% include evidence.html id="slot-gap-resnapshot" %}
 
 A re-snapshot restores state, not history. Anything that reads the history of a record, an audit of changes or a slowly changing dimension, has a hole in that window. The runbook says to record the gap's start and end in an audit table, so that a report over that window can say so. The start is the commit time of the last change captured before the slot went. The end is the time the new snapshot was taken.
 

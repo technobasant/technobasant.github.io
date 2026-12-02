@@ -1,0 +1,12 @@
+# Evidence callout for the Debezium slot-gap post, "What getting back costs".
+# Figures and method are the post's own.
+label: "What the re-snapshot rehearsal restored, and what it did not"
+metrics:
+  - value: "100 s"
+    label: "from the new slot to a green reconciliation, 51 of them the snapshot"
+  - value: "2,160 events"
+    label: "written in the gap, all arrived in staging; no row's current state was lost"
+  - value: "None of 20"
+    label: "intermediate versions made in the gap appeared"
+    tone: danger
+method: "One rehearsal of the lab's own capture process, not Debezium, on a 31.2-million-row lab copy on PostgreSQL 17, with a 3-minute gap of writes; the 30 user deletes in the gap were dated at the snapshot, 150.5 seconds after their real commit."

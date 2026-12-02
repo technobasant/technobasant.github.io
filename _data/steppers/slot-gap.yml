@@ -1,0 +1,79 @@
+# Mechanism stepper for _posts/2026-12-02-debezium-running-recreated-slot-lost-rows.md.
+# Every caption, label and figure is the post's own wording or number (the test's
+# five steps, the second case, the results table and "How the comparison catches it").
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Where the connector resumes, and where the new slot starts"
+caption: "Debezium 3.7.1.Final, one table, snapshot.mode at its default, initial; the rows the harness asserts."
+nodes:
+  - { id: table, label: "customers", sub: "PostgreSQL table" }
+  - { id: slot, label: "Replication slot", sub: "pgoutput, same name" }
+  - { id: connector, label: "Connector", sub: "stored offset" }
+  - { id: topic, label: "Kafka topic", sub: "rows asserted" }
+edges:
+  - { from: table, to: slot }
+  - { from: slot, to: connector }
+  - { from: connector, to: topic }
+counters:
+  - { id: offset, label: "Stored offset written by" }
+  - { id: intopic, label: "In the topic" }
+  - { id: missing, label: "Not in the topic" }
+  - { id: error, label: "Error" }
+scenarios:
+  - label: "Snapshot only: the only stored offset came from the initial snapshot"
+    tab: "Snapshot only"
+    tab_short: "Snapshot"
+    setting: "A new pipeline on a quiet table"
+    steps:
+      - caption: "Register the connector. It snapshots rows 1 to 5 and commits an offset. Stop it, and wait until nothing is reading the slot."
+        active: [table, connector, topic]
+        nodes:
+          connector: { state: ok, text: "stopped" }
+        counters:
+          offset: "the initial snapshot"
+          intopic: "1 to 5"
+      - caption: "Insert rows 11 to 15. These are the rows the connector will be missing."
+        active: [table, slot]
+        nodes:
+          table: { state: warn, text: "rows 11 to 15" }
+      - caption: "Drop the slot and create it again with the same name. A new slot starts at its own position, not at the connector's."
+        active: [slot]
+        nodes:
+          slot: { state: danger, text: "created again" }
+      - caption: "Insert rows 16 to 20."
+        active: [table, slot]
+        nodes:
+          table: { state: ok, text: "rows 16 to 20" }
+      - caption: "Resume the connector. Its offset is before the gap and the slot's position is after it, so everything between the two is never sent. The connector reported RUNNING, the state a healthy connector reports."
+        active: [slot, connector, topic]
+        nodes:
+          connector: { state: ok, text: "RUNNING" }
+          topic: { state: danger, text: "11 to 15 missing" }
+        counters:
+          intopic: "1 to 5, 16, 20"
+          missing: "11 to 15"
+          error: "none"
+  - label: "Streamed first: the stored offset was written while streaming rows 6 to 10"
+    tab: "Streamed first"
+    tab_short: "Streamed"
+    setting: "Rows 6 to 10 streamed before the stop, until the offset stopped moving"
+    steps:
+      - caption: "Register the connector. It snapshots rows 1 to 5. Before the stop, rows 6 to 10 are inserted and the connector is left to stream them, until its offset stops moving."
+        active: [table, slot, connector, topic]
+        nodes:
+          connector: { state: ok, text: "stopped" }
+        counters:
+          offset: "streaming, rows 6 to 10"
+          intopic: "1 to 5, 6, 10"
+      - caption: "Insert rows 11 to 15, drop the slot and create it again with the same name, then insert rows 16 to 20."
+        active: [table, slot]
+        nodes:
+          table: { state: warn, text: "rows 11 to 20" }
+          slot: { state: danger, text: "created again" }
+      - caption: "The task went to FAILED on resume, and this time the connector said so. A failed task is something an alert on connector state can see."
+        active: [slot, connector, topic]
+        nodes:
+          connector: { state: danger, text: "FAILED" }
+          topic: { state: warn, text: "nothing after the gap" }
+        counters:
+          missing: "11 to 15, 16, 20"
+          error: "trace contains \"trying to read change stream starting at\""
