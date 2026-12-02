@@ -69,6 +69,7 @@ Each model writes one PostgreSQL query; it runs as the customer's own role; the 
 | gpt-oss-120b, hosted | 65 | **70** | 18 → **20** |
 | Databricks Genie, the semantic layer as instructions | | 69 | 19 |
 {: aria-label="Correct answers with the schema only and with the semantic layer, by model" }
+{: .bars data-bars="Schema only,With the semantic layer"}
 
 The semantic layer added 15 correct answers to Llama 3.3 70B and 18 to an 8-billion-parameter local model. The gap between the smallest and the largest model with the definitions (64 against 70) was smaller than the gap the definitions made to either.
 

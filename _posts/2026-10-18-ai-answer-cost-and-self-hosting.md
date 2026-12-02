@@ -74,6 +74,7 @@ Two features from the architecture. A help-centre answer is one call: about 3,50
 | Claude Opus 5.5 | $0.0190 | $1,900 | $0.0660 | $1,320 |
 | GPT-6 Astra | $0.0475 | $4,750 | $0.1650 | $3,300 |
 {: aria-label="Cost per answer and per month for two AI features on nine models, from list prices" }
+{: .bars data-bars="Help-centre answer,Analyst answer"}
 
 The table says nothing about which of these models is good enough. That is what the feature's evaluation gate is for: run the candidate models through the same paired cases and keep the cheapest one that passes.
 

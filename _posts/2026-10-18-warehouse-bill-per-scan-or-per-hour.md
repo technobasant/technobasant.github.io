@@ -72,6 +72,7 @@ The model prices one hour of a medium-sized engine on each time-billed option an
 | Snowflake Enterprise, Medium warehouse | $12.00 | 2.11 TB | 2.4 TB |
 | Databricks SQL Serverless, Medium | $16.80 | 2.96 TB | 3.36 TB |
 {: aria-label="Terabytes one engine-hour must scan before per-scan billing costs more" }
+{: .bars data-bars="Per hour"}
 
 The inputs are short. A Medium Snowflake warehouse uses 4 credits an hour, at $2 (Standard) or $3 (Enterprise) a credit. A Medium Databricks SQL Serverless warehouse uses 24 DBUs an hour at $0.70, instances included. BigQuery on-demand charges $6.25 per TiB, which is $5.68 per TB, after a free first TiB each month. Athena charges $5 per TB. Four r7i.2xlarge instances cost $0.5292 an hour each.
 

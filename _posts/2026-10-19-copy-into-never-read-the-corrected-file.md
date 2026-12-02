@@ -85,6 +85,7 @@ Each loader ran after every day's delivery. After the tenth day, each table was 
 | Auto Loader with `allowOverwrites` | 33,090 | 0 | 3,995 |
 | Auto Loader with `allowOverwrites`, then `MERGE` | **29,095** | **0** | **0** |
 {: aria-label="What each loader held after ten days of deliveries" }
+{: .bars data-bars="Events missing,Duplicate rows"}
 
 Before the workspace run, I predicted every number in this table from the documented behaviour of each loader alone. The run matched the prediction exactly, and CI re-checks the prediction on every commit.
 

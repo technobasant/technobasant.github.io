@@ -91,6 +91,7 @@ Each task in the last shuffle writes one file into every partition it has rows f
 | AQE on | a year | **1,460** | 4 | 2.8 KB |
 | AQE on, repartitioned by day first | a year | 365 | 1 | 5.0 KB |
 {: aria-label="Files written by a partitioned Spark write four ways" }
+{: .bars data-bars="Files"}
 
 With adaptive query execution off, Spark's default of 200 shuffle partitions meant up to 200 files per day: 5,970 files of about 1.5 KB for a month of rollup. Writing them took 386 seconds against 5 with AQE on, in one run on one machine. On an object store, where every file is a request, the cost is larger.
 
