@@ -1,0 +1,92 @@
+# Mechanism stepper for _posts/2026-08-16-agents-in-a-real-repository.md, under
+# "Three failures that were green". Every caption, setting and node word is the
+# post's own wording or number, taken from the three sub-sections ("The suite passed
+# against a build that had failed", "The token audit halved itself and printed ok",
+# "The résumé extracted perfectly and rendered blank") and from "What the three have
+# in common" for the figure caption. It carries no counters: the evidence box above
+# it holds the headline figures, and repeating them here would stack them twice.
+# Authoring rules: see _data/steppers/replica-conflict.yml and _includes/stepper.html.
+title: "What each gate looked at, and what it reported"
+caption: "All three were the verification surface being narrower than the thing it claimed to verify."
+nodes:
+  - { id: change, label: "The change", sub: "what was edited" }
+  - { id: artifact, label: "The artifact", sub: "what it became" }
+  - { id: gate, label: "The gate", sub: "what it looked at" }
+  - { id: report, label: "The report", sub: "what it printed" }
+edges:
+  - { from: change, to: artifact }
+  - { from: artifact, to: gate }
+  - { from: gate, to: report }
+counters: []
+scenarios:
+  - label: "The suite passed against a build that had failed"
+    tab: "Stale _site"
+    tab_short: "Stale"
+    setting: "The audit tasks in this repository do not build the site. They inspect whatever is in _site."
+    steps:
+      - caption: "A macro tag inside a fenced code block made Jekyll abort with a Liquid syntax error. The build died."
+        active: [change, artifact]
+        nodes:
+          change: { state: warn, text: "macro in a code block" }
+          artifact: { state: danger, text: "build died" }
+      - caption: "The previous _site is still sitting there, and the whole suite runs against it happily."
+        active: [artifact, gate]
+        nodes:
+          artifact: { state: danger, text: "previous _site" }
+          gate: { state: warn, text: "inspects it" }
+      - caption: "The suite reported success for a site that could no longer be generated. The only evidence of the failure was a shell exit code that had been redirected away."
+        active: [gate, report]
+        nodes:
+          gate: { state: warn, text: "inspects it" }
+          report: { state: danger, text: "passed, 0 failed" }
+      - caption: "The fix is four lines: compare _site/index.html against every source glob that can change a page, and refuse to audit if any is newer."
+        active: [artifact, gate, report]
+        nodes:
+          gate: { state: ok, text: "refuses to audit" }
+          report: { state: ok, text: "rebuild first" }
+  - label: "The token audit halved itself and printed ok"
+    tab: "Token audit"
+    tab_short: "Tokens"
+    setting: "A Ruby task checks every text colour against every surface it can land on, in both themes."
+    steps:
+      - caption: "It locates the two theme blocks by finding the first line containing [data-theme=\"dark\"] and [data-theme=\"light\"]."
+        active: [gate]
+        nodes:
+          gate: { state: ok, text: "first matching line" }
+      - caption: "I wrote an explanatory comment inside the dark block that mentioned the light selector. The comment came first in the file, so the light index landed above the dark index and the dark range inverted."
+        active: [change, artifact]
+        nodes:
+          change: { state: warn, text: "comment names light" }
+          artifact: { state: danger, text: "dark range inverted" }
+      - caption: "The audit went from 70 token pairs to 35. It printed ok."
+        active: [artifact, gate, report]
+        nodes:
+          gate: { state: danger, text: "half the pairs" }
+          report: { state: danger, text: "ok" }
+      - caption: "The matcher is now anchored to the start of a line, and the ordering it had been assuming is asserted rather than assumed."
+        active: [gate, report]
+        nodes:
+          gate: { state: ok, text: "ordering asserted" }
+  - label: "The résumé extracted perfectly and rendered blank"
+    tab: "Résumé"
+    setting: "The privacy gate extracts the PDF text and scans it."
+    steps:
+      - caption: "I moved a page-chrome callback in a PDF generator to fix an unrelated parsing problem. The callback also drew the page background, an opaque rectangle over the full page, so it painted over every word."
+        active: [change, artifact]
+        nodes:
+          change: { state: warn, text: "callback moved" }
+          artifact: { state: danger, text: "rectangle over every word" }
+      - caption: "The privacy gate read the document happily. pypdf returned 5,496 characters. The text layer was intact and complete. It was underneath a filled rectangle."
+        active: [artifact, gate]
+        nodes:
+          artifact: { state: danger, text: "text under a rectangle" }
+          gate: { state: warn, text: "text layer intact" }
+      - caption: "No text-based check can catch this. The only thing that sees it is a rasteriser."
+        active: [gate, report]
+        nodes:
+          gate: { state: ok, text: "rasteriser" }
+          report: { state: danger, text: "effectively blank" }
+      - caption: "That gate now runs in the local rake default suite (CI does not run it), and I verified it by reinstating the bug and watching it fail."
+        active: [gate, report]
+        nodes:
+          gate: { state: ok, text: "local rake default" }

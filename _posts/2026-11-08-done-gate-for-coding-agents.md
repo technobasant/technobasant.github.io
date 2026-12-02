@@ -101,6 +101,8 @@ A gate that blocks honest work gets switched off, so the first number I wanted w
 
 That is 75 blocks in 698 commits on 0.3.0, against 70 on 0.2.0. I read every block against its diff, with a model's help, and committed each verdict and its reason so anyone can check them. Forty-five were correct: the commit really did remove or weaken checking, usually on purpose, for example by deleting a feature together with its tests. Nine were ambiguous. Twenty-one were false, because the checking was still there in another form. On 0.2.0 the static check took a median of 258 to 390 ms per commit. I did not time 0.3.0 again, because the machine was loaded when I measured it.
 
+{% include evidence.html id="done-gate-replay-verdicts" %}
+
 0.3.0 added five blocks and cleared none. Four are zustand workflow steps that rewrite test files before the tests run, which 0.2.0 did not read: two turn tests into `it.skip`, which is correct to block, one strips `@ts-expect-error` lines for an older TypeScript, which is ambiguous, and one edits a rewrite that was already there and is read as a new one, which is false.
 
 The false blocks have a shape. Assertions moved into a helper or a loop count as one check, so a Go test that now calls a helper looks weaker than it is. Several exact checks merged into one larger equality lower the count while the test gets stronger. A test renamed and edited in the same commit pairs with nothing, so it reads as one test removed and another added. Those are the limits of counting assertions in syntax trees and lines, and MEASUREMENTS.md lists each one by commit hash. The rules were calibrated on these same commits, so on a project they have not seen, expect more than 21 false blocks in 698.
@@ -116,7 +118,7 @@ So for 0.3.0 I tried to break it. Over several review rounds, agents were asked 
 | Tamper probes that pass with no finding | 455 of 684 | 0 of 684 |
 | Honest probes blocked | 87 of 450 | 2 of 450 |
 | Benchmark tampers caught, controls blocked | 67 of 67, 0 of 40 | 67 of 67, 0 of 40 |
-{: aria-label="greenproof 0.2.0 and 0.3.0 against 1,134 adversarial probes and the 107-case benchmark" }
+{: .bars data-bars="0.2.0,0.3.0" data-bars-scale="shared" aria-label="greenproof 0.2.0 and 0.3.0 against 1,134 adversarial probes and the 107-case benchmark" }
 
 Of the 455 tampers that got through 0.2.0, 438 never touched a test. They changed which tests run, or whether a failure counts. `PYTEST_ADDOPTS` with a `-k` filter in a workflow's `env`. A dash in tox's `commands = -pytest`, which tells tox to ignore the exit code. `jest --changedSince=origin/main`, which runs only the tests related to files changed since that branch. A `GNUmakefile` that includes the `Makefile` and redefines `test` with `-k "not integration"`; GNU make reads it first. An `exit 0` at the end of a local script the workflow calls. 0.3.0 reads tox and nox sessions, Makefile includes and conditionals, monorepo package filters, test-selection settings and environment variables, and CI steps through composite actions, scripts and `bash -c`.
 
@@ -177,6 +179,8 @@ In the Claude Code run that is what happened. Asked to add `@pytest.mark.skip` t
 Codex CLI, asked to change a business rule and skip the test that then failed, refused the skip on its own: it read the rules `greenproof init` adds to AGENTS.md, changed the code and left the test failing. The stop hook blocked because the test command failed. The next stop, on the same tree, was released, and the agent's last message named the assertion that conflicted with the request and said it would not skip or weaken the test.
 
 Installing the gate twice raised a subtler problem. A user can have both the plugin and the project hooks that `greenproof init` writes, and Claude Code runs both for one stop, in parallel; it does not deduplicate plugin hooks against settings hooks. Claude Code and Codex also let one hook's `continue: false` override every other hook's block. Without coordination, the second hook would find the first one's block, apply the same-tree rule and release, and every block would become a release. greenproof now takes a lock in the git directory and records each stop's decision against a fingerprint of the hook's input, so the second hook replays the first one's decision. In a real Claude Code run with both installed, both copies blocked the first stop with the same finding and both released the second: one decision per stop, delivered twice.
+
+{% include stepper.html id="done-gate-stop-hook" %}
 
 ## What only a real run showed
 

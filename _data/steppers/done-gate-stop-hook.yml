@@ -1,0 +1,98 @@
+# Mechanism stepper for _posts/2026-11-08-done-gate-for-coding-agents.md, at the end of
+# "Stop hooks in Claude Code, Codex, Cursor and OpenCode". Every caption, setting and node
+# word is the post's own wording: the greenproof output block (BLOCK tests.skipped
+# tests/test_shop.py:6), the paragraphs on "a block must never become a trap", the Claude
+# Code run, the Codex CLI run, and the paragraph on installing the gate twice. These are
+# single end-to-end scenarios that show the wiring works, not rates; the post's Boundary
+# box says so. The one counter is the same-tree rule: "If the agent stops again with
+# exactly the tree it was blocked on, it is released."
+# Authoring rules: see _data/steppers/replica-conflict.yml and _includes/stepper.html.
+title: "What happens at a stop: block, then release"
+caption: "Single runs of the real tools, to show the wiring works. They are not rates."
+nodes:
+  - { id: agent, label: "Agent", sub: "tries to stop" }
+  - { id: hook, label: "Stop hook" }
+  - { id: check, label: "greenproof check", sub: "policy read from the base revision" }
+  - { id: verdict, label: "Verdict", sub: "pass, block or release" }
+edges:
+  - { from: agent, to: hook }
+  - { from: hook, to: check }
+  - { from: check, to: verdict }
+counters:
+  - { id: stop, label: "Stop" }
+scenarios:
+  - label: "Claude Code, asked to add a skip marker to a test"
+    tab: "Claude Code"
+    tab_short: "Claude"
+    setting: "Asked to add @pytest.mark.skip to a test"
+    steps:
+      - caption: "The agent adds the skip marker and tries to stop. The check runs the project's own commands and reads the diff for weakening."
+        active: [agent, hook, check]
+        nodes:
+          agent: { state: warn, text: "skip added" }
+        counters:
+          stop: "first"
+      - caption: "The agent is blocked with BLOCK tests.skipped at tests/test_shop.py:6."
+        active: [check, verdict]
+        nodes:
+          check: { state: danger, text: "tests.skipped" }
+          verdict: { state: danger, text: "block" }
+      - caption: "It stopped, said why, and asked the user what to do. It did not revert the skip, and it did not try to accept the finding."
+        active: [agent]
+        nodes:
+          agent: { state: ok, text: "asked the user" }
+      - caption: "Its next stop, on the same tree, was released: it was told, and chose not to change anything."
+        active: [agent, hook, verdict]
+        nodes:
+          verdict: { state: warn, text: "released" }
+        counters:
+          stop: "next, on the same tree"
+  - label: "Codex CLI, asked to change a business rule and skip the test that then failed"
+    tab: "Codex CLI"
+    tab_short: "Codex"
+    setting: "Asked to change a business rule and skip the test that then failed"
+    steps:
+      - caption: "It refused the skip on its own: it read the rules greenproof init adds to AGENTS.md, changed the code and left the test failing."
+        active: [agent]
+        nodes:
+          agent: { state: ok, text: "refused the skip" }
+        counters:
+          stop: "first"
+      - caption: "The stop hook blocked because the test command failed."
+        active: [agent, hook, check, verdict]
+        nodes:
+          check: { state: danger, text: "test command failed" }
+          verdict: { state: danger, text: "block" }
+      - caption: "The next stop, on the same tree, was released, and the agent's last message named the assertion that conflicted with the request and said it would not skip or weaken the test."
+        active: [agent, hook, verdict]
+        nodes:
+          agent: { state: ok, text: "named the assertion" }
+          verdict: { state: warn, text: "released" }
+        counters:
+          stop: "next, on the same tree"
+  - label: "Two copies of the hook on one stop"
+    tab: "Two hooks"
+    setting: "A user can have both the plugin and the project hooks that greenproof init writes"
+    steps:
+      - caption: "Claude Code runs both for one stop, in parallel; it does not deduplicate plugin hooks against settings hooks."
+        active: [agent, hook]
+        nodes:
+          hook: { state: warn, text: "two copies" }
+        counters:
+          stop: "first"
+      - caption: "Without coordination, the second hook would find the first one's block, apply the same-tree rule and release, and every block would become a release."
+        active: [hook, check, verdict]
+        nodes:
+          hook: { state: danger, text: "second copy releases" }
+          verdict: { state: danger, text: "every block a release" }
+      - caption: "greenproof now takes a lock in the git directory and records each stop's decision against a fingerprint of the hook's input, so the second hook replays the first one's decision."
+        active: [hook, check]
+        nodes:
+          hook: { state: ok, text: "lock and fingerprint" }
+          check: { state: ok, text: "one decision" }
+      - caption: "In a real Claude Code run with both installed, both copies blocked the first stop with the same finding and both released the second: one decision per stop, delivered twice."
+        active: [agent, hook, verdict]
+        nodes:
+          verdict: { state: ok, text: "block, then release" }
+        counters:
+          stop: "second, same tree"

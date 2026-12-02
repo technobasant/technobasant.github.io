@@ -129,6 +129,8 @@ Each part prevents a specific failure. `aliases` is how the file gets found when
 
 A one-line-per-concept `INDEX.md` sits on top and goes into the skill body, so the agent sees the routing table without loading the base.
 
+{% include stepper.html id="knowledge-for-agents-failures" %}
+
 ## The semantic layer is mostly a "Never use" column
 
 An agent given only DDL knows what exists. It cannot know that one table is the deduplicated fact and its neighbour is pre-dedup and double-counts. That knowledge is not in the schema, so it has to be written down — and it is the one thing a catalog cannot generate for you. The idea is not new: the [dbt Semantic Layer](https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl) exists to define a metric once so that every consumer gets the same answer. An agent is one more consumer.
