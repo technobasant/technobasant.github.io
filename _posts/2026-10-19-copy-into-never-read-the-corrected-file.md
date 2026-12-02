@@ -142,8 +142,9 @@ Look for events that are in your source files now and never reached the table, a
 ```sql
 -- Events that are in the files now and not in the table, by file.
 -- A truncated upload that was later corrected under the same name shows up here.
+-- Point it at the days you want to check, not the whole volume.
 SELECT f._metadata.file_path AS file, count(DISTINCT f.event_id) AS events_missing
-FROM read_files('/Volumes/main/landing/events/', format => 'json') AS f
+FROM read_files('/Volumes/main/landing/events/2026-11-*', format => 'json') AS f
 WHERE NOT EXISTS (
   SELECT 1 FROM main.bronze.events AS t WHERE t.event_id = f.event_id
 )
@@ -153,10 +154,11 @@ ORDER BY events_missing DESC;
 {: data-file="checks/events_missing_by_file.sql" }
 
 ```sql
--- Rows beyond one per event id: the table's duplicate rows.
+-- Rows beyond one per event id: the table's duplicate rows. Rows with no id are counted apart.
 SELECT count(*) AS rows_loaded,
        count(DISTINCT event_id) AS distinct_events,
-       count(*) - count(DISTINCT event_id) AS duplicate_rows
+       count_if(event_id IS NULL) AS null_ids,
+       count(event_id) - count(DISTINCT event_id) AS duplicate_rows
 FROM main.bronze.events;
 ```
 {: data-file="checks/duplicate_rows.sql" }

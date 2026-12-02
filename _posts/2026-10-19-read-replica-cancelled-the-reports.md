@@ -141,20 +141,19 @@ FROM pg_stat_database_conflicts
 ORDER BY confl_snapshot DESC;
 
 -- On the replica: how far replay is behind now. Run it while reports run.
-SELECT now() - pg_last_xact_replay_timestamp() AS replay_delay;
+SELECT now() - pg_last_xact_replay_timestamp() AS replay_delay,
+       pg_last_wal_receive_lsn() = pg_last_wal_replay_lsn() AS caught_up;  -- delay is not lag when caught_up is true
 ```
 {: data-file="checks/replica_conflicts.sql" }
 
 ```sql
 -- On the primary: replay lag per replica. Sample it while reports run.
-SELECT application_name, state, replay_lag
-FROM pg_stat_replication;
+-- backend_xmin is set only with hot_standby_feedback on, and replay_lag is NULL once the replica has caught up.
+SELECT application_name, state, replay_lag, backend_xmin FROM pg_stat_replication;
 
--- On the primary: dead rows on the most-updated tables, which hot_standby_feedback holds back from cleanup.
-SELECT relname, n_live_tup, n_dead_tup
-FROM pg_stat_user_tables
-ORDER BY n_dead_tup DESC
-LIMIT 5;
+-- On the primary: dead rows and size of the most-updated tables, which hot_standby_feedback holds back from cleanup.
+SELECT relname, n_tup_upd, n_dead_tup, pg_size_pretty(pg_total_relation_size(relid)) AS size
+FROM pg_stat_user_tables ORDER BY n_tup_upd DESC LIMIT 5;
 ```
 {: data-file="checks/primary_side.sql" }
 

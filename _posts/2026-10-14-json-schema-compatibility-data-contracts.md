@@ -178,12 +178,22 @@ import json
 import sys
 
 from jsonschema import Draft202012Validator
+from jsonschema.validators import validator_for
 
-old = Draft202012Validator(json.load(open(sys.argv[1])))
-new = Draft202012Validator(json.load(open(sys.argv[2])))
+
+def load(path):
+    schema = json.load(open(path))
+    cls = validator_for(schema, default=Draft202012Validator)
+    cls.check_schema(schema)
+    return cls(schema)
+
+
+old, new = load(sys.argv[1]), load(sys.argv[2])
 
 for path in sys.argv[3:]:
     for line in open(path):
+        if not line.strip():
+            continue
         doc = json.loads(line)
         if old.is_valid(doc) and not new.is_valid(doc):
             print("BACKWARD witness:", line.strip())
@@ -198,7 +208,8 @@ for path in sys.argv[3:]:
 python probes.py exemplar.json field [field ...] > probes.jsonl
 
 The exemplar is one valid document with every declared field present. Each probe
-sets one field to a value of every JSON type, or drops it.
+sets one top-level field to a value of every JSON type, or drops it. It probes
+top-level fields only: a change inside a nested object needs probes written by hand.
 """
 import json
 import sys

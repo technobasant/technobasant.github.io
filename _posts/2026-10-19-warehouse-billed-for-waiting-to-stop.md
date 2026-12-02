@@ -118,23 +118,26 @@ Look for a warehouse that is billed for being awake rather than for its queries:
 
 ```sql
 -- Hours awake per warehouse per day from its own events, next to what the billing table charged.
--- dbu_per_hour should equal the size's DBU rate. A wake that crosses midnight counts
--- on the day it began, so compare totals over several days.
+-- dbu_per_hour should equal the size's DBU rate while the warehouse ran one cluster; scaled out, it is the rate times the clusters.
+-- A wake that crosses midnight counts on the day it began, so compare totals over several days.
+-- event_time is UTC: run SET TIME ZONE 'UTC'; first so the day boundaries match the billing table's.
 WITH edges AS (
   SELECT warehouse_id, event_type, event_time,
-         LEAD(event_type) OVER (PARTITION BY warehouse_id ORDER BY event_time) AS next_type,
-         LEAD(event_time) OVER (PARTITION BY warehouse_id ORDER BY event_time) AS next_time
+         LAG(event_type) OVER (PARTITION BY warehouse_id ORDER BY event_time) AS prev_type,
+         MIN(CASE WHEN event_type = 'STOPPED' THEN event_time END) OVER (
+           PARTITION BY warehouse_id ORDER BY event_time
+           ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING) AS stopped_at
   FROM system.compute.warehouse_events
   WHERE event_type IN ('RUNNING', 'STOPPED')
     AND event_time >= current_date() - INTERVAL 30 DAYS
+    AND event_time < current_date()  -- whole UTC days; system tables lag
 ),
 awake AS (
-  SELECT warehouse_id,
-         CAST(event_time AS DATE) AS day,
-         count(*) AS wakes,
-         sum(unix_timestamp(next_time) - unix_timestamp(event_time)) / 3600 AS hours_awake
+  SELECT warehouse_id, CAST(event_time AS DATE) AS day, count(*) AS wakes,
+         sum(unix_timestamp(stopped_at) - unix_timestamp(event_time)) / 3600 AS hours_awake
   FROM edges
-  WHERE event_type = 'RUNNING' AND next_type = 'STOPPED'
+  WHERE event_type = 'RUNNING' AND coalesce(prev_type, 'STOPPED') = 'STOPPED'
+    AND stopped_at IS NOT NULL
   GROUP BY 1, 2
 ),
 billed AS (
@@ -176,8 +179,8 @@ LIMIT 20;
 {: data-file="checks/what_keeps_awake.sql" }
 
 ```bash
-# Auto-stop in minutes, size and name of every warehouse you can manage.
-databricks warehouses list -o json | jq '.[] | {name, cluster_size, auto_stop_mins}'
+# Auto-stop in minutes, size, maximum clusters and name of every warehouse you can manage.
+databricks warehouses list -o json | jq '.[] | {name, cluster_size, max_num_clusters, auto_stop_mins}'
 ```
 {: data-file="checks/auto_stop.sh" }
 

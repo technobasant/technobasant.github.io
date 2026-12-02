@@ -121,10 +121,12 @@ The layout decides what a query for one day has to open. In the year partitioned
 Look for jobs that overwrite a partitioned table under Spark's default `partitionOverwriteMode`, and for what a one-day re-run leaves behind: how many day partitions survive and how many files each holds.
 
 ```bash
-# Job files that call mode("overwrite") and never mention the setting.
+# Job files that overwrite (mode("overwrite"), SaveMode.Overwrite, INSERT OVERWRITE)
+# and never set partitionOverwriteMode to dynamic.
 # Run from the repository root; add file types as needed.
-grep -rlE "mode\(['\"]overwrite['\"]\)" --include='*.py' --include='*.scala' . \
-  | while read -r f; do grep -q partitionOverwriteMode "$f" || echo "$f"; done
+grep -rliE "mode\([[:space:]]*['\"]overwrite['\"][[:space:]]*\)|mode[[:space:]]*=[[:space:]]*['\"]overwrite['\"]|SaveMode\.Overwrite|INSERT[[:space:]]+OVERWRITE" \
+  --include='*.py' --include='*.scala' --include='*.sql' . \
+  | while read -r f; do grep -qiE "partitionOverwriteMode['\"]?[[:space:]]*[,=][[:space:]]*['\"]?dynamic" "$f" || echo "$f"; done
 ```
 {: data-file="checks/overwrite_without_dynamic.sh" }
 

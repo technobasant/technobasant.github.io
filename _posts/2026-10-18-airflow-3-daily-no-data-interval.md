@@ -143,6 +143,7 @@ Look for a DAG whose schedule gives its runs no data interval. On Airflow 3 a cr
 
 ```bash
 # False, the Airflow 3 default, means a cron string becomes a CronTriggerTimetable.
+# config get-value reads the config of the host it runs on, so run it where the dag-processor runs.
 airflow config get-value scheduler create_cron_data_intervals
 
 # Per DAG, list your DAG ids. When the next run's data interval starts and ends
