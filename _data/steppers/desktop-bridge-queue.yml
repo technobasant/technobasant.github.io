@@ -107,7 +107,7 @@ scenarios:
         active: [hub, laptop]
         nodes:
           laptop: { state: ok, text: "awaits the original" }
-      - caption: "The replayed outcome is sent under the incoming frame's id. Two deliveries of one idempotency_key: the browser tool executed once."
+      - caption: "The replayed outcome is sent under the incoming frame's id. Against a local hub, two deliveries of one idempotency_key: the browser tool executed once."
         active: [laptop, hub]
         nodes:
           hub: { state: ok, text: "incoming id" }

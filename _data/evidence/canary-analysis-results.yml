@@ -10,5 +10,5 @@ metrics:
   - value: "30–31 s"
     label: "median abort after the bad pod became Ready"
   - value: "0 of 18,003"
-    label: "requests failed across three good releases promoted under load"
+    label: "requests failed across three good releases promoted under load, after Envoy was set to close idle upstream connections after 4 s"
 method: "A kind cluster of one control plane and two workers on one Docker VM (8 vCPU, 11.7 GiB), a Rollout of five replicas, k6 at a constant 20 requests per second."

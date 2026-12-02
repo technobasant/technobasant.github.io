@@ -21,9 +21,9 @@ counters: []
 scenarios:
   - label: "It found two definitions that disagree"
     tab: "Disagree"
-    setting: "A dashboard says an active customer ordered in the last 28 days and a YAML file says 30"
+    setting: "Two sources define an active customer differently: one says the last 28 days, the other says 30"
     steps:
-      - caption: "If a dashboard says an active customer is someone who ordered in the last 28 days and a YAML file says 30, the agent picks one."
+      - caption: "If one source says an active customer is someone who ordered in the last 28 days and another says 30, the agent picks one."
         active: [ask, kb, agent]
         nodes:
           kb: { state: warn, text: "28 and 30" }

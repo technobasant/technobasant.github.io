@@ -19,6 +19,7 @@ counters:
   - { id: checks, label: "Validate" }
   - { id: version, label: "Schema version" }
   - { id: result, label: "Upgrade" }
+  - { id: stop, label: "Write stop" }
 scenarios:
   - label: "The clone as restored"
     tab: "As restored"
@@ -31,7 +32,7 @@ scenarios:
         counters:
           cons: "0, against 133 on a fresh schema"
           version: "3.1.0"
-      - caption: "The validator checks version, sequences, that the tables exist, locations, NULLs. Nothing in that list is constraints and indexes match the reference."
+      - caption: "The validator checks version, sequences, that the tables exist, locations, NULLs. Nothing in that list is “constraints and indexes match the reference”."
         active: [validate, clone]
         nodes:
           validate: { state: ok, text: "SUCCESS" }
@@ -86,4 +87,4 @@ scenarios:
         nodes:
           validate: { state: ok, text: "46 s" }
         counters:
-          result: "about four minutes of write stop"
+          stop: "about four minutes, plus pod drain"

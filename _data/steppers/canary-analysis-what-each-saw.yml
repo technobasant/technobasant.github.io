@@ -63,7 +63,7 @@ scenarios:
         nodes:
           canary: { state: danger, text: "30% get a 500" }
       - caption: "A host stall delayed Argo CD's sync of the release commit by 226 s. By the time the bad pod was Ready, k6 had finished."
-        active: [load, canary]
+        active: [load]
         nodes:
           load: { state: warn, text: "finished" }
         counters:
@@ -95,10 +95,10 @@ scenarios:
           rollout: { state: ok, text: "aborted" }
         counters:
           bad: "6 of 6"
-      - caption: "Three good releases promoted under load with no failed request among 18,003."
+      - caption: "Three good releases promoted under load with no failed request among 18,003, once Envoy also closed idle upstream connections after 4 s, before uvicorn can."
         active: [load, canary, analysis, rollout]
         nodes:
           rollout: { state: ok, text: "promoted" }
         counters:
           good: "3 of 3"
-          failed: "0 of 18,003"
+          failed: "0 of 18,003, after the Envoy idle-timeout fix"

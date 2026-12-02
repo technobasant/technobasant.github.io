@@ -7,7 +7,7 @@
 # (100%), 1 September's 2,996 arrivals, 72 events from 1 October). Authoring rules: see
 # replica-conflict.yml and _includes/stepper.html.
 title: "What each incremental load sees in a backfill"
-caption: "September, 89,508 distinct events, one run per day, each table compared with every event that actually arrived."
+caption: "September of generated events, 89,508 distinct, one run per day, each table compared with every event that actually arrived."
 nodes:
   - { id: run, label: "Run", sub: "one per day" }
   - { id: filter, label: "Filter", sub: "what picks the batch" }
@@ -23,7 +23,7 @@ scenarios:
   - label: "Arrival mark, backfilled newest day first"
     tab: "Arrival mark"
     tab_short: "Mark"
-    setting: "received_at > the newest arrival already loaded; the month run newest day first"
+    setting: "received_at > the newest arrival already loaded; the month run newest day first, through dag.test()"
     steps:
       - caption: "The first run processes 30 September. A high-water mark records how far the table has got, not which days it has seen."
         active: [run, filter, table]
@@ -78,6 +78,10 @@ scenarios:
         active: [run, filter]
         nodes:
           filter: { state: danger, text: "empty range" }
+      - caption: "A second effect: land picks its partition from data_interval_start, which on this schedule is the day that has just begun, not the one that has just ended. So the run meant for 1 September loaded 2 September's file. The watermark models never saw 1 September's 2,996 arrivals, and the last run pulled in 72 events from 1 October."
+        active: [run, table]
+        nodes:
+          table: { state: warn, text: "the wrong day's file" }
       - caption: "All 30 runs succeeded and the table received nothing: it loaded 0 of 89,508 events."
         active: [run, filter, table]
         nodes:
@@ -86,7 +90,3 @@ scenarios:
         counters:
           loaded: "0 of 89,508 events"
           lost: "89,508 (100%)"
-      - caption: "A second effect: land picks its partition from data_interval_start, which on this schedule is the day that has just begun, not the one that has just ended. So the run meant for 1 September loaded 2 September's file. The watermark models never saw 1 September's 2,996 arrivals, and the last run pulled in 72 events from 1 October."
-        active: [run, table]
-        nodes:
-          table: { state: warn, text: "the wrong day's file" }

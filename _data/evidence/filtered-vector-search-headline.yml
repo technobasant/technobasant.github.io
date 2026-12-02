@@ -14,4 +14,4 @@ metrics:
   - value: "0.949"
     from: "0.391 with iterative scan off"
     label: "recall@10 with pgvector's relaxed_order iterative scan, 10.0 rows in 1.26 ms"
-method: "381,559 vectors of 384 dimensions, every engine queried at ef_search 40; recall@10 against exact nearest neighbours over the rows that pass; median of five passes."
+method: "381,559 vectors of 384 dimensions, every engine queried at ef_search 40; recall@10 against exact nearest neighbours over the rows that pass; latency is the median of five passes."

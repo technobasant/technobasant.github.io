@@ -98,6 +98,10 @@ scenarios:
         active: [index, filter, rows]
         nodes:
           index: { state: warn, text: "strict_order" }
+        counters:
+          keeps: "10% and 1% of rows"
+          recall: "0.908 at 10%, 0.896 at 1%"
+          p50: "1.45 ms at 10%, 9.22 ms at 1%"
   - label: "A filter that is part of the search"
     tab: "Filter inside"
     tab_short: "Inside"
