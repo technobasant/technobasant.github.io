@@ -1,15 +1,15 @@
 ---
 title: Résumé
 last_modified_at: 2026-12-02
-seo_title: "Basant Bhattarai — Senior Data Engineer · AI Engineer · Data & AI Architect résumé"
+seo_title: "Basant Bhattarai — Data & AI Architect · Senior Data Engineer · AI Engineer résumé"
 eyebrow: Career
-headline: "Senior Data Engineer · AI Engineer · Data & AI Architect — 9+ years in industry."
+headline: "Data & AI Architect · Senior Data Engineer · AI Engineer — 9+ years in industry."
 hero_code: "CAREER / LOG"
-lede: "From backend services and PostgreSQL schemas to owning the architecture of a data platform handling 100M+ events a day: its data model, databases, governance and SOC 2 controls, and the AI built into it."
+lede: "From backend services and PostgreSQL schemas to owning the architecture of a data platform handling 50 TB and 100M+ events a day: its data model, databases, governance and SOC 2 controls, and the AI built into it."
 page_class: page-resume
 toc: true
 permalink: /resume/
-description: "Senior Data Engineer, AI Engineer and Data & AI Architect: 9+ years in industry. Roles, measured outcomes, and the stack behind each."
+description: "Data & AI Architect, Senior Data Engineer and AI Engineer: 9+ years in industry. Roles, measured outcomes, and the stack behind each."
 redirect_from:
   - /experience/
   - /skills/
@@ -18,7 +18,7 @@ redirect_from:
 <p class="page-actions"><a class="btn btn--primary" href="{{ '/assets/basant-bhattarai-resume.pdf' | relative_url }}">Download the PDF</a> <a class="btn btn--ghost" href="{{ '/work/' | relative_url }}">Read the case studies</a> <a class="btn btn--link" href="{{ '/hire/#hire-form' | relative_url }}">Send a briefing</a></p>
 
 <div class="resume-proof" role="group" aria-label="Selected professional outcomes">
-  {% assign proof_keys = "professional_daily_processing,professional_event_volume,professional_uptime,professional_cost_reduction" | split: "," %}
+  {% assign proof_keys = "professional_daily_processing,professional_cost_reduction,professional_analytics_delivery,professional_uptime" | split: "," %}
   {% for key in proof_keys %}
     {% assign proof = site.data.metrics[key] %}
     <div class="resume-proof__item">
@@ -30,7 +30,7 @@ redirect_from:
 
 ## Profile
 
-Senior data engineer and data and AI architect with 9+ years in industry. As Senior Data Engineer at UXCam I own the architecture of a data platform processing {{ site.data.metrics.professional_daily_processing.value }} and {{ site.data.metrics.professional_event_volume.value }} events a day and lead a team of {{ site.data.metrics.professional_team_led.value }} engineers; I led its move from OLTP to a big data lakehouse, and I design the agentic AI platform built into it, with security, compliance and access to data and internal systems enforced by the platform, not the model. I set the target architecture, choose platforms on measured evidence, design the data model with the governance and SOC 2 controls around it, then lead the build: Kafka, Spark, Iceberg, Hive, Trino, dbt and Airflow on Kubernetes, and the databases underneath. I am open to Senior or Lead Data Engineer, AI Engineer and Data & AI Architect roles, long-term contract or full-time. I work remotely from Kathmandu, Nepal, with teams in the US and Europe.
+Data and AI architect and Senior Data Engineer with 9+ years in industry. As Senior Data Engineer at UXCam I own the architecture of a data platform processing {{ site.data.metrics.professional_daily_processing.value }} and {{ site.data.metrics.professional_event_volume.value }} events a day and lead a team of {{ site.data.metrics.professional_team_led.value }} engineers; I led its move from OLTP to a big data lakehouse, and I design the agentic AI platform built into it, with security, compliance and access to data and internal systems enforced by the platform, not the model. I set the target architecture, choose platforms on measured evidence, design the data model with the governance and SOC 2 controls around it, then lead the build: Kafka, Spark, Iceberg, Hive, Trino, dbt and Airflow on Kubernetes, and the databases underneath. I am open to Data & AI Architect, Senior or Lead Data Engineer, and AI Engineer roles, long-term contract or full-time. I work remotely from Kathmandu, Nepal, with teams in the US and Europe.
 
 ## Experience at a glance
 

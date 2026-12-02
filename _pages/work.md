@@ -31,10 +31,10 @@ hero_signals:
 # at build: an unknown slug renders nothing). They are left out of the grouped
 # catalogue below, so no case appears twice in full.
 selected:
-  - data-platform-practice
-  - governed-ai-delivery
   - data-platform-architecture
   - ai-platform-architecture
+  - data-platform-practice
+  - governed-ai-delivery
 redirect_from:
   - /projects/
 ---

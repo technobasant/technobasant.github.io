@@ -2,7 +2,7 @@
 layout: home
 permalink: /
 title: Basant Bhattarai
-last_modified_at: 2026-11-10
+last_modified_at: 2026-12-02
 seo_title: "Basant Bhattarai — Data & AI Architect · Senior Data Engineer"
 description: "Data & AI Architect · Senior Data Engineer with 9+ years in industry: platform architecture, migrations, governance, SOC 2, and AI built in."
 sitemap:

@@ -798,10 +798,8 @@
 }
 
 // The reading column is centred from 64rem; the masthead copy starts on the same
-// line and the portrait takes a fixed 14rem track to its right, 3rem clear of the
-// copy. The copy track is 30rem, the narrowest that keeps the headline on four
-// lines, so the portrait ends 3.5rem past the wide blocks; landing on that axis
-// needs a 26.5rem track, which wraps the headline to five.
+// line and the portrait ends flush with the right edge of `.is-wide` blocks
+// (`--w-prose` 38rem + `--sr` 7rem = 45rem: 29.5rem copy + 2.5rem gap + 13rem portrait).
 // Below 64rem the prose is left-anchored with the masthead instead.
 .page-about .page--body > .prose {
   --lead: 0px;
@@ -818,8 +816,8 @@
 
   .about-profile__inner {
     grid-template-columns:
-      minmax(0, calc((100% - var(--w-prose)) / 2)) minmax(0, 30rem)
-      minmax(0, 17rem);
+      minmax(0, calc((100% - var(--w-prose)) / 2)) minmax(0, 29.5rem)
+      minmax(0, 15.5rem);
     column-gap: 0;
   }
 
@@ -828,7 +826,7 @@
   }
 
   .about-profile__portrait {
-    padding-inline-start: var(--sp-7);
+    padding-inline-start: 2.5rem;
   }
 }
 
@@ -1141,7 +1139,7 @@
 }
 
 // While search or a filter is live the hits are one ranked list.
-.page--writing.is-filtering :is(.writing-group, .writing-groups-nav) {
+.page--writing.is-filtering :is(.writing-group, .writing-groups-nav, .index-intro) {
   display: none;
 }
 

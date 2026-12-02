@@ -1,6 +1,6 @@
 ---
 title: Work with me
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-02
 seo_title: "Data & AI Architecture Consulting — Basant Bhattarai"
 eyebrow: "Consulting, contract or full-time"
 headline: "Data and AI architecture across the whole platform: reviewed, chosen and built."

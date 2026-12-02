@@ -7,11 +7,11 @@ headline: "I lead data and AI platform architecture, and I build what I design."
 hero_code: "OPERATE / OWN"
 page_class: page-about
 permalink: /about/
-description: "About Basant Bhattarai: Senior Data Engineer at UXCam, practising as a Data & AI Architect. 9+ years in industry; governance, SOC 2, AI built in."
+description: "About Basant Bhattarai: Data & AI Architect, Senior Data Engineer at UXCam. 9+ years in industry; platform architecture, governance, SOC 2 and AI built in."
 lede: "9+ years in industry: from backend services and PostgreSQL schemas to the architecture of the whole platform, its governance, and the AI built into it."
 ---
 
-I work as a data and AI architect: I set the target architecture, choose platforms by measuring them on the workload, design the data model and the controls around it, and lead the build through to the people who will run it. My title is Senior Data Engineer at UXCam, and the job is exactly that, on a platform handling {{ site.data.metrics.professional_event_volume.value }} events a day. Projects I have delivered and written up include [an analytics lakehouse](/work/contact-centre-lakehouse/) handed over configured and running, [two Postgres databases moved to Citus](/work/postgres-scale-out-citus/), [a managed-or-self-run decision and an RDS fleet](/work/postgres-on-rds/), and [a failing classifier rebuilt](/work/consulting-short-text-and-alerting/) on a Databricks lakehouse. The architecture work I can show in full is [a reference architecture](/work/data-platform-architecture/) for a B2B SaaS company leaving Postgres, a scenario common across the industry: the current state measured, 18 decisions, a data model and SOC 2 readiness; a proof of concept that scored Databricks and Snowflake on the same workload and chose Snowflake, on a tie, by a rule fixed in advance; a change-data-capture migration rehearsed through cutover and rollback; and a one-page investment recommendation for the CTO.
+I work as a data and AI architect: I set the target architecture, choose platforms by measuring them on the workload, design the data model and the controls around it, and lead the build through to the people who will run it. My title is Senior Data Engineer at UXCam, and the job is exactly that, on a platform processing {{ site.data.metrics.professional_daily_processing.value }} and {{ site.data.metrics.professional_event_volume.value }} events a day. Projects I have delivered and written up include [an analytics lakehouse](/work/contact-centre-lakehouse/) handed over configured and running, [two Postgres databases moved to Citus](/work/postgres-scale-out-citus/), [a managed-or-self-run decision and an RDS fleet](/work/postgres-on-rds/), and [a failing classifier rebuilt](/work/consulting-short-text-and-alerting/) on a Databricks lakehouse. The architecture work I can show in full is [a reference architecture](/work/data-platform-architecture/) for a B2B SaaS company leaving Postgres, a scenario common across the industry: the current state measured, 18 decisions, a data model and SOC 2 readiness; a proof of concept that scored Databricks and Snowflake on the same workload and chose Snowflake, on a tie, by a rule fixed in advance; a change-data-capture migration rehearsed through cutover and rollback; and a one-page investment recommendation for the CTO.
 
 The job arrived in a particular order. First Python services and PostgreSQL schemas; then the databases those services leaned on, which is where I learned that most outages are a storage decision made two years earlier; then the platform around them — Kafka ingestion, Spark processing, Airflow orchestration, lakehouse modelling, analytical serving.
 
@@ -43,7 +43,7 @@ I studied computer science and engineering at SVCET, an autonomous college affil
 
 I work from Kathmandu, remotely with teams in the US and Europe; UXCam itself is based in California and Berlin. I shift my day later to overlap with European afternoons and US mornings, a rhythm I have used for years.
 
-I'm open to Senior or Lead Data Engineer, AI Engineer and Data & AI Architect roles, long-term contract or full-time, and to consulting engagements. [Scope and availability are here](/hire/).
+I'm open to Data & AI Architect, Senior or Lead Data Engineer, and AI Engineer roles, long-term contract or full-time, and to consulting engagements. [Scope and availability are here](/hire/).
 
 ## Write to me
 

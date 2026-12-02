@@ -19,7 +19,7 @@ GitHub Actions builds and deploys on push. The same gate checks internal links, 
 
 ## Figures and diagrams
 
-The cover images are schematics, drawn by a script from each piece's own topology and measured numbers in the site's type and palette, not stock photography or generated imagery. They ship as AVIF and WebP with a JPEG fallback, at the width they are shown. The architecture diagrams on the case studies are not images at all: each is a short data file rendered as HTML and CSS, so it follows the theme, reflows on a phone, and reads to a screen reader.
+The cover images are schematics, drawn by a script from each piece's own topology and measured numbers in the site's type and palette, not stock photography or generated imagery. They ship as AVIF and WebP with a JPEG fallback, at the width they are shown. The architecture diagrams on the case studies are not images at all: each is a short data file rendered as HTML and CSS, so it follows the theme, reflows on a phone, and reads to a screen reader. Articles and case studies that benefit from interactive explanation — mechanism steppers, cost and break-even explorers, branching topologies, funnels, and magnitude bars in tables — render a complete static version in Liquid first and load a small gated stylesheet and script only on the pages that use them.
 
 ## Privacy
 

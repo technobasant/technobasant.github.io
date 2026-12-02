@@ -26,8 +26,8 @@ by measuring them on the workload, designs the data model and its controls, and
 leads the build. The practice covers four problems: migrations that don't stop
 the product; platforms chosen on evidence and run at scale; governance an
 auditor can check, including SOC 2 readiness; and AI built into the platform,
-measured before launch. He is open to Senior or Lead Data Engineer, AI Engineer
-and Data & AI Architect roles, long-term contract or full-time.
+measured before launch. He is open to Data & AI Architect, Senior or Lead Data
+Engineer, and AI Engineer roles, long-term contract or full-time.
 
 At UXCam he leads a team of five engineers and owns the architecture of the
 production data platform, which processes {{ site.data.metrics.professional_daily_processing.value }} and {{ site.data.metrics.professional_event_volume.value }} events a day, and the

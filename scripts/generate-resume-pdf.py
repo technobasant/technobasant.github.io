@@ -139,7 +139,7 @@ def styles() -> dict[str, ParagraphStyle]:
             fontSize=25,
             leading=27,
             textColor=INK,
-            spaceAfter=3,
+            spaceAfter=10,
         ),
         "role": ParagraphStyle(
             "Role",
@@ -277,10 +277,9 @@ def build_story(
     story: list = [
         Spacer(1, 2),
         Paragraph("BASANT BHATTARAI", s["name"]),
-        # Target roles, the title held first. The practice is architecture, but the
-        # roles sought include senior and lead data engineering and AI engineering,
-        # so the line names all three rather than reading as architect-only.
-        Paragraph("SENIOR DATA ENGINEER  /  AI ENGINEER  /  DATA &amp; AI ARCHITECT", s["role"]),
+        # Practice first, matching the site, followed by the held title and AI
+        # engineering so recruiter/ATS role searches hit all three.
+        Paragraph("DATA &amp; AI ARCHITECT  /  SENIOR DATA ENGINEER  /  AI ENGINEER", s["role"]),
         Paragraph(
             # Site first among the links, then where the work is done from, so
             # a reader in the US or EU never has to guess the time zone.
@@ -297,7 +296,7 @@ def build_story(
     story.append(Paragraph(
         # The current role and its results lead: they are what a recruiter scans
         # for in the first lines. Method and stack follow; target roles close.
-        f"Senior data engineer and data and AI architect with {metric(metrics, 'experience')} in industry. "
+        f"Data and AI architect and Senior Data Engineer with {metric(metrics, 'experience')} in industry. "
         f"At UXCam, owns the architecture of a data platform processing {metric(metrics, 'professional_daily_processing')} and "
         f"{metric(metrics, 'professional_event_volume')} events a day, leads a team of {metric(metrics, 'professional_team_led')} engineers, moved it from "
         "OLTP to a big data lakehouse, and designs the agentic AI platform built into it: "
@@ -305,7 +304,7 @@ def build_story(
         f"{metric(metrics, 'professional_analytics_delivery')} faster analytics delivery, {metric(metrics, 'professional_uptime')} uptime. "
         "Sets the target architecture, chooses platforms on evidence and designs the data model with its governance "
         "and SOC 2 controls. "
-        "Open to Senior or Lead Data Engineer, AI Engineer and Data &amp; AI Architect roles.",
+        "Open to Data &amp; AI Architect, Senior or Lead Data Engineer, and AI Engineer roles.",
         s["body"],
     ))
 
@@ -485,7 +484,7 @@ def build_story(
     # The link stays; the disclosure-boundary paragraph does not. A document that
     # explains what it withholds draws attention to the withholding, and a
     # recruiter reading a CV is not the audience for a disclosure policy.
-    story.append(Spacer(1, 14))
+    story.append(Spacer(1, 8))
     story.append(Paragraph(
         f'<a href="{SITE_URL}/work/" color="#9A692C"><b>Selected work, writing and case studies: {SITE_HOST}/work/</b></a>',
         s["body"],
@@ -505,10 +504,10 @@ def generate(output: Path) -> None:
         leftMargin=0.68 * inch,
         topMargin=0.62 * inch,
         bottomMargin=0.58 * inch,
-        title="Basant Bhattarai - Senior Data Engineer, AI Engineer, Data and AI Architect",
+        title="Basant Bhattarai - Data and AI Architect, Senior Data Engineer, AI Engineer",
         author="Basant Bhattarai",
-        subject="Senior Data Engineer · AI Engineer · Data & AI Architect",
-        keywords="Senior Data Engineer, Lead Data Engineer, AI Engineer, Data & AI Architect, Spark, Kafka, Airflow, dbt, Iceberg, Lakehouse, Trino, ClickHouse, PostgreSQL, Citus, Kubernetes, Terraform, AWS, LangGraph, MCP, RAG, Guardrails, Snowflake, SOC 2",
+        subject="Data & AI Architect · Senior Data Engineer · AI Engineer",
+        keywords="Data & AI Architect, Senior Data Engineer, Lead Data Engineer, AI Engineer, Spark, Kafka, Airflow, dbt, Iceberg, Lakehouse, Trino, ClickHouse, PostgreSQL, Citus, Kubernetes, Terraform, AWS, LangGraph, Google ADK, MCP, RAG, Guardrails, Databricks, Snowflake, SOC 2",
     )
     frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="resume")
     # `onPageEnd`, not `onPage`. reportlab runs onPage *before* the frame draws,
