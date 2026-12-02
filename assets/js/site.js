@@ -169,7 +169,11 @@
       var tools = document.createElement("div");
       tools.className = "code-tools";
 
-      if (lang) {
+      // Every block gets the slim top bar. With a filename the bar shows it and
+      // the language sits beside Copy; without one the language takes the left.
+      if (lang && !block.hasAttribute("data-file")) block.setAttribute("data-lang", lang);
+
+      if (lang && block.hasAttribute("data-file")) {
         var tag = document.createElement("span");
         tag.className = "code-lang";
         tag.setAttribute("aria-hidden", "true");
@@ -427,6 +431,43 @@
 
     var visible = new Set();
 
+    // --header-h is the only place the header height lives (it is in rem, so
+    // measure it rather than parse it).
+    function headerPx() {
+      var probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;visibility:hidden;height:var(--header-h)";
+      document.body.appendChild(probe);
+      var h = probe.offsetHeight;
+      probe.remove();
+      return h;
+    }
+
+    // The nearest ancestor of the links that actually scrolls, if the TOC is
+    // taller than its sticky box.
+    function scrollerOf(a) {
+      for (var el = a.parentElement; el && el !== document.body; el = el.parentElement) {
+        var oy = getComputedStyle(el).overflowY;
+        if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight) return el;
+        if (el === nav) break;
+      }
+      return null;
+    }
+
+    function reveal(a) {
+      var box = scrollerOf(a);
+      if (!box) return;
+      // Adjust the TOC's own scrollTop; scrollIntoView could also move the page.
+      var r = a.getBoundingClientRect();
+      var b = box.getBoundingClientRect();
+      if (r.top < b.top) box.scrollTop -= b.top - r.top;
+      else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom;
+    }
+
+    function atBottom() {
+      var doc = document.documentElement;
+      return window.innerHeight + window.scrollY >= doc.scrollHeight - 2;
+    }
+
     function paint() {
       var current = null;
       for (var i = 0; i < targets.length; i++) {
@@ -435,6 +476,8 @@
           break;
         }
       }
+      // At the very bottom the last heading may never reach the observed band.
+      if (atBottom()) current = targets[targets.length - 1].id;
       // Nothing intersecting means we are between two headings — keep the last
       // one above the fold rather than clearing the highlight.
       if (!current) {
@@ -449,6 +492,7 @@
         var on = id === current;
         map[id].classList.toggle("is-active", on);
         if (on) {
+          if (map[id].getAttribute("aria-current") !== "true") reveal(map[id]);
           map[id].setAttribute("aria-current", "true");
         } else {
           map[id].removeAttribute("aria-current");
@@ -456,20 +500,50 @@
       }
     }
 
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) visible.add(e.target.id);
-          else visible.delete(e.target.id);
-        });
-        paint();
-      },
-      { rootMargin: "-" + (68 + 16) + "px 0px -70% 0px", threshold: 0 }
-    );
+    var io = null;
+    var band = -1;
 
-    targets.forEach(function (t) {
-      io.observe(t);
-    });
+    function observe() {
+      var h = headerPx() + 16;
+      if (h === band) return;
+      band = h;
+      if (io) io.disconnect();
+      io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) visible.add(e.target.id);
+            else visible.delete(e.target.id);
+          });
+          paint();
+        },
+        { rootMargin: "-" + band + "px 0px -70% 0px", threshold: 0 }
+      );
+      targets.forEach(function (t) {
+        io.observe(t);
+      });
+    }
+
+    var wasBottom = atBottom();
+    var queued = false;
+    addEventListener(
+      "scroll",
+      function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () {
+          queued = false;
+          var now = atBottom();
+          if (now !== wasBottom) {
+            wasBottom = now;
+            paint();
+          }
+        });
+      },
+      { passive: true }
+    );
+    addEventListener("resize", observe);
+
+    observe();
     paint();
   })();
 
@@ -1026,7 +1100,12 @@
     }
 
     if (suggest) {
-      suggest.addEventListener("mousedown", function (e) {
+      // Keep focus in the input while the pointer is down, then activate on
+      // click so a touch scroll over the list is not mistaken for a choice.
+      suggest.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+      });
+      suggest.addEventListener("click", function (e) {
         var hit = e.target.closest("[data-index]");
         if (!hit) return;
         e.preventDefault();
@@ -1075,8 +1154,19 @@
       paint({ suggest: false });
     });
 
+    // ⌘K on Apple platforms, Ctrl+K elsewhere. The markup renders ⌘K; swap the
+    // hint where it would be wrong.
+    var mac = /Mac|iPhone|iPad|iPod/.test(
+      (navigator.userAgentData && navigator.userAgentData.platform) ||
+        navigator.platform ||
+        navigator.userAgent ||
+        ""
+    );
+    var kbd = form.querySelector(".writing-find__kbd");
+    if (kbd && !mac) kbd.textContent = "Ctrl K";
+
     addEventListener("keydown", function (e) {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey) return;
+      if (e.defaultPrevented || e.altKey) return;
       var t = e.target;
       var typing =
         t &&
@@ -1084,8 +1174,9 @@
           t.tagName === "TEXTAREA" ||
           t.tagName === "SELECT" ||
           t.isContentEditable);
-      var slash = e.key === "/" && !e.metaKey && !typing;
-      var cmdK = (e.key === "k" || e.key === "K") && e.metaKey && !typing;
+      var slash = e.key === "/" && !e.metaKey && !e.ctrlKey && !typing;
+      var cmdK =
+        (e.key === "k" || e.key === "K") && (mac ? e.metaKey : e.ctrlKey) && !typing;
       if (!slash && !cmdK) return;
       if (!input) return;
       e.preventDefault();
@@ -1130,7 +1221,14 @@
         setStatus("", "");
       }
 
-      if (location.hash === "#sent") showSent();
+      // The no-JS flow lands here with #sent. Show the confirmation once, then
+      // drop the fragment so a reload or a shared URL never claims "sent".
+      if (location.hash === "#sent") {
+        showSent();
+        if (history.replaceState) {
+          history.replaceState(null, "", location.pathname + location.search);
+        }
+      }
 
       form.addEventListener("submit", function (e) {
         e.preventDefault();
@@ -1166,10 +1264,16 @@
             showSent();
           })
           .catch(function () {
-            setStatus(
-              "err",
-              "The form did not send. Use Email instead — I will still reply."
-            );
+            setStatus("err", "The form did not send. ");
+            var mail = form.querySelector('a[href^="mailto:"]');
+            if (status && mail) {
+              var link = document.createElement("a");
+              link.href = mail.getAttribute("href");
+              link.textContent = "Email me instead";
+              status.appendChild(link);
+              status.appendChild(document.createTextNode(" and I will still reply."));
+            }
+            if (status) status.focus();
             if (submit) {
               submit.textContent = originalText;
               submit.disabled = false;
