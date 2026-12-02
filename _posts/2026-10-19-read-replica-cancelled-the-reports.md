@@ -123,6 +123,47 @@ For the company in the reference architecture, the recommendation was the third,
 - Do not give the product's own reads and long reports the same replica; a replica for reports alone can afford a long delay.
 - Plan the move: reports that grow with the business need a store built for them.
 
+## Check your own system
+
+Look for reports the replica is cancelling: the two settings that decide whether replay cancels or waits, the count of cancellations, and how far replay falls behind while reports run.
+
+```sql
+-- On the replica: the settings that decide cancel or wait.
+SELECT name, setting, unit
+FROM pg_settings
+WHERE name IN ('max_standby_streaming_delay', 'hot_standby_feedback');
+
+-- On the replica: queries cancelled by recovery conflicts since the last stats reset.
+-- confl_snapshot is the cleanup conflict, SQLSTATE 40001.
+SELECT datname, confl_snapshot, confl_lock, confl_bufferpin, confl_deadlock
+FROM pg_stat_database_conflicts
+ORDER BY confl_snapshot DESC;
+
+-- On the replica: how far replay is behind now. Run it while reports run.
+SELECT now() - pg_last_xact_replay_timestamp() AS replay_delay;
+```
+{: data-file="checks/replica_conflicts.sql" }
+
+```sql
+-- On the primary: replay lag per replica. Sample it while reports run.
+SELECT application_name, state, replay_lag
+FROM pg_stat_replication;
+
+-- On the primary: dead rows on the most-updated tables, which hot_standby_feedback holds back from cleanup.
+SELECT relname, n_live_tup, n_dead_tup
+FROM pg_stat_user_tables
+ORDER BY n_dead_tup DESC
+LIMIT 5;
+```
+{: data-file="checks/primary_side.sql" }
+
+- The longest report is timed, and none runs near or above `max_standby_streaming_delay`.
+- Cancellations are counted from `pg_stat_database_conflicts` on the replica and from SQLSTATE 40001 in the BI tool's logs.
+- Replay lag is watched while reports run, not only on average.
+- With `hot_standby_feedback` on, dead rows and table size on the primary's most-updated tables are watched, and the longest report is known.
+- The product's own reads and long reports do not share a replica.
+{: .checklist }
+
 ## Frequently asked questions
 
 ### Why does a Postgres read replica cancel long queries?
