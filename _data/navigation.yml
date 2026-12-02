@@ -23,7 +23,7 @@ footer:
       - { title: Open source,   url: /open-source/ }
       - { title: Résumé,        url: /resume/ }
       - { title: About,         url: /about/ }
-      - { title: Work with me,  url: /hire/ }
+      - { title: Hire,          url: /hire/ }
   - heading: Elsewhere
     links:
       - { title: GitHub,   url: "https://github.com/technobasant",          external: true }

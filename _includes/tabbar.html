@@ -1,19 +1,20 @@
 {%- comment -%}
-  Phone-only bottom tab bar (shown below the nav breakpoint; see
+  Phone-only bottom tab bar (shown at 48rem and below; see
   _sass/components/_mobile.scss). The five destinations a visitor reaches for
-  most. About and the theme toggle stay behind the menu button in the header.
-  The visible label is the accessible name, so no aria-label overrides it, and
-  `aria-current` uses the same match as _includes/nav.html: exact, or a prefix
-  for anything that is not the root.
+  most, labelled exactly as in the menu drawer and the footer. Open source, the
+  social links and the theme toggle stay behind the menu button in the header.
+  The visible label is the accessible name, so no aria-label overrides it. A
+  section counts as current for every page under its path: a case study
+  activates Work, a post activates Writing.
 {%- endcomment -%}
-{%- assign _tabs = "Work|/work/|briefcase,Writing|/writing/|pen,Code|/open-source/|code,Résumé|/resume/|file,Hire|/hire/|mail" | split: "," -%}
+{%- assign _tabs = "Work|/work/|briefcase,Writing|/writing/|pen,Résumé|/resume/|file,About|/about/|user,Hire|/hire/|mail" | split: "," -%}
 <nav class="tabbar" aria-label="Sections">
   {%- for _tab in _tabs -%}
   {%- assign _t = _tab | split: "|" -%}
   {%- assign _icon = _t[2] -%}
   {%- assign _current = false -%}
-  {%- if page.url == _t[1] -%}{%- assign _current = true -%}
-  {%- elsif _t[1] != "/" and page.url contains _t[1] -%}{%- assign _current = true -%}{%- endif -%}
+  {%- assign _head = page.url | slice: 0, _t[1].size -%}
+  {%- if _head == _t[1] -%}{%- assign _current = true -%}{%- endif -%}
   <a class="tabbar__link" href="{{ _t[1] | relative_url }}"{% if _current %} aria-current="page"{% endif %}>
     <span class="tabbar__icon">{%- include icon.html name=_icon size=22 -%}</span>
     <span class="tabbar__label">{{ _t[0] }}</span>

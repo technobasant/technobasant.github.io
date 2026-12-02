@@ -21,8 +21,10 @@
    * paint. This only handles the click.
    */
   (function theme() {
-    var btn = document.querySelector(".theme-toggle");
-    if (!btn) return;
+    // The header carries an icon button and the menu drawer carries a row; both
+    // are the same control.
+    var btns = document.querySelectorAll("[data-theme-toggle]");
+    if (!btns.length) return;
 
     var meta = document.querySelector('meta[name="theme-color"]');
 
@@ -30,8 +32,17 @@
       // Describe the ACTION, not the current state. "Dark mode" on a button is
       // ambiguous: it could mean "you are in dark mode" or "switch to it".
       var next = root.dataset.theme === "dark" ? "light" : "dark";
-      btn.setAttribute("aria-label", "Switch to " + next + " theme");
-      btn.setAttribute("title", "Switch to " + next + " theme");
+      var text = "Switch to " + next + " theme";
+      Array.prototype.forEach.call(btns, function (btn) {
+        var words = btn.querySelector("[data-theme-label]");
+        if (words) {
+          // The visible words are the name; an aria-label here could disagree.
+          words.textContent = text;
+        } else {
+          btn.setAttribute("aria-label", text);
+          btn.setAttribute("title", text);
+        }
+      });
     }
 
     function paintMeta() {
@@ -41,26 +52,30 @@
       if (bg) meta.setAttribute("content", bg);
     }
 
-    btn.addEventListener("click", function () {
-      var next = root.dataset.theme === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      try {
-        localStorage.setItem("theme", next);
-      } catch (e) {
-        /* private mode / storage disabled — the toggle still works for this page */
-      }
-      label();
-      paintMeta();
+    Array.prototype.forEach.call(btns, function (btn) {
+      btn.addEventListener("click", function () {
+        var next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem("theme", next);
+        } catch (e) {
+          /* private mode / storage disabled — the toggle still works for this page */
+        }
+        label();
+        paintMeta();
+      });
     });
 
     label();
     paintMeta();
   })();
 
-  /* ── 2 · Mobile nav ─────────────────────────────────────────────────────
-   * The <dialog> does the hard parts. We add backdrop-click-to-close and keep
-   * aria-expanded on the trigger in sync, including when the UA closes the
-   * dialog for us (Esc, or the form-method=dialog close button).
+  /* ── 2 · Menu drawer ────────────────────────────────────────────────────
+   * The <dialog> does the hard parts: it is a right-hand drawer styled in
+   * _nav.scss, and showModal() makes the rest of the page inert, traps focus,
+   * closes on Esc and puts focus back on the trigger. We add scrim-click-to-close
+   * and keep aria-expanded on the trigger in sync, including when the UA closes
+   * the dialog for us (Esc, or the form-method=dialog close button).
    */
   (function nav() {
     var dialog = document.querySelector("[data-nav-dialog], .nav-dialog");
@@ -85,9 +100,9 @@
       });
     });
 
-    // Clicking the backdrop reports the click on the <dialog> itself, because
-    // the backdrop is the dialog's own pseudo-element. Anything inside the
-    // padding box is real content.
+    // Clicking the scrim reports the click on the <dialog> itself, because the
+    // backdrop is the dialog's own pseudo-element. The drawer is the right-hand
+    // panel, so anything outside its box is the scrim.
     dialog.addEventListener("click", function (e) {
       if (e.target !== dialog) return;
       var box = dialog.getBoundingClientRect();
@@ -113,6 +128,126 @@
     });
 
     setExpanded(false);
+  })();
+
+  /* ── 2b · Header that hides on scroll (phones only) ─────────────────────
+   * At 48rem and below the header slides up once the reader is more than 8px
+   * past it and scrolling down, and returns on any scroll up. It stays put near
+   * the top, while the menu drawer is open and while focus is inside it.
+   * `.is-hidden` is a transform in _mobile.scss, so no layout moves.
+   */
+  (function headerHide() {
+    var header = document.querySelector(".site-header");
+    if (!header || !window.matchMedia) return;
+    var phone = window.matchMedia("(max-width: 48em)");
+    var last = window.scrollY;
+    var queued = false;
+
+    function show() {
+      header.classList.remove("is-hidden");
+    }
+
+    function update() {
+      queued = false;
+      var y = Math.max(0, window.scrollY);
+      var d = y - last;
+      last = y;
+      var dialog = document.querySelector(".nav-dialog");
+      if (
+        !phone.matches ||
+        y <= header.offsetHeight ||
+        d < 0 ||
+        (dialog && dialog.open) ||
+        header.contains(document.activeElement)
+      ) {
+        show();
+      } else if (d > 0 && y > header.offsetHeight + 8) {
+        header.classList.add("is-hidden");
+      }
+    }
+
+    addEventListener(
+      "scroll",
+      function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      },
+      { passive: true }
+    );
+    header.addEventListener("focusin", show);
+    phone.addEventListener("change", show);
+  })();
+
+  /* ── 2c · Expand diagram (phones only) ──────────────────────────────────
+   * Each system-flow figure gets an "Expand diagram" button, shown at 48rem and
+   * below. It opens a copy of the figure in a <dialog>: a modal, so Esc closes
+   * it and focus goes back to the button, with a well that pans sideways.
+   */
+  (function diagrams() {
+    var figures = document.querySelectorAll("figure.system-flow");
+    if (!figures.length || typeof HTMLDialogElement === "undefined") return;
+    var dialog = null;
+    var body = null;
+    var heading = null;
+    var opener = null;
+
+    function build() {
+      dialog = document.createElement("dialog");
+      dialog.className = "diagram-dialog";
+      dialog.setAttribute("aria-labelledby", "diagram-dialog-title");
+      var head = document.createElement("div");
+      head.className = "diagram-dialog__head";
+      heading = document.createElement("span");
+      heading.id = "diagram-dialog-title";
+      var close = document.createElement("button");
+      close.type = "button";
+      close.className = "nav-toggle";
+      close.innerHTML =
+        '<span class="sr-only">Close diagram</span>' +
+        '<svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      close.addEventListener("click", function () {
+        dialog.close();
+      });
+      head.appendChild(heading);
+      head.appendChild(close);
+      body = document.createElement("div");
+      body.className = "diagram-dialog__body";
+      body.tabIndex = 0;
+      body.setAttribute("role", "region");
+      body.setAttribute("aria-labelledby", "diagram-dialog-title");
+      dialog.appendChild(head);
+      dialog.appendChild(body);
+      dialog.addEventListener("click", function (e) {
+        if (e.target === dialog) dialog.close();
+      });
+      dialog.addEventListener("close", function () {
+        body.textContent = "";
+        if (opener) opener.focus();
+      });
+      document.body.appendChild(dialog);
+    }
+
+    Array.prototype.forEach.call(figures, function (fig) {
+      var caption = fig.querySelector("figcaption");
+      var label = caption ? caption.textContent.trim() : "Architecture diagram";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "diagram-expand";
+      btn.textContent = "Expand diagram";
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.addEventListener("click", function () {
+        if (!dialog) build();
+        opener = btn;
+        heading.textContent = label;
+        var copy = fig.cloneNode(true);
+        var inner = copy.querySelector(".diagram-expand");
+        if (inner) inner.remove();
+        body.appendChild(copy);
+        dialog.showModal();
+      });
+      fig.appendChild(btn);
+    });
   })();
 
   /* ── 3 · Code blocks: language label, copy button, scrollable-pre a11y ──

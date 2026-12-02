@@ -35,3 +35,21 @@
 :root[data-theme="light"] .theme-toggle .icon {
   rotate: 180deg;
 }
+
+// The drawer carries its own toggle as a row, icon and the action in words, so
+// a phone header holds only the wordmark and the menu button.
+.theme-toggle--row {
+  inline-size: 100%;
+  justify-content: flex-start;
+  gap: var(--sp-3);
+  padding-inline: 0;
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+@media (max-width: 48rem) {
+  .theme-toggle--bar {
+    display: none;
+  }
+}

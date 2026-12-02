@@ -1,36 +1,35 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // MOBILE — the phone-only "app" layer.
 //
-// Everything here sits below the nav breakpoint, the one at which the header
-// nav is hidden and the menu button appears. At and above it nothing in this
-// file applies, so desktop renders exactly as it did before. The query is the
-// exact complement of the nav's `min-width: $nav-bp`, and `screen` keeps it out
-// of print, where the page box is narrower than the breakpoint.
+// Everything here applies at 48rem and below, and nowhere else. From 48rem up to
+// the nav breakpoint the desktop header shows with its menu button (the drawer
+// itself lives in _nav.scss and serves every width below the breakpoint), and at
+// the breakpoint and above nothing in this file applies, so desktop renders
+// exactly as it did before. `screen` keeps it out of print, where the page box
+// is narrower than 48rem.
 //
 // Contents, in order:
 //   1. Touch and feel      tap highlight, pressed states, 44px targets, hover
 //   2. Bottom tab bar
-//   3. Menu as a bottom sheet
-//   4. Inset grouped lists (practice, findings, work, writing)
-//   5. Page transitions    cross-document view transitions
+//   3. Header that hides on scroll
+//   4. Diagram dialog      "Expand diagram" on the system-flow figures
+//   5. Inset grouped lists (practice, findings, work, writing)
+//   6. Page transitions    cross-document view transitions
 //
 // Motion follows _motion.scss: colour, background-color, border-color, opacity,
 // transform, translate, outline-color and box-shadow only, never `all`, and all
 // of it stops under prefers-reduced-motion.
 // ─────────────────────────────────────────────────────────────────────────────
 
-@use "nav";
-
-$phone-max: calc(#{nav.$nav-bp} - 0.02px);
-
 @mixin phone {
-  @media screen and (max-width: #{$phone-max}) {
+  @media screen and (max-width: 48rem) {
     @content;
   }
 }
 
-// Off everywhere by default; the phone block below turns it on.
-.tabbar {
+// Off everywhere by default; the phone block below turns them on.
+.tabbar,
+.diagram-expand {
   display: none;
 }
 
@@ -38,8 +37,6 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
   :root {
     --tabbar-h: 56px;
     --tabbar-space: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-    --sheet-r: 16px;
-    --group-r: var(--r-lg);
     --tap: 44px;
     // Taps get a pressed state (below), not the UA's grey flash.
     -webkit-tap-highlight-color: transparent;
@@ -65,8 +62,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
       .portfolio-contact__links a,
       .section-more,
       .repo__name a,
-      .repo__links a,
-      .nav-dialog .nav__link
+      .repo__links a
     ) {
     border-radius: var(--r-md);
     transition: background-color var(--dur-1) var(--ease-standard),
@@ -80,8 +76,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
       .portfolio-contact__links a,
       .section-more,
       .repo__name a,
-      .repo__links a,
-      .nav-dialog .nav__link
+      .repo__links a
     ):active {
     background: var(--surface-2);
   }
@@ -134,11 +129,6 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
     button.chip::after {
       content: none;
     }
-  }
-
-  // The menu rows carry a hairline; a radius would curl its ends.
-  .nav-dialog .nav__link {
-    border-radius: 0;
   }
 
   // `.footer-col a` is already inline-flex; this only lifts the 36–40px floor
@@ -242,7 +232,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
     min-inline-size: 0;
     min-block-size: var(--tabbar-h);
     padding-block: var(--sp-1);
-    color: var(--ink-3);
+    color: var(--ink-2);
     text-decoration: none;
     transition: color var(--dur-1) var(--ease-standard);
   }
@@ -253,7 +243,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
     place-items: center;
     inline-size: 56px;
     block-size: 28px;
-    border-radius: 14px;
+    border-radius: var(--r-full);
     transition: background-color var(--dur-1) var(--ease-standard);
   }
 
@@ -266,7 +256,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
   }
 
   .tabbar__link[aria-current="page"] {
-    color: var(--ink-1);
+    color: var(--accent);
   }
 
   .tabbar__link[aria-current="page"] .tabbar__label {
@@ -292,80 +282,117 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
     border-radius: var(--r-md);
   }
 
-  // ═══ 3. Menu as a bottom sheet ═════════════════════════════════════════════
-  // CSS only. The dialog, its focus trap and its open/close JS are unchanged.
+  // ═══ 3. Header that hides on scroll ════════════════════════════════════════
+  // site.js adds `.is-hidden` when the reader has scrolled down past the header
+  // and takes it off on any scroll up. Transform only, so no layout moves. Focus
+  // inside the header always shows it, with or without the script.
 
-  .nav-dialog {
-    inset-block: auto 0;
-    inset-inline: 0;
-    height: auto;
-    max-height: none;
-    max-block-size: 85dvh;
-    padding-block-start: var(--sp-5);
-    padding-block-end: calc(var(--sp-5) + env(safe-area-inset-bottom));
-    background: var(--surface-1);
-    border-start-start-radius: var(--sheet-r);
-    border-start-end-radius: var(--sheet-r);
-    border-block-start: 1px solid var(--line);
-    overscroll-behavior: contain;
-  }
-
-  // Grabber. Absolute so it is not a grid item and does not claim a row.
-  .nav-dialog::before {
-    content: "";
-    position: absolute;
-    inset-block-start: var(--sp-2);
-    inset-inline-start: 50%;
-    inline-size: 36px;
-    block-size: 5px;
-    border-radius: var(--r-full);
-    background: var(--line-control);
-    translate: -50% 0;
-    pointer-events: none;
-  }
-
-  // Dim the page behind. --accent-on is near-black in both themes, so this is a
-  // scrim in light as well as dark; --surface-0 would wash light mode out.
-  .nav-dialog::backdrop {
-    background: color-mix(in oklab, var(--accent-on) 62%, transparent);
-  }
-
-  // A sheet's links are a list, not a poster: smaller than the full-screen
-  // drawer they replace, still well above 44px.
-  .nav-dialog nav {
-    padding-block: var(--sp-3);
-    font-size: var(--fs-lg);
-  }
-
-  .nav-dialog .nav__link {
-    min-block-size: 3.5rem;
-    padding-block: var(--sp-3);
-    font-size: var(--fs-lg);
+  .site-header.is-hidden:not(:focus-within) {
+    transform: translateY(-100%);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .nav-dialog {
-      translate: 0 100%;
-      opacity: 1;
-      transition: translate 220ms var(--ease-out),
-        overlay 220ms var(--ease-out) allow-discrete,
-        display 220ms var(--ease-out) allow-discrete;
-    }
-
-    .nav-dialog[open] {
-      translate: 0 0;
-      opacity: 1;
-    }
-
-    @starting-style {
-      .nav-dialog[open] {
-        translate: 0 100%;
-        opacity: 1;
-      }
+    .site-header {
+      transition: transform var(--dur-2) var(--ease-standard);
     }
   }
 
-  // ═══ 4. Inset grouped lists ════════════════════════════════════════════════
+  // ═══ 4. Diagram dialog ═════════════════════════════════════════════════════
+  // site.js adds an "Expand diagram" button to each system-flow figure and, on
+  // press, shows a copy of it here, on its horizontal path, in a pan-able well.
+  // With the script off there is no button.
+
+  .diagram-expand {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap);
+    margin-block-start: var(--sp-3);
+    padding-inline: var(--sp-4);
+    border: 1px solid var(--line-control);
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--ink-1);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+
+  .diagram-expand:active {
+    background: var(--surface-2);
+  }
+
+  .diagram-dialog {
+    inline-size: calc(100vw - 2 * var(--sp-3));
+    max-inline-size: none;
+    max-block-size: calc(100dvh - 2 * var(--sp-3));
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--sheet-r);
+    background: var(--surface-1);
+    color: var(--ink-1);
+  }
+
+  .diagram-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .diagram-dialog::backdrop {
+    background: color-mix(in oklab, var(--accent-on) 62%, transparent);
+  }
+
+  .diagram-dialog__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+    border-block-end: 1px solid var(--line);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .diagram-dialog__body {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--sp-4);
+  }
+
+  // The figure keeps its card in the page; here the well is the card, and the
+  // steps sit side by side again, each wide enough to read.
+  .diagram-dialog .system-flow {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .diagram-dialog figcaption {
+    display: none;
+  }
+
+  .diagram-dialog .system-flow__track {
+    grid-template-columns: repeat(var(--flow-cols, 4), minmax(13rem, 1fr));
+    border-block-end: 1px solid var(--line-strong);
+  }
+
+  .diagram-dialog .system-flow__step {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: var(--sp-4);
+  }
+
+  .diagram-dialog .system-flow__step > * {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .diagram-dialog .system-flow__step + .system-flow__step {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--line-strong);
+  }
+
+  // ═══ 5. Inset grouped lists ════════════════════════════════════════════════
   // iOS Settings style: a --surface-1 group, 12px radius, 1px hairlines between
   // rows, inset by the page gutter (the lists already sit inside .wrap). A row
   // whose whole surface is one link ends in a chevron.
@@ -625,7 +652,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
     transition-duration: var(--dur-1);
   }
 
-  // ═══ 5. Page transitions ═══════════════════════════════════════════════════
+  // ═══ 6. Page transitions ═══════════════════════════════════════════════════
   // Cross-document view transitions. Progressive enhancement: browsers without
   // support navigate as before. The header and tab bar are named so they stay
   // put while the page between them changes.

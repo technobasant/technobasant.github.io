@@ -105,6 +105,8 @@
   --r-md: 8px; // controls: buttons, inputs, search, chips that are not pills
   --r-lg: 10px; // cards, callouts, code blocks, images, panels
   --r-full: 999px; // tag pills ONLY
+  --group-r: var(--r-lg); // inset-grouped lists on phones
+  --sheet-r: 16px; // the menu drawer and the diagram dialog
 
   // ── Card rhythm ───────────────────────────────────────────────────────────
   // Bordered content cards share one density. Editorial rows intentionally use

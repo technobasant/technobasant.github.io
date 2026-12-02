@@ -38,6 +38,20 @@ $nav-bp: 54rem;
   gap: var(--sp-3);
 }
 
+// Without JS there is no menu button, so the header carries the whole nav. Six
+// links do not fit one row at phone width: let them wrap, at tap height.
+@media (max-width: 48rem) {
+  :root:not(.js) .nav {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 var(--sp-3);
+  }
+
+  :root:not(.js) .nav__link {
+    min-height: 2.75rem;
+  }
+}
+
 @media (min-width: $nav-bp) {
   .nav,
   .js .nav {
@@ -109,22 +123,27 @@ $nav-bp: 54rem;
   }
 }
 
-// ── Mobile drawer ────────────────────────────────────────────────────────────
+// ── Menu drawer ──────────────────────────────────────────────────────────────
+// A right-hand panel, min(80vw, 20rem) wide and full height, over a scrim. It is
+// the one menu at every width below the nav breakpoint: the whole nav, then the
+// social links, then the theme toggle.
 .nav-dialog {
   position: fixed;
-  inset: 0;
-  width: 100%;
-  max-width: 100%;
-  height: 100dvh;
-  max-height: 100dvh;
+  inset-block: 0;
+  inset-inline: auto 0;
+  inline-size: min(80vw, 20rem);
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: 100dvh;
   margin: 0;
-  padding-block-start: max(var(--sp-4), env(safe-area-inset-top));
-  padding-block-end: max(var(--sp-6), env(safe-area-inset-bottom));
-  padding-inline-start: max(var(--gutter), env(safe-area-inset-left));
-  padding-inline-end: max(var(--gutter), env(safe-area-inset-right));
-  background: var(--surface-0);
+  padding-block: max(var(--sp-4), env(safe-area-inset-top)) max(var(--sp-5), env(safe-area-inset-bottom));
+  padding-inline: var(--sp-5) max(var(--sp-5), env(safe-area-inset-right));
+  background: var(--surface-1);
   color: var(--ink-1);
   border: 0;
+  border-inline-start: 1px solid var(--line);
+  border-start-start-radius: var(--sheet-r);
+  border-end-start-radius: var(--sheet-r);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -134,37 +153,30 @@ $nav-bp: 54rem;
   grid-template-rows: auto 1fr auto;
 }
 
+// Dim the page behind. --accent-on is near-black in both themes, so this is a
+// scrim in light as well as dark; --surface-0 would wash light mode out.
 .nav-dialog::backdrop {
-  background: var(--surface-0);
+  background: color-mix(in oklab, var(--accent-on) 62%, transparent);
 }
 
-@supports (backdrop-filter: blur(1px)) {
-  .nav-dialog::backdrop {
-    backdrop-filter: blur(2px);
-  }
-}
-
-// Slide-in. `allow-discrete` lets display and the top layer participate, so
-// the drawer animates both ways without a JS class dance.
+// Slide in from the right. `allow-discrete` lets display and the top layer
+// participate, so the drawer animates both ways without a JS class dance. With
+// reduced motion none of this applies and it simply appears.
 @media (prefers-reduced-motion: no-preference) {
   .nav-dialog {
-    translate: 0 -1rem;
-    opacity: 0;
+    translate: 100% 0;
     transition: translate var(--dur-2) var(--ease-out),
-      opacity var(--dur-2) var(--ease-out),
       overlay var(--dur-2) var(--ease-out) allow-discrete,
       display var(--dur-2) var(--ease-out) allow-discrete;
   }
 
   .nav-dialog[open] {
     translate: 0 0;
-    opacity: 1;
   }
 
   @starting-style {
     .nav-dialog[open] {
-      translate: 0 -1rem;
-      opacity: 0;
+      translate: 100% 0;
     }
   }
 
@@ -194,9 +206,9 @@ $nav-bp: 54rem;
 .nav-dialog__head {
   display: flex;
   justify-content: space-between;
-  min-height: calc(var(--header-h) - var(--sp-5));
+  min-block-size: calc(var(--header-h) - var(--sp-5));
   align-items: center;
-  padding-block-end: var(--sp-4);
+  padding-block-end: var(--sp-3);
   border-block-end: 1px solid var(--line);
 }
 
@@ -210,19 +222,24 @@ $nav-bp: 54rem;
   flex-direction: column;
   align-items: stretch;
   justify-content: start;
-  padding-block: var(--sp-6);
-  font-size: var(--fs-xl);
+  padding-block: var(--sp-3);
+  font-size: var(--fs-lg);
   line-height: 1.05;
 }
 
 .nav-dialog .nav__link {
-  min-height: 4rem;
-  padding-block: var(--sp-4);
+  min-block-size: 3.5rem;
+  padding-block: var(--sp-3);
   padding-inline: 0;
   border-block-end: 1px solid var(--line);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-lg);
   line-height: 1.05;
   color: var(--ink-1);
+  transition: background-color var(--dur-1) var(--ease-standard);
+}
+
+.nav-dialog .nav__link:active {
+  background: var(--surface-2);
 }
 
 .nav-dialog .nav__link[aria-current="page"]::after {
@@ -233,14 +250,31 @@ $nav-bp: 54rem;
   border-radius: var(--r-full);
 }
 
-.nav-dialog__note {
-  max-width: 34ch;
-  margin: 0;
-  padding-block-start: var(--sp-5);
+// Social links, then the theme toggle. Both are rows at least 44px tall.
+.nav-dialog__foot {
+  padding-block-start: var(--sp-4);
   border-block-start: 1px solid var(--line);
-  font-size: var(--fs-sm);
-  line-height: 1.55;
-  color: var(--ink-2);
 }
 
+.nav-dialog__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-4);
+  margin: 0 0 var(--sp-2);
+  padding: 0;
+  list-style: none;
+}
 
+.nav-dialog__social a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav-dialog__social a:hover {
+  color: var(--ink-1);
+}

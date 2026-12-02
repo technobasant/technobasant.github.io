@@ -1,9 +1,11 @@
 {%- comment -%}
   Header navigation. Two parallel renderings of the same link list:
   - `.nav` is the always-present desktop nav, hidden by CSS below the breakpoint.
-  - `.nav-dialog` is a native <dialog>. `showModal()` gives Esc-to-close, a focus
-    trap, focus restoration, `inert` on the background and scroll lock from the UA,
-    so there is no hand-rolled trap anywhere in this codebase.
+  - `.nav-dialog` is a native <dialog>, styled as a right-hand drawer. `showModal()`
+    gives Esc-to-close, a focus trap, focus restoration, `inert` on the background
+    and scroll lock from the UA, so there is no hand-rolled trap anywhere in this
+    codebase. It holds the whole nav, the social links and the theme toggle; on a
+    phone the header keeps only the wordmark and the menu button.
 {%- endcomment -%}
 <nav class="nav" aria-label="Primary">
   {%- for item in site.data.navigation.main -%}
@@ -14,7 +16,7 @@
   {%- endfor -%}
 </nav>
 
-<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+<button class="theme-toggle theme-toggle--bar" type="button" data-theme-toggle aria-label="Switch to light theme">
   {%- include icon.html name="contrast" size=18 -%}
 </button>
 
@@ -25,7 +27,7 @@
 
 <dialog class="nav-dialog" id="site-nav-dialog" aria-label="Primary" data-nav-dialog>
   <div class="nav-dialog__head">
-    <p class="section-label">Navigate</p>
+    <p class="section-label">Menu</p>
     <form method="dialog">
       <button class="nav-toggle" type="submit" data-nav-close>
         <span class="sr-only">Close menu</span>
@@ -34,12 +36,26 @@
     </form>
   </div>
   <nav class="nav-dialog__links" aria-label="Primary, mobile">
+    <a class="nav__link" href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Home</a>
     {%- for item in site.data.navigation.main -%}
     {%- assign _current = false -%}
     {%- if page.url == item.url -%}{%- assign _current = true -%}
     {%- elsif item.url != "/" and page.url contains item.url -%}{%- assign _current = true -%}{%- endif -%}
     <a class="nav__link" href="{{ item.url | relative_url }}"{% if _current %} aria-current="page"{% endif %}>{{ item.title }}</a>
     {%- endfor -%}
+    <a class="nav__link" href="{{ '/colophon/' | relative_url }}"{% if page.url == '/colophon/' %} aria-current="page"{% endif %}>Colophon</a>
   </nav>
-  <p class="nav-dialog__note">Data and AI architecture—documented from production, delivered projects and measured labs.</p>
+  <div class="nav-dialog__foot">
+    <ul class="nav-dialog__social" aria-label="Elsewhere">
+      {%- for col in site.data.navigation.footer -%}{%- if col.heading == "Elsewhere" -%}
+      {%- for link in col.links %}
+      <li><a href="{{ link.url }}"{% if link.url contains 'github.com' or link.url contains 'linkedin.com' %} rel="me noopener"{% elsif link.url contains '://' %} rel="noopener"{% endif %}>{{ link.title }}</a></li>
+      {%- endfor -%}
+      {%- endif -%}{%- endfor %}
+    </ul>
+    <button class="theme-toggle theme-toggle--row" type="button" data-theme-toggle>
+      {%- include icon.html name="contrast" size=18 -%}
+      <span data-theme-label>Switch theme</span>
+    </button>
+  </div>
 </dialog>
