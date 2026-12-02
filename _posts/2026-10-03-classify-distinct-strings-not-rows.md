@@ -96,6 +96,7 @@ def key(s: str) -> str:
 | + NFKC | 2,569 | 7.8 | 68.5% |
 | + casefold | 2,182 | 9.2 | 69.0% |
 | + edge punctuation | 1,537 | 13.0 | 70.1% |
+{: .bars data-bars="Day-2 rows served from cache" }
 
 The full key leaves 49% fewer strings to embed and label than raw bytes. Embedding cost follows the key count almost exactly: 1,537 keys took 6.74 CPU-seconds, and the 20,000 rows took 93.31, a ratio of 13.8 for 13.0 rows per key.
 
@@ -122,12 +123,15 @@ I clustered day 1 three ways and scored the result against the planted intents, 
 | HDBSCAN on 384-d vectors, distinct keys | 1,537 | 1.22 | 97 | 4.9% | 99.6% | 19.6% |
 | UMAP → HDBSCAN, distinct keys | 1,537 | 3.30 | 124 | 2.1% | 99.5% | 25.8% |
 | UMAP → HDBSCAN, every row | 20,000 | 35.44 | 1,254 | 11.9% | 99.98% | 1.0% |
+{: .bars data-bars="CPU s" }
 
 The row-level run is the instructive failure. Its purity is nearly perfect, and it is still useless. A popular string repeated five times satisfies `min_cluster_size=5` all by itself, so density clustering turns into a frequency counter. Each popular spelling becomes its own cluster, and cross-language grouping collapses to 1%. Labelling that output costs 1,254 calls instead of 124, after ten times the clustering CPU.
 
 The received wisdom did not survive contact with this corpus either. "Always reduce with UMAP before HDBSCAN" holds for large, high-dimensional sets. On 1,537 points, plain HDBSCAN on the raw vectors was just as pure. UMAP's contribution was a lower noise share and more clusters that span languages. I kept UMAP for that reason, not because the 384-d run failed.
 
 Both distinct-key runs split each intent into 9 to 21 fine clusters, usually one wording family per cluster. That is the intended output. Fine clusters become subcategories; one extra call over the cluster labels proposes the broad categories; a person approves both. Day 1 cost 124 cluster calls plus that one, **125 in total, against 20,000 per row.**
+
+{% include funnel.html id="short-text-calls" %}
 
 ## On short text, cosine lives in a band
 
@@ -186,6 +190,7 @@ def decide(sims, labels, floor=0.80, m=0.03):
 | 0.03 | 1,728 | 95.2% | 48 | 4,554 |
 | 0.04 | 1,354 | 95.9% | 46 | 4,928 |
 | 0.08 | 399 | 100% | 0 | 5,883 |
+{: .bars data-bars="Precision" }
 
 At m = 0.03, precision on assigned rows is 95.2% against 66.2% for the best absolute threshold, while assigning fewer rows (1,728 against 2,862) and sending the rest to a queue rather than to a wrong label. 1,315 of the 1,363 unseen-category rows went to review instead of an existing label. Correct top-1 matches had a median margin of 0.065; wrong ones 0.010.
 
@@ -200,6 +205,7 @@ Sending 4,554 rows to review sounds like a staffing problem. It is not, because 
 | Per row | 20,000 | 20,000 |
 | Per distinct normalized key | 1,537 | 1,243 |
 | Per cluster | 125 | 44 |
+{: .bars data-bars="Day 1 calls,Day 2 calls" }
 
 Assigned rows cost nothing on day 2. The calls go to the clusters a person has to look at anyway.
 
