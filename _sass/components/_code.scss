@@ -29,11 +29,11 @@
 }
 
 // ── Top bar ──────────────────────────────────────────────────────────────────
-// Every block carries the same slim bar once JS has put the Copy button in it
+// Every block (the div, not the inline `code.highlighter-rouge`) carries the same slim bar once JS has put the Copy button in it
 // (`.js` is set in <head>, so the space is reserved before first paint and
 // nothing shifts). It shows the filename, or the language when there is none.
 .highlighter-rouge[data-file]::before,
-.js .highlighter-rouge::before {
+.js div.highlighter-rouge::before {
   content: attr(data-file);
   display: block;
   min-height: 3.2rem;
@@ -53,7 +53,7 @@
   text-overflow: ellipsis;
 }
 
-.js .highlighter-rouge[data-lang]:not([data-file])::before {
+.js div.highlighter-rouge[data-lang]::before {
   content: attr(data-lang);
 }
 
@@ -201,7 +201,7 @@ pre.highlight {
   }
 
   .highlighter-rouge[data-file]::before,
-  .js .highlighter-rouge::before {
+  .js div.highlighter-rouge::before {
     padding-inline-end: 4.5rem;
   }
 
@@ -221,7 +221,9 @@ pre.highlight {
   font-family: var(--font-mono);
   font-size: 0.92em;
   font-synthesis: none;
-  overflow-wrap: break-word;
+  // `anywhere`, not break-word: a long identifier in a table cell has to shrink
+  // the column's minimum width, which break-word does not.
+  overflow-wrap: anywhere;
 }
 
 // Inside a link the code should not fight the link colour.
