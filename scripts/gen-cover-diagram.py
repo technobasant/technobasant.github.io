@@ -2253,6 +2253,53 @@ def platform_tie() -> str:
     ]
     body += _foot("0.146 DBU, estimated: Free Edition will not set a one-minute stop",
                   "data-platform-architecture 0005")
+def trace_erasure() -> str:
+    """One erased user's e-mail, counted in the trace store's files after each step."""
+    # From ai-platform-architecture's results/retention.json (Postgres 17.11, 5,000 synthetic
+    # traces, autovacuum off on the two tables): copies of the e-mail as text in the table files
+    # and in pg_wal, after a CHECKPOINT, before the erasure and after each step.
+    body = _head("LLM TRACE STORE · POSTGRES 17 · ERASURE",
+                 "No row held the e-mail.",
+                 "The file held it 6 times.")
+    cols = ["BEFORE", "DELETE · UPDATE", "VACUUM", "VACUUM FULL", "32 MB OF WRITES"]
+    lanes = [("Trace table file", "copies of the e-mail", [6, 6, 3, 0, 0], 1),
+             ("Responses file", "copies of the e-mail", [5, 5, 2, 0, 0], None),
+             ("Write-ahead log", "pg_wal, 16 MB segments", [12, 24, 24, 24, 0], 3)]
+    x0, gap, bw, bh = 590, 24, 312, 150
+    for c, name in enumerate(cols):
+        body.append(_t(x0 + c * (bw + gap), 506, name, MUTED, 22, tracking=2))
+    for r, (title, sub, counts, hot) in enumerate(lanes):
+        y = 540 + r * (bh + 26)
+        body += [
+            f'<text x="150" y="{y + 70}" font-family="{SERIF}" font-size="40" font-weight="600" '
+            f'fill="{INK}">{escape(title)}</text>',
+            _t(150, y + 112, sub, MUTED, 24),
+        ]
+        for c, n in enumerate(counts):
+            x = x0 + c * (bw + gap)
+            hit = c == hot
+            if n == 0:
+                body += [
+                    f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="6" fill="{PAPER}" '
+                    f'stroke="{LINE}" stroke-width="2" stroke-dasharray="12 10"/>',
+                    f'<text x="{x + 24}" y="{y + 88}" font-family="{SERIF}" font-size="60" '
+                    f'font-weight="600" fill="{MUTED}">0</text>',
+                ]
+                continue
+            body += [
+                f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="6" fill="{PANEL}" '
+                f'stroke="{ACCENT if hit else LINE}" stroke-width="{3 if hit else 2}"/>',
+                f'<text x="{x + 24}" y="{y + 66}" font-family="{SERIF}" font-size="56" '
+                f'font-weight="600" fill="{INK}">{n}</text>',
+            ]
+            # One square per copy, twelve to a row, so the log's 24 reads as two rows.
+            for i in range(n):
+                sx = x + 24 + (i % 12) * 22
+                sy = y + 88 + (i // 12) * 22
+                body.append(f'<rect x="{sx}" y="{sy}" width="16" height="16" rx="2" '
+                            f'fill="{ACCENT if hit else MUTED}"/>')
+    body += _foot("Postgres 17.11 · 5,000 synthetic traces · autovacuum off on the two tables",
+                  "ai-platform-architecture decision 0013")
     return "".join(body)
 
 
@@ -2311,7 +2358,8 @@ DIAGRAMS = {"patroni-pg18": patroni_pg18, "pgbackrest-patroni": pgbackrest_patro
             "done-gate": done_gate,
             "done-gate-limits": done_gate_limits,
             "slot-gap": slot_gap,
-            "platform-tie": platform_tie}
+            "platform-tie": platform_tie,
+            "trace-erasure": trace_erasure}
 
 def svg_for(name: str) -> str:
     return (
