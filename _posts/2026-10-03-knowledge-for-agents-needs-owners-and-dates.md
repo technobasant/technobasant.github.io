@@ -65,7 +65,7 @@ The useful move is to stop saying "the agent got it wrong" and ask which of thre
 
 **It found the definition and could not tell whether it was current.** A definition with no date and no owner is indistinguishable from one that was correct two reorganisations ago. The agent treats both as fact.
 
-**It found two definitions that disagree.** This is the expensive one. If a dashboard says an active customer is someone who ordered in the last 28 days and a YAML file says 30, the agent picks one, does not mention the other, and returns a number that is defensible from its inputs and wrong for the reader. The second definition is exactly the kind of distractor that degrades long-context performance — except it is not noise, it is a plausible answer.
+**It found two definitions that disagree.** This is the expensive one. If a dashboard says an active customer is someone who ordered in the last 30 days and a YAML file says 28, the agent picks one, does not mention the other, and returns a number that is defensible from its inputs and wrong for the reader. The second definition is exactly the kind of distractor that degrades long-context performance — except it is not noise, it is a plausible answer.
 
 The common cause is a category error. **A YAML dump is structured for a parser, not for a retriever.** Machine-parseable and agent-usable are different properties.
 
