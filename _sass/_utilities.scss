@@ -41,7 +41,6 @@
   font-weight: 600;
   text-decoration: none;
   border-radius: var(--r-md);
-  box-shadow: var(--shadow-2);
   transform: translateY(calc(-100% - var(--sp-4)));
   transition: transform var(--dur-2) var(--ease-out);
 }
