@@ -91,6 +91,8 @@ Most changes break exactly one direction. These are the ones that surprise peopl
 | Field renamed | **yes** | **yes** | A rename is a removal plus an addition |
 {: aria-label="Schema changes commonly treated as safe, and the direction each one breaks" }
 
+{% include stepper.html id="contract-compat-breaks" %}
+
 The pattern under the table is short. Widening breaks consumers and narrowing breaks history. A change that lets the producer write something the old contract forbade is a FORWARD problem. A change that rejects something the old contract allowed is a BACKWARD problem. Most of what the checker does is bookkeeping of which of those two happened, at every path in the schema.
 
 Two rows deserve a second look. The `default` row catches anyone who learned schema evolution on Avro, where a reader-side default makes a new required field safe. In JSON Schema, `default` is an annotation. Adding a required field with a default still rejects every older document that lacks it.
@@ -104,6 +106,8 @@ A checker and a set of labels written by the same person share blind spots. If I
 The oracle generates probe documents from both schemas. It starts from an exemplar that has every declared field, then sets each field to values of every JSON type, to the enum values, examples and the edges of each bound, drops fields one at a time, and adds an undeclared one. It validates every probe against both versions with a real JSON Schema validator. A document that the old version accepts and the new one rejects is a *witness*: concrete proof that BACKWARD breaks. The reverse proves FORWARD breaks.
 
 Across 8,092 probes the oracle agreed with **51 of 51** labels in both directions. The agreement is not symmetric, though, and the difference matters. For every "breaking" label the oracle produced a document that proves it. For every "safe" label it only failed to find one. That is evidence, not proof, and I would not describe it as more.
+
+{% include evidence.html id="contract-oracle-labels" %}
 
 ## Wrong in one direction only
 

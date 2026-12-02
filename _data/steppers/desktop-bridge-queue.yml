@@ -1,0 +1,114 @@
+# Mechanism stepper for _posts/2026-10-03-agent-tools-on-the-users-machine.md, after
+# "Deduplicate on the key, answer on the id". Every caption, setting, label and figure
+# is the post's own wording or number: "What shipped: a stream, a key, and no owner"
+# (dispatch, the 300-second reply TTL), "At-least-once bites the recovery path first"
+# (twelve executions of a single form-fill job, the in-flight set, XAUTOCLAIM and its
+# 180-second threshold, browser automations at 60-120 s) and "Deduplicate on the key,
+# answer on the id" (256 outcomes for 300 seconds, the incoming frame's id, the
+# verification table's "executed once"). The twelve-fold execution was observed during
+# development, before the in-flight guard existed; the post says so in its Boundary box.
+# Authoring rules: see _data/steppers/replica-conflict.yml and _includes/stepper.html.
+title: "How a job reaches the laptop, and what happens when delivery repeats"
+caption: "No pod owns the user. Work goes onto a stream, presence is a key every pod reads, and the laptop is whoever happens to be consuming."
+nodes:
+  - { id: agent, label: "Agent", sub: "any replica" }
+  - { id: stream, label: "Per-user stream", sub: "bridge:jobs:{user}" }
+  - { id: hub, label: "Replica with the socket", sub: "consumes on the user's behalf" }
+  - { id: laptop, label: "Desktop sidecar", sub: "dials out" }
+edges:
+  - { from: agent, to: stream }
+  - { from: stream, to: hub }
+  - { from: hub, to: laptop }
+counters:
+  - { id: executed, label: "Executions of one form-fill job" }
+  - { id: longest, label: "Longest legitimate job" }
+  - { id: reclaim, label: "Reclaim threshold" }
+  - { id: cache, label: "Sidecar cache" }
+scenarios:
+  - label: "A job from any replica to the laptop"
+    tab: "Dispatch"
+    setting: "A per-user stream with a consumer group, in the Redis that was already there"
+    steps:
+      - caption: "Any replica can add a job with zero knowledge of topology."
+        active: [agent, stream]
+        nodes:
+          stream: { state: ok, text: "job added" }
+      - caption: "The replica that holds that user's socket consumes the stream and forwards each job down the WebSocket it already has."
+        active: [stream, hub, laptop]
+        nodes:
+          hub: { state: ok, text: "holds the socket" }
+          laptop: { state: ok, text: "job frame in" }
+      - caption: "The reply comes back on a per-job list the requester waits on with BLPOP, with a 300-second TTL so a reply nobody collected cannot be handed to a later call."
+        active: [laptop, hub, agent]
+        nodes:
+          agent: { state: ok, text: "BLPOP" }
+          laptop: { state: ok, text: "job_result out" }
+      - caption: "XACK only after the reply."
+        active: [hub, stream]
+        nodes:
+          stream: { state: ok, text: "acknowledged" }
+  - label: "A pod is evicted mid-job"
+    tab: "Eviction"
+    setting: "Consumer names are per process"
+    steps:
+      - caption: "When a pod is evicted mid-job, its pending entries belong to a name nobody will ever read again, invisible to a > read and to every survivor's own drain."
+        active: [stream, hub]
+        nodes:
+          stream: { state: warn, text: "pending entries" }
+          hub: { state: danger, text: "evicted" }
+      - caption: "Without reclaim those jobs hang until the requester times out, every time."
+        active: [agent, stream]
+        nodes:
+          agent: { state: danger, text: "times out" }
+          stream: { state: warn, text: "pending entries" }
+      - caption: "XAUTOCLAIM is not optional. The reclaim threshold sits above the longest legitimate job on purpose, or a job still running would be reclaimed and executed twice."
+        active: [stream, hub]
+        nodes:
+          stream: { state: ok, text: "reclaimed" }
+          hub: { state: ok, text: "survivor" }
+        counters:
+          longest: "60–120 s"
+          reclaim: "180 seconds"
+  - label: "The startup drain executes one job twelve times"
+    tab: "Drain"
+    setting: "Observed during development, before the in-flight guard existed"
+    steps:
+      - caption: "A browser job runs for a minute or more, so the consuming loop spawns a task per job, and that task sends the XACK once the reply is published. On startup the loop drains its own pending entries by reading from id 0."
+        active: [stream, hub]
+        nodes:
+          hub: { state: ok, text: "draining" }
+      - caption: "A pending read repeated before the spawned task's XACK lands returns the same entry again. The drain loop re-dispatched one entry as fast as it could spin."
+        active: [stream, hub, laptop]
+        nodes:
+          hub: { state: danger, text: "re-dispatching" }
+          laptop: { state: danger, text: "form fill again" }
+        counters:
+          executed: "twelve, during development"
+      - caption: "Every “was it delivered?” test passed. The fix is a set of in-flight entry ids, released only after the acknowledgement is durable."
+        active: [hub]
+        nodes:
+          hub: { state: ok, text: "in-flight set" }
+  - label: "Redelivery under a new id"
+    tab: "Redelivery"
+    setting: "At-least-once delivery plus browser side effects means a duplicate is a second click"
+    steps:
+      - caption: "The hub mints a fresh id per delivery so it can correlate replies. The stable value is idempotency_key, which the requester sets once and every redelivery carries unchanged."
+        active: [agent, hub, laptop]
+        nodes:
+          hub: { state: warn, text: "new id each time" }
+          laptop: { state: ok, text: "same idempotency_key" }
+      - caption: "The cache lives across reconnects. A reclaimed job is redelivered on a new socket, often through a different pod."
+        active: [hub, laptop]
+        nodes:
+          laptop: { state: ok, text: "cached outcome" }
+        counters:
+          cache: "256 outcomes for 300 seconds"
+      - caption: "A redelivery that arrives while the original is still running awaits the original task instead of starting a second one."
+        active: [hub, laptop]
+        nodes:
+          laptop: { state: ok, text: "awaits the original" }
+      - caption: "The replayed outcome is sent under the incoming frame's id. Against a local hub, two deliveries of one idempotency_key: the browser tool executed once."
+        active: [laptop, hub]
+        nodes:
+          hub: { state: ok, text: "incoming id" }
+          laptop: { state: ok, text: "executed once" }

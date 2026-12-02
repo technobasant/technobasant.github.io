@@ -64,6 +64,8 @@ That is the control plane this essay specifies. [Part two](/writing/agents-in-a-
 
 ## Why AI coding agents slow seniors down — and why they still feel faster
 
+{% include evidence.html id="repo-governance-studies" %}
+
 Self-reported speed is a bad instrument here. METR’s 2025 randomized trial on experienced open-source developers, working real issues in repositories they already knew, found that allowing early-2025 AI tools — mostly Cursor with Claude 3.5/3.7 Sonnet — made them **19% slower**, while those same developers still believed they had sped up by about 20%. The paper is a snapshot of one setting, not a law of physics. [METR’s February 2026 follow-up](https://metr.org/blog/2026-02-24-uplift-update/) estimated “a speedup of -18% with a confidence interval between -38% and +9%” for returning developers and -4%, “with a confidence interval between -15% and +9%”, for new ones, and METR itself calls that data “only very weak evidence” because of who declined to take part. The durable fact is the perception gap: agents feel fast while the hidden cost moves into reading, repairing, and re-deriving intent.
 
 Quality data points the same way. [CodeRabbit’s 2025 comparison](https://www.coderabbit.ai/blog/state-of-ai-vs-human-code-generation-report) of 470 open-source pull requests found AI-co-authored changes carried about **1.7× more issues** than human-only PRs, with logic/correctness up ~75% and security findings up to ~2.7×. It is a vendor-run taxonomy on public OSS, so treat the multipliers as directional. The operating consequence does not depend on the third decimal: agents over-produce plausible code, and reviewers inherit the comprehension debt.
@@ -152,6 +154,8 @@ Then make Git do the thing Markdown cannot: refuse the merge.
 {: data-file=".github/CODEOWNERS" }
 
 That last block is the friction design. You *want* a designer’s agent to ship copy and tokens inside a fenced path, with visual regression and CODEOWNERS on design. You do *not* want that same session “just adding a webhook” in billing. Path-scoped Cursor rules and nested `AGENTS.md` files should say so in language an agent will actually load when it touches those files.
+
+{% include stepper.html id="repo-governance-merge-path" %}
 
 Pydantic AI’s maintainer response to the flood is the other half: for anything that is not a trivial bugfix with a regression test, **sign off on the approach before anyone looks at implementation**. A `PLAN.md` PR, or a labelled “API review” PR with no code, is cheaper than a 1,700-line agent diff. GitHub’s own engineering advice is to [split a giant agent PR into a reviewable stack](https://github.blog/engineering/turn-one-giant-ai-generated-pull-request-to-a-reviewable-stack/). Agents amplify whatever PR shape you already tolerate. If you tolerate novels, you will review novels.
 

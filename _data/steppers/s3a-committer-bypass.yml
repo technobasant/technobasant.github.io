@@ -1,0 +1,88 @@
+# Mechanism stepper for _posts/2026-10-03-spark-4-s3a-committer-wrote-nothing.md, under
+# "The committer that was never called" and "The fix: four settings that only work
+# together". Every caption, label and figure is the post's own wording or number: the
+# newTaskTempFile branch, the "No pending uploads to commit" line, the hadoop-aws 3.3.4
+# and 3.5.0 behaviours, the signals table (Succeeded, 25 rows, 65 in progress), the
+# magic path and the three things watched in the cluster. Authoring rules: see
+# replica-conflict.yml and _includes/stepper.html.
+title: "Where the task's output goes when the committer is bypassed"
+caption: "The configuration sets the S3A committer factory and leaves spark.sql.sources.commitProtocolClass at Spark's default."
+nodes:
+  - { id: path, label: "Table path", sub: "in S3" }
+  - { id: task, label: "Executor task", sub: "newTaskTempFile" }
+  - { id: committer, label: "S3A committer", sub: "magic" }
+  - { id: commit, label: "Job commit", sub: "on the driver" }
+edges:
+  - { from: task, to: path }
+  - { from: task, to: committer }
+  - { from: committer, to: commit }
+counters:
+  - { id: status, label: "Batch and task status" }
+  - { id: objects, label: "Objects in S3" }
+  - { id: uploads, label: "Multipart uploads" }
+scenarios:
+  - label: "Spark 3.4, hadoop-aws 3.3.4: the committer is a no-op and the output lands"
+    tab: "Hadoop 3.3.4"
+    tab_short: "3.3.4"
+    setting: "S3A committer configured, commit protocol left at Spark's default"
+    steps:
+      - caption: "Every S3A committer extends PathOutputCommitter, not FileOutputCommitter, so it takes the last branch of newTaskTempFile: case _ => new Path(path). The task writes straight to the final table path."
+        active: [task, path]
+        nodes:
+          path: { state: warn, text: "written directly" }
+      - caption: "The committer finds nothing staged, and job commit on the driver logs: No pending uploads to commit."
+        active: [committer, commit]
+        nodes:
+          committer: { state: warn, text: "nothing staged" }
+          commit: { state: warn, text: "no pending uploads" }
+      - caption: "On hadoop-aws 3.3.4, S3A completed those direct writes itself. The committer was a no-op and the output landed anyway, which is why this exact configuration ran in production for years while printing that line on every batch."
+        active: [task, path]
+        nodes:
+          path: { state: ok, text: "output landed" }
+  - label: "Spark 4.2, hadoop-aws 3.5.0, cluster mode: the same writes stay pending"
+    tab: "Hadoop 3.5.0"
+    tab_short: "3.5.0"
+    setting: "The same configuration; the branch is unchanged between v3.4.1 and v4.2.0"
+    steps:
+      - caption: "The branch is unchanged between v3.4.1 and v4.2.0. The task writes straight to the final table path, and the committer finds nothing staged."
+        active: [task, path, committer]
+        nodes:
+          path: { state: warn, text: "written directly" }
+          committer: { state: warn, text: "nothing staged" }
+      - caption: "Job commit logs the same line: No pending uploads to commit. Healthy jobs print it too, including on empty batches."
+        active: [committer, commit]
+        nodes:
+          commit: { state: warn, text: "no pending uploads" }
+      - caption: "On hadoop-aws 3.5.0, in cluster mode, the same writes stayed as pending multipart uploads that nothing ever completed."
+        active: [path, committer]
+        nodes:
+          path: { state: danger, text: "nothing written" }
+        counters:
+          objects: "zero objects written"
+          uploads: "65 in progress, the only truthful signal"
+      - caption: "Batch and task status said Succeeded and the stage output-row counter said 25 rows. aws s3 ls on the table showed nothing new, because pending uploads are not listed."
+        active: [task, commit]
+        nodes:
+          task: { state: danger, text: "Succeeded" }
+        counters:
+          status: "Succeeded, 25 rows in the stage counter"
+  - label: "The fix: PathOutputCommitProtocol gives the committer the data"
+    tab: "The fix"
+    setting: "commitProtocolClass, the s3a factory, committer.name = magic, abort.pending.uploads = false"
+    steps:
+      - caption: "spark.sql.sources.commitProtocolClass is set to PathOutputCommitProtocol. It routes task output through the committer, instead of straight to the table path."
+        active: [task, committer]
+        nodes:
+          task: { state: ok, text: "routed" }
+          committer: { state: ok, text: "gets the data" }
+      - caption: "Magic keeps both the pending data and its metadata in S3, under <dest>/__magic_job-<jobId>/. A committing job cannot reach a sibling's uploads the way _temporary cleanup did."
+        active: [path, committer]
+        nodes:
+          path: { state: ok, text: "__magic_job-<jobId>" }
+      - caption: "What to watch in the cluster: objects landed per batch, the multipart-upload count under the job's prefix trending back to zero, and S3A's active upload(s) in progress warning. None of them is a batch status."
+        active: [committer, commit]
+        nodes:
+          commit: { state: ok, text: "watch objects landed" }
+        counters:
+          objects: "watch: landed per batch"
+          uploads: "watch: trending back to zero"

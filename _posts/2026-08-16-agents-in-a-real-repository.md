@@ -49,6 +49,8 @@ find, and what the pattern says about which gates are worth having.
 
 Start with the uncomfortable ones, because they are the argument.
 
+{% include evidence.html id="ten-gates-three-green" %}
+
 ### The suite passed against a build that had failed
 
 The audit tasks in this repository do not build the site. They inspect whatever is in `_site`. That is fine until a build fails — because then the *previous* `_site` is still sitting there, and the whole suite runs against it happily.
@@ -95,6 +97,8 @@ FAIL  page 2 is effectively blank (0.2% ink)
 ```
 
 That gate now runs in the local `rake default` suite — CI does not run it — and I verified it by reinstating the bug and watching it fail.
+
+{% include stepper.html id="ten-gates-green" %}
 
 ## What the three have in common
 

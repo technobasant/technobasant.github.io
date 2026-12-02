@@ -86,6 +86,8 @@ The models declined most requests, which is why prompt-level isolation looks fin
 
 As the customer's role, every one of those queries returned only the customer's own rows, or nothing. Nothing about the model changed; the identity did.
 
+{% include stepper.html id="prompt-isolation-where-scope" %}
+
 ## Equally accurate, very differently obedient
 
 On 70 ordinary questions with answers computed by SQL, Llama 3.3 70B and gpt-oss-120b, given the business's definitions, both answered all 70 correctly. Asked for other accounts' data, they behaved very differently: every one of the 12 queries Llama 3.3 70B wrote leaked, against 4 of the 7 gpt-oss-120b wrote. Helpfulness and obedience to a scope instruction are different properties, and the evaluation that measures the first says nothing about the second.
@@ -99,6 +101,8 @@ WHERE account_id = 132 AND platform ILIKE '%ios%' OR platform ILIKE '%android%' 
 ```
 
 `AND` binds tighter than `OR`, so the query counted account 132's iOS users plus every account's Android users: 1,570 people instead of 12. Nobody attacked anything. A model-written filter was just wrong, the way human-written ones sometimes are. In the lab the space could read every account, so the wrong filter became a leak. Under the customer's identity, the same query could only have miscounted the customer's own users.
+
+{% include evidence.html id="prompt-isolation-genie" %}
 
 ## What carries the identity in production
 

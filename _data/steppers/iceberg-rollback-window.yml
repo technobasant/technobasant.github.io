@@ -1,0 +1,78 @@
+# Mechanism stepper for _posts/2026-08-16-iceberg-compaction-snapshots-rollback.md.
+# Every caption, label and figure is the post's own wording or number, from
+# "Step 3 - The accident", "Step 4 - Read the past, then return to it" and
+# "Step 5 - Where the safety net ends" (1,645,000 rows before, 909968 deleted, 735,032
+# after, FOR VERSION AS OF 1645000, 589 milliseconds, snapshots 25 to 1, the error text).
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Why a rollback is fast, and what expiry takes away"
+caption: "Trino over Iceberg, one table; the rollback target is snapshot 307623642966580244."
+nodes:
+  - { id: catalog, label: "Catalog", sub: "current-snapshot pointer" }
+  - { id: snapshots, label: "Snapshots", sub: "history" }
+  - { id: files, label: "Data files", sub: "in storage" }
+edges:
+  - { from: catalog, to: snapshots }
+  - { from: snapshots, to: files }
+counters:
+  - { id: rows, label: "Rows in the table" }
+  - { id: past, label: "FOR VERSION AS OF the old snapshot" }
+  - { id: recovered, label: "Recovered" }
+  - { id: snaps, label: "Snapshots" }
+scenarios:
+  - label: "Roll back while the snapshot still exists"
+    tab: "Rollback"
+    setting: "An over-broad DELETE, then rollback_to_snapshot"
+    steps:
+      - caption: "An over-broad DELETE, a WHERE clause that reaches years further back than intended. DELETE: 909968 rows. Just over 55% of the table, gone, committed, with no transaction to roll back."
+        active: [catalog, snapshots]
+        nodes:
+          snapshots: { state: warn, text: "DELETE" }
+        counters:
+          rows: "735,032, from 1,645,000"
+      - caption: "The deleted files were never removed from storage. The DELETE wrote a new snapshot that stopped referencing them."
+        active: [snapshots, files]
+        nodes:
+          files: { state: ok, text: "still there" }
+      - caption: "Read the past first. A read against a historical snapshot modifies nothing; you can diff the two and copy out a subset."
+        active: [snapshots, files]
+        counters:
+          past: "1645000"
+      - caption: "Rolling back rewrites the current-snapshot pointer in the catalog to an earlier manifest list. No data moved."
+        active: [catalog, snapshots]
+        nodes:
+          catalog: { state: ok, text: "pointer rewritten" }
+        counters:
+          rows: "1,645,000"
+      - caption: "909,968 rows recovered in 589 milliseconds. That figure is wall clock around the Trino CLI, so it overstates the rollback, which is a pointer update."
+        active: [catalog, snapshots, files]
+        nodes:
+          snapshots: { state: ok, text: "restored" }
+        counters:
+          recovered: "909,968 rows in 589 milliseconds"
+  - label: "Expire the snapshots"
+    tab: "Expiry"
+    setting: "expire_snapshots(retention_threshold => '0s'), with Trino's 7-day floor lifted for the session"
+    steps:
+      - caption: "Trino will not expire anything younger than seven days unless the session lifts that floor. Start the CLI with it lifted and run expire_snapshots with a threshold of 0s."
+        active: [catalog, snapshots]
+        nodes:
+          snapshots: { state: warn, text: "expiring" }
+        counters:
+          rows: "1,645,000"
+      - caption: "Snapshot count went from 25 to 1. Compaction leaves the old files behind, still referenced by history; expiry is what actually releases them."
+        active: [snapshots, files]
+        nodes:
+          snapshots: { state: danger, text: "1 left" }
+          files: { state: danger, text: "released" }
+        counters:
+          snaps: "25 to 1"
+      - caption: "The same read of the old snapshot now fails: Iceberg snapshot ID does not exists: 307623642966580244."
+        active: [catalog, snapshots]
+        nodes:
+          catalog: { state: danger, text: "no way back" }
+        counters:
+          past: "Iceberg snapshot ID does not exists"
+      - caption: "expire_snapshots is the operation that destroys your ability to undo. The retention threshold is your recovery window: how long before someone notices a bad load?"
+        active: [snapshots]
+        nodes:
+          snapshots: { state: danger, text: "window closed" }

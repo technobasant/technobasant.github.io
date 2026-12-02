@@ -202,6 +202,8 @@ That is also why I default to relay-on. It costs server bandwidth. It makes the 
 
 ## Failure modes
 
+{% include stepper.html id="rustdesk-udp-21116" %}
+
 | Symptom | Cause | Repair |
 | --- | --- | --- |
 | Client stays on the public server message | Key has spaces/quotes, or ID Server is wrong | Paste `id_ed25519.pub` exactly; restart the app |

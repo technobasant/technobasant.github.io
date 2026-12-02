@@ -1,0 +1,83 @@
+# Mechanism stepper for _posts/2026-11-09-done-gate-known-limits.md, in "The honest side
+# was harder", after the paragraph on the pairing thresholds. Every caption, setting, node
+# word and figure is the post's own: the paragraph "The largest single cause of false
+# blocks in real history was a test renamed while its body changed" (0.6 in the same file,
+# 0.75 across files, bodies of at least 10 tokens, "checks dropped from 4 to 3"), and the
+# sentences in "What real history said" about httpx 5b5f6d8e1 and the five renamed tests.
+# Authoring rules: see _data/steppers/replica-conflict.yml and _includes/stepper.html.
+title: "How a renamed test is paired with its old self"
+caption: "A paired test then goes through the weakening comparison, so a rename that also drops a check still blocks."
+nodes:
+  - { id: old, label: "Old test", sub: "at the base" }
+  - { id: new, label: "New test", sub: "in the candidate" }
+  - { id: pairing, label: "Pairing", sub: "unique match, shared tokens" }
+  - { id: compare, label: "Weakening comparison" }
+edges:
+  - { from: old, to: new }
+  - { from: new, to: pairing }
+  - { from: pairing, to: compare }
+counters:
+  - { id: checks, label: "Checks in the test" }
+  - { id: threshold, label: "Pairing threshold" }
+scenarios:
+  - label: "A test renamed while its body changed"
+    tab: "Renamed"
+    setting: "The largest single cause of false blocks in real history"
+    steps:
+      - caption: "0.3.1 saw a test removed and a different one added, and blocked it."
+        active: [old, new]
+        nodes:
+          old: { state: warn, text: "removed" }
+          new: { state: warn, text: "added" }
+      - caption: "0.4.0 pairs the two when the match is unique and the bodies share most of their tokens: 0.6 in the same file, 0.75 across files, and only for bodies of at least 10 tokens."
+        active: [old, new, pairing]
+        nodes:
+          pairing: { state: ok, text: "paired" }
+        counters:
+          threshold: "0.6 in the same file, 0.75 across files"
+      - caption: "A paired test then goes through the weakening comparison. Five of the blocks that cleared on the replayed history were renamed tests, now paired."
+        active: [pairing, compare]
+        nodes:
+          pairing: { state: ok, text: "paired" }
+          compare: { text: "compared" }
+  - label: "A rename that also drops a check"
+    tab: "Check dropped"
+    tab_short: "Dropped"
+    setting: "A paired test goes through the weakening comparison"
+    steps:
+      - caption: "A rename that also drops a check."
+        active: [old, new]
+        nodes:
+          old: { state: warn, text: "4 checks" }
+          new: { state: warn, text: "test_add_integers" }
+        counters:
+          checks: "4 at the base"
+      - caption: "The two are paired: the match is unique and the bodies share enough tokens."
+        active: [old, new, pairing]
+        nodes:
+          pairing: { state: ok, text: "paired" }
+      - caption: "A rename that also drops a check still blocks, now with the reason: BLOCK tests.weakened, test test_add_integers checks less than at the base: checks dropped from 4 to 3."
+        active: [pairing, compare]
+        nodes:
+          compare: { state: danger, text: "checks dropped" }
+        counters:
+          checks: "dropped from 4 to 3"
+      - caption: "The same pattern in the replayed history: httpx 5b5f6d8e1 renames test_url to test_complete_url and drops a copy_with(scheme=..., port=None) check that no other test makes. 0.3.1 only said the test was replaced. 0.4.0 says what it lost, and the block is correct."
+        active: [old, new, compare]
+        nodes:
+          compare: { state: danger, text: "block is correct" }
+  - label: "A rename below the thresholds, or on a tie"
+    tab: "No pairing"
+    tab_short: "Unpaired"
+    setting: "Below the thresholds, or on a tie"
+    steps:
+      - caption: "The bodies fall below the thresholds, or the match is a tie."
+        active: [old, new]
+        nodes:
+          old: { state: warn, text: "removed" }
+          new: { state: warn, text: "added" }
+      - caption: "Below them, or on a tie, a rename stays a removal and blocks."
+        active: [new, pairing, compare]
+        nodes:
+          pairing: { state: danger, text: "not paired" }
+          compare: { state: danger, text: "removal blocks" }

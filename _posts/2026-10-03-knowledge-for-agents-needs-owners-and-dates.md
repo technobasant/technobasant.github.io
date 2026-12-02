@@ -65,7 +65,7 @@ The useful move is to stop saying "the agent got it wrong" and ask which of thre
 
 **It found the definition and could not tell whether it was current.** A definition with no date and no owner is indistinguishable from one that was correct two reorganisations ago. The agent treats both as fact.
 
-**It found two definitions that disagree.** This is the expensive one. If a dashboard says an active customer is someone who ordered in the last 28 days and a YAML file says 30, the agent picks one, does not mention the other, and returns a number that is defensible from its inputs and wrong for the reader. The second definition is exactly the kind of distractor that degrades long-context performance — except it is not noise, it is a plausible answer.
+**It found two definitions that disagree.** This is the expensive one. If a dashboard says an active customer is someone who ordered in the last 30 days and a YAML file says 28, the agent picks one, does not mention the other, and returns a number that is defensible from its inputs and wrong for the reader. The second definition is exactly the kind of distractor that degrades long-context performance — except it is not noise, it is a plausible answer.
 
 The common cause is a category error. **A YAML dump is structured for a parser, not for a retriever.** Machine-parseable and agent-usable are different properties.
 
@@ -128,6 +128,8 @@ Each part prevents a specific failure. `aliases` is how the file gets found when
 **`## Disputed` is the section that earns the file.** Contradictions between sources are the main reason an agent's number does not match a dashboard, and an undocumented resolution gets re-litigated every quarter. Writing down the decision, its date, and what is being corrected turns a silent disagreement into one the agent can explain. The instruction that goes with it is simple: if a file says `status: disputed`, surface the dispute and never quietly pick a side.
 
 A one-line-per-concept `INDEX.md` sits on top and goes into the skill body, so the agent sees the routing table without loading the base.
+
+{% include stepper.html id="knowledge-for-agents-failures" %}
 
 ## The semantic layer is mostly a "Never use" column
 

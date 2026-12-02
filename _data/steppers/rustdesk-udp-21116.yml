@@ -1,0 +1,100 @@
+# Mechanism stepper for _posts/2026-06-02-self-host-rustdesk-relay-udp-21116.md.
+# Every caption, label and counter value is the post's own wording: "Why bother"
+# (the two traps, UDP 21116 and silent P2P), Step 1 (the Verify block and its
+# tcpdump check), Step 2 (the "Relay is server-side" note), Step 3 (the 60-second
+# check) and the Failure modes table. The post gives no timings or counts, so
+# there are no figures here to round.
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Where a RustDesk session stops when the relay path is not proven"
+caption: "rustdesk/rustdesk-server · Docker Compose v2 · Debian/Ubuntu VPS with UFW."
+nodes:
+  - { id: client, label: "RustDesk client", sub: "ID Server relay.example.com" }
+  - { id: sg, label: "Provider security group", sub: "UFW does not filter Docker ports" }
+  - { id: hbbs, label: "hbbs", sub: "rendezvous, UDP 21116" }
+  - { id: hbbr, label: "hbbr", sub: "relay, TCP 21117" }
+edges:
+  - { from: client, to: sg }
+  - { from: sg, to: hbbs }
+counters:
+  - { id: compose, label: "docker compose ps" }
+  - { id: tcp, label: "TCP checks from outside" }
+  - { id: udp, label: "tcpdump on the VPS, UDP 21116" }
+  - { id: status, label: "Client status" }
+  - { id: relay, label: "hbbr" }
+scenarios:
+  - label: "UDP 21116 blocked: TCP works, no UDP packet arrives"
+    tab: "UDP blocked"
+    tab_short: "UDP"
+    setting: "People open TCP 21116 and forget UDP"
+    steps:
+      - caption: "Start hbbs and hbbr with docker compose up -d. Docker looks healthy and the ports listen."
+        active: [hbbs, hbbr]
+        nodes:
+          hbbs: { state: ok, text: "listening" }
+          hbbr: { state: ok, text: "listening" }
+        counters:
+          compose: "looks healthy"
+      - caption: "From a machine that is not the VPS, the three TCP checks report open."
+        active: [client, sg, hbbs, hbbr]
+        nodes:
+          sg: { state: ok, text: "TCP open" }
+        counters:
+          tcp: "open"
+      - caption: "Send a UDP packet to 21116 from outside while the capture runs. nc -u cannot prove UDP, so the capture is the check. No UDP packet arrives."
+        active: [client, sg]
+        nodes:
+          sg: { state: danger, text: "no UDP" }
+          hbbs: { state: warn, text: "nothing arrives" }
+        counters:
+          udp: "no packet arrives"
+      - caption: "The app sits on “Connecting…” while Docker looks healthy. Docker-published ports bypass UFW, so UFW is not what blocks them: the provider security group is incomplete."
+        active: [client, sg]
+        nodes:
+          client: { state: danger, text: "Connecting…" }
+        counters:
+          status: "Connecting…"
+      - caption: "Add the matching UDP rule at the provider."
+        active: [sg]
+        nodes:
+          sg: { state: ok, text: "UDP 21116 allowed" }
+      - caption: "Send the packet again. One packet in tcpdump is the proof."
+        active: [client, sg, hbbs]
+        nodes:
+          hbbs: { state: ok, text: "packet in" }
+        counters:
+          udp: "one packet in tcpdump"
+  - label: "Silent P2P: the session is up and hbbr is quiet"
+    tab: "Silent P2P"
+    tab_short: "P2P"
+    setting: "RustDesk prefers a direct path"
+    steps:
+      - caption: "The client shows Ready (relay.example.com) and a session starts."
+        active: [client, hbbs]
+        nodes:
+          client: { state: ok, text: "session up" }
+        counters:
+          status: "Ready (relay.example.com)"
+      - caption: "RustDesk prefers a direct path. On the same LAN a session can succeed without ever touching hbbr."
+        active: [client]
+        nodes:
+          hbbr: { state: warn, text: "untouched" }
+      - caption: "docker compose logs -f hbbr stays silent. If the session is up and hbbr is silent, you are on P2P and have not tested the relay."
+        active: [client, hbbr]
+        nodes:
+          hbbr: { state: danger, text: "silent" }
+        counters:
+          relay: "silent, relay not tested"
+      - caption: "ALWAYS_USE_RELAY=Y is an hbbs environment variable, not a client setting. Set it, and test across two networks if you need to prove hbbr."
+        active: [client, hbbs]
+        nodes:
+          hbbs: { state: ok, text: "ALWAYS_USE_RELAY=Y" }
+      - caption: "Now you should see hbbr activity and established sockets on 21117."
+        active: [client, hbbs, hbbr]
+        nodes:
+          hbbr: { state: ok, text: "traffic" }
+        counters:
+          relay: "activity, ESTABLISHED on 21117"
+      - caption: "The session is still connected at 60 seconds. That is the proof you are on your own relay, not the public one."
+        active: [client, hbbs, hbbr]
+        nodes:
+          client: { state: ok, text: "past 60 seconds" }

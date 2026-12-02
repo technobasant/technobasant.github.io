@@ -1,0 +1,15 @@
+# Evidence callout for _posts/2026-10-03-spark-4-kinesis-connector-idle-floor.md, under
+# "The benchmark that measured itself". Figures and wording are the post's own: "slowed by
+# roughly 70%", "iterator age rose by about 40%", "Incoming volume was flat", "Its best batch
+# was 2.5x the live job's uncontended median" and the Boundary note's production-ratios line.
+label: "What the shadow job did to the live job"
+metrics:
+  - value: "roughly 70%"
+    label: "slowdown of the live job as soon as the shadow job started on the same stream"
+    tone: danger
+  - value: "about 40%"
+    label: "rise in the live job's consumer iterator age; incoming volume was flat"
+    tone: danger
+  - value: "2.5×"
+    label: "the shadow's best batch against the live job's uncontended median: a measurement of two consumers fighting over one budget, not of Spark 4"
+method: "Measured in production, in one region: a shadow Spark 4 job beside the live Spark 3.4 job, same stream, same trigger, separate output prefix. Reported only as ratios; every number the shadow produced was taken under contention it created."

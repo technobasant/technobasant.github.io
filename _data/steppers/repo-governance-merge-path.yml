@@ -1,0 +1,71 @@
+# Mechanism stepper for _posts/2026-08-16-coding-agents-repo-governance.md, under
+# "How to govern AI-generated PRs in a monorepo". Every caption, setting and node word
+# is the post's own wording: the CODEOWNERS block and the paragraph after it ("That last
+# block is the friction design..."), the "Always a human, named by CODEOWNERS" list, the
+# "Instruction poisoning" row of the pitfalls table, and the line on "the person who
+# opened the PR". The post gives no figures for this mechanism, so there are no counters.
+# Authoring rules: see _data/steppers/replica-conflict.yml and _includes/stepper.html.
+title: "Where a candidate pull request has to stop before it becomes the tree"
+caption: "Output is candidate state. It becomes mergeable only after a short AGENTS.md, executable CI, CODEOWNERS, and an author who can explain the change."
+nodes:
+  - { id: session, label: "Agent session", sub: "Cursor, Claude Code, Codex" }
+  - { id: pr, label: "Candidate pull request", sub: "candidate state" }
+  - { id: ci, label: "Hooks and CI", sub: "hard stops" }
+  - { id: owner, label: "Named owner", sub: "CODEOWNERS" }
+edges:
+  - { from: session, to: pr }
+  - { from: pr, to: ci }
+  - { from: ci, to: owner }
+counters: []
+scenarios:
+  - label: "A designer's agent ships copy inside a fenced path"
+    tab: "Fenced path"
+    tab_short: "Fenced"
+    setting: "/apps/web/src/content/ is owned by @org/design"
+    steps:
+      - caption: "You want a designer's agent to ship copy and tokens inside a fenced path."
+        active: [session, pr]
+        nodes:
+          pr: { state: ok, text: "copy and tokens" }
+      - caption: "Visual regression and CODEOWNERS on design: a place where non-dev agents may land without a staff engineer in the loop."
+        active: [pr, ci, owner]
+        nodes:
+          ci: { state: ok, text: "visual regression" }
+          owner: { state: ok, text: "@org/design" }
+      - caption: "The person who opened the PR must be able to explain the change in review, including what they told the agent not to do. If they cannot, it goes back."
+        active: [session, owner]
+        nodes:
+          owner: { state: ok, text: "explained" }
+  - label: "The same session adds a webhook in billing"
+    tab: "Billing"
+    setting: "/packages/billing/ is owned by @org/payments: high blast radius, humans, always"
+    steps:
+      - caption: "You do not want that same session “just adding a webhook” in billing."
+        active: [session, pr]
+        nodes:
+          pr: { state: warn, text: "webhook in billing" }
+      - caption: "Auth, payments, PII, encryption, tenancy: always a human, named by CODEOWNERS."
+        active: [pr, owner]
+        nodes:
+          owner: { state: warn, text: "@org/payments" }
+      - caption: "Path-scoped Cursor rules and nested AGENTS.md files should say so in language an agent will actually load when it touches those files."
+        active: [session]
+        nodes:
+          session: { state: ok, text: "rules loaded" }
+  - label: "Instruction poisoning: the control plane changes in a feature PR"
+    tab: "Control plane"
+    tab_short: "Control"
+    setting: "AGENTS.md, a skill, or .mcp.json changed in the same PR as a feature"
+    steps:
+      - caption: "Those files steer every future agent. An unreviewed edit to AGENTS.md is an instruction to every future agent."
+        active: [session, pr]
+        nodes:
+          pr: { state: danger, text: "AGENTS.md changed" }
+      - caption: "CODEOWNERS on the control plane: /AGENTS.md, /.claude/, /.cursor/ and the workflows belong to @org/platform."
+        active: [pr, owner]
+        nodes:
+          owner: { state: warn, text: "@org/platform" }
+      - caption: "Treat agent instruction files like IAM."
+        active: [owner]
+        nodes:
+          owner: { state: ok, text: "reviewed like code" }

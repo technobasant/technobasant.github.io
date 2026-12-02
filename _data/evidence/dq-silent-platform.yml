@@ -1,0 +1,19 @@
+# Evidence callout for _posts/2026-10-18-wrong-data-missing-data-different-checks.md.
+# Figures and method are the post's, from the section "Missing rows leave nothing for a
+# row test": the Per-platform share bullet ("11.7% below the median of the last seven
+# accepted days (2,613 against 2,958), inside the 30% band", "from about 18% to zero") and
+# the Volume bullet ("29.6% ... 30.2% ... missed by 12 rows in one run and caught it in the
+# other"). Method from the intro and the Boundary callout.
+label: "How the checks on the day saw rows that never arrived"
+metrics:
+  - value: "11.7%"
+    label: "below the median of the last seven accepted days when iOS went silent (2,613 against 2,958), inside the 30% band"
+    tone: warn
+  - value: "zero"
+    from: "about 18%"
+    label: "iOS's own share of the day's events, which the per-platform share check saw"
+    tone: danger
+  - value: "12 rows"
+    label: "by which the volume band missed the late third in one run of two: 29.6% below one policy's baseline, 30.2% below the other's"
+    tone: danger
+method: "A month of generated daily event files with one defect every three days, checked in dbt and scored under two policies; no weekly or seasonal pattern in the data, DuckDB and dbt Core on one machine."

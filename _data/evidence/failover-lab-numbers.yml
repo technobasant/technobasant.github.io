@@ -1,0 +1,16 @@
+# Evidence callout for _posts/2026-08-04-failover-lab-six-engines-eight-scenarios.md,
+# under "The numbers worth remembering". The three figures are the ones the post
+# renders from _data/metrics.yml: lab_scenarios ("8 of 8", method "my own test plan"),
+# lab_redis_promotion ("~5 s", with quorum 2 and down-after-milliseconds 5000 from the
+# post's Redis Sentinel paragraph) and lab_pg_replay_lag ("383 µs", "a floor for this
+# configuration" from the post's PostgreSQL paragraph). Labels and the method line use
+# the post's own wording.
+label: "The lab's headline measurements"
+metrics:
+  - value: "8 of 8"
+    label: "failover scenarios passed, in my own test plan"
+  - value: "~5 s"
+    label: "for Redis Sentinel to promote a replica, with quorum 2 and down-after-milliseconds 5000"
+  - value: "≈ 383 µs"
+    label: "PostgreSQL 18 replay_lag, a single pg_stat_replication reading: a floor for this configuration, not a WAN number"
+method: "Eight scenarios run one stack at a time in a Docker daemon with 8 CPU and 12.5 GB of RAM; all of them came off this rig."

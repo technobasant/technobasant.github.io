@@ -169,6 +169,8 @@ Reversed?    message exists, process dies before MERGE → buttons point at
              a state that does not exist; the retry posts a second message.
 ```
 
+{% include stepper.html id="alert-write-order" %}
+
 With state first, a Slack outage delays a notification and loses nothing. With Slack first, the failure produces the worst artefact an alerting system can have: a message nobody can resolve.
 
 The receiver has the same rule with one more constraint: the 3-second acknowledgement. It acknowledges first, then writes state, then edits the message. It never blocks the acknowledgement on a database read.

@@ -1,0 +1,15 @@
+# Evidence callout for _posts/2026-08-14-pgbackrest-patroni-cluster-backup-pitr.md,
+# under "What this buys you". The figures are the post's own log and verify values:
+# "restore command end: completed successfully (5020ms)" and "Five seconds, and the
+# primary was never touched" (Step 5), "restore command end: completed successfully
+# (4198ms)" (Step 6), "row count: 5" and "a point-in-time restore that recovered every
+# row" (Step 6 and this section), and "a 22.7 MB database" (Step 4).
+label: "What the restore drills measured"
+metrics:
+  - value: "5020ms"
+    label: "to rebuild pgn1 from the repository, and the primary was never touched"
+  - value: "4198ms"
+    label: "for the pgbackrest restore to the moment before the drop; the server then replays forward to the target"
+  - value: "5 rows"
+    label: "in failover_probe after the point-in-time restore of the dropped table, which recovered every row"
+method: "PostgreSQL 18.6, Patroni 4.1.5 and pgBackRest 2.59.0 over mutual TLS on Rocky Linux 8 guests under QEMU, a 22.7 MB database."

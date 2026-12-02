@@ -316,6 +316,8 @@ Do not leave them there, either. Copying files into a running node's table direc
 
 What is not on this list is the truncation. A pre-truncate snapshot loads into the truncated table normally, and the next step does exactly that.
 
+{% include topology.html id="scylla-refresh-destinations" %}
+
 ## Step 8 — The restore that works
 
 No drop, no recreate. First confirm which directory is the live table. The id is what the directory suffix has to match:

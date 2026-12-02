@@ -182,6 +182,8 @@ Three details carry the weight:
 - A redelivery that arrives **while the original is still running** awaits the original task instead of starting a second one.
 - The replayed outcome is sent under the **incoming** frame's id. The hub correlates on `id`; replaying the stored one would be logged as a result for an unknown job and leave the caller hanging.
 
+{% include stepper.html id="desktop-bridge-queue" %}
+
 ## The socket has to keep reading
 
 The last failure looked like a network problem and was a scheduling one. The receive loop awaited each job inline. While a long browser action ran, nothing read the socket. The `websockets` library buffers incoming frames up to `max_queue`, which defaults to 16; past that it stops reading the transport — and the keepalive pong is one of the frames it is not reading. `ping_timeout` then closed a perfectly healthy connection, the hub saw the desktop vanish mid-job, and the job was eventually redelivered.

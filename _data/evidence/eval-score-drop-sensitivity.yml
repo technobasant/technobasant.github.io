@@ -1,0 +1,13 @@
+# Evidence callout for _posts/2026-10-14-eval-score-drop-twelve-answers.md, under
+# "What the gate does with a drop it cannot see". Figures and method are the post's:
+# the paragraph that begins "That rule has an honest cost" (13%, about 520 cases, 80%,
+# 8 of every 83 cases worse, 4 better, fixed seed) and the Boundary note (a Monte Carlo
+# simulation that assumes this run's rates are the true ones).
+label: "What the gate catches of a 4.8-point regression"
+metrics:
+  - value: "13%"
+    label: "of the time the gate caught the regression at 83 cases"
+    tone: danger
+  - value: "about 520 cases"
+    label: "needed for an 80% chance of catching it"
+method: "Taking the observed rates as the truth, 8 of every 83 cases worse and 4 better, a Monte Carlo simulation of the gate with a fixed seed."

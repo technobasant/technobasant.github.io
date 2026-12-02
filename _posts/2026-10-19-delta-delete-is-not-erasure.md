@@ -71,6 +71,9 @@ A Delta table of 5,000 events for 50 users, with deletion vectors, on a Databric
 | `VACUUM t` at the default retention (7 days) | 0 | **100** |
 | `VACUUM t` after the table's retention (set to 1 hour for the test) had passed | 0 | refused: `DELTA_UNSUPPORTED_TIME_TRAVEL_BEYOND_DELETED_FILE_RETENTION_DURATION` |
 {: aria-label="An erased user's rows after each step, in the current table and by time travel" }
+{: .bars data-bars="Current table,Time travel to before the delete" data-bars-scale="shared" }
+
+{% include stepper.html id="delta-erasure-timeline" %}
 
 ## What each step did
 

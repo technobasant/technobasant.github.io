@@ -72,6 +72,7 @@ The generator also writes what a warehouse never gets: the plan each invoice rea
 | business | $325,166 | $325,166 | $340,030 | +4.6% |
 | enterprise | $544,455 | $544,455 | $502,464 | −7.7% |
 {: aria-label="Revenue by plan for 5,048 invoices: the plan billed, Type 2 attribution and Type 1 attribution" }
+{: .bars data-bars="Billed (truth),Type 2,Type 1 (today’s plan)" data-bars-scale="shared" }
 
 Type 1 got 873 of the 5,048 invoices wrong. The errors are not noise around the truth; they follow the direction customers moved. The largest single flow is $60,939 billed on enterprise and reported under business, by accounts that have since downgraded. Accounts that later fell back to free take $10,700 of paid history with them, which produces a report in which the free plan earns money.
 
@@ -109,6 +110,8 @@ unit_tests:
         INV-2,v2,20260301
 ```
 
+{% include stepper.html id="scd-as-of-join" %}
+
 The other three breaks were caught by both layers: on the real data, data tests found NULL keys, a NULL validity end and duplicated event ids, and the unit tests found the logic wrong. Only the plausible-but-wrong join needed the unit test alone. That is the kind of mistake a unit test is for: logic that produces valid-looking output.
 
 ## A snapshot only knows what an extract showed
@@ -128,6 +131,8 @@ snapshots:
 The timestamp strategy starts a new version whenever the application's `updated_at` moves and dates it from that value, so a version's validity is when the change happened, not when the snapshot ran. It cannot see what no extract showed. Of the 570 changes made during the year, 533 survived to a month-end extract. The other 37 were replaced before the next one, and 26 of those were trial upgrades that started and ended inside a month.
 
 Whether that matters depends on when the facts happen. Invoices are billed at 00:00 on the first, the instant the extract is taken, so the snapshot's state at billing time is always right, and 0 of 5,048 invoices were affected. Product usage happens all month. Against the true plan at each event's timestamp, the Type 2 dimension put 734 of 906,015 events (0.08%) on the wrong plan, all inside states no extract saw. Type 1 put 13.65% there.
+
+{% include evidence.html id="scd-snapshot-gaps" %}
 
 There is a quieter cost too. The timestamp strategy recorded 33 versions identical to the one before: an account tried a higher plan and dropped back between two extracts, which left the plan unchanged and `updated_at` moved. The check strategy compares column values instead and would skip those, but by default it dates each version to the snapshot run, which is the worse trade for an as-of join. If missed states matter, the answer is not a cleverer snapshot but a better source: extract more often, or read the change log (change data capture).
 

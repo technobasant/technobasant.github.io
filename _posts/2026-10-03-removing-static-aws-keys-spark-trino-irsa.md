@@ -189,7 +189,11 @@ The JDK client is unpooled, and that trade-off is written next to the setting. T
 
 A week after the chain shipped, streaming jobs in both production regions began dying with `Connection pool shut down`. Four crashes, all between **6h49m and 6h59m** after driver start. Jobs restarted together stayed synchronised and crashed together.
 
+{% include evidence.html id="irsa-pool-shutdown" %}
+
 A failure that keeps time is a scheduler talking. The process ran a cleanup task every 6 hours that built a throwaway `S3Client` on the shared chain and closed it in a `finally`. In SDK v2, closing a client closes every closeable attribute of its configuration, *including a credentials provider you passed in*. `AwsCredentialsProviderChain` is closeable. Closing it closed the STS client that the IRSA provider refreshes through, and that pool is never reopened. Cached credentials kept working for the rest of their hour, so the crash landed at the next refresh: six hours plus the remainder of the cache window.
+
+{% include stepper.html id="irsa-shared-chain-close" %}
 
 The SDK has a non-managed opt-out for user-supplied HTTP clients and nothing equivalent for credentials providers. This is not new. It is the hazard behind [aws-sdk-java-v2#3493](https://github.com/aws/aws-sdk-java-v2/issues/3493), where a shared `DefaultCredentialsProvider.create()` instance closed by one client broke every other client and `create()` was eventually deprecated. Iceberg hit it through a finalized `S3FileIO` ([apache/iceberg#8601](https://github.com/apache/iceberg/issues/8601)), Flink's Kinesis sink through the same singleton ([FLINK-32964](https://issues.apache.org/jira/browse/FLINK-32964)), and a [Pinot user on IRSA](https://github.com/aws/aws-sdk-java-v2/discussions/4666) saw it at exactly the one-hour refresh. The fix wraps the chain in a provider that cannot be closed:
 

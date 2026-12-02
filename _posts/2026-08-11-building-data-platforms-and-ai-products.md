@@ -182,6 +182,8 @@ proposed -> validated -> applied
 
 “Proposed” is important. Model output has not become a product fact merely because inference returned successfully. It still has to pass structural validation, policy checks, evidence requirements, and—where the consequence justifies it—human review.
 
+{% include stepper.html id="decision-record-lifecycle" %}
+
 Confidence is not a universal truth meter either. A threshold only has meaning against an evaluated task, versioned data, and a defined cost for false approval versus false rejection. If those are missing, `0.93` is decoration.
 
 For every automated decision, I want to answer:

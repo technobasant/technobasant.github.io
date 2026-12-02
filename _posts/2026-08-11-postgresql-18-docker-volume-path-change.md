@@ -261,6 +261,8 @@ SELECT application_name, state, sync_state, write_lag, replay_lag,
 
 `write_lag ≈ 104 µs`, `replay_lag ≈ 383 µs`, and zero bytes of outstanding WAL. Both containers are on the same host with no network in between, so treat these as a floor for the configuration rather than anything you will see across a WAN, and not as a prediction of lag under load.
 
+{% include evidence.html id="pg18-volume-replica-lag" %}
+
 `sync_state` reads `async`, which is the default and the right default for most setups: the primary does not wait for the standby to acknowledge, so a stalled standby cannot stall your writes. It also means a hard primary failure can lose the last few transactions. If that is unacceptable, `synchronous_standby_names` trades write latency for that guarantee.
 
 Check the slot too:
@@ -323,6 +325,8 @@ That bump from 1 to 2 is the most important thing on this page after the volume 
 <div class="callout callout--danger" markdown="1">
 **Do not restart the old primary and point traffic at it.** After a promotion, the old primary is on timeline 1 and the new one is on timeline 2. They are two different databases that agree about the past. Bringing the old one back as a writable node is how you get split brain. It has to be rewound onto the new timeline with `pg_rewind`, or rebuilt from a fresh `pg_basebackup`, before it can rejoin as a standby.
 </div>
+
+{% include stepper.html id="pg18-volume-standby-promotion" %}
 
 ## Step 7 — Base backup and WAL archiving for PITR
 

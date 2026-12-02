@@ -1,0 +1,93 @@
+# Mechanism stepper for _posts/2026-10-03-spark-4-kinesis-connector-idle-floor.md, under
+# "Where ten seconds per shard comes from" and "What it costs to tune the floor away".
+# Every caption, label and figure is the post's own wording or number: the synchronous
+# stop condition, the two defaults (two empty polls of five seconds), the model
+# read time ≈ ceil(shards / task slots) × floor with 16 shards and one slot (160 s
+# predicted, 167 s read stage, 10.1–11.9 s tasks, 0.4 s planning, 174 s batch), and the
+# tuned case (16 slots, 6 s lowest legal floor, 8.4 s per task, 47 s batch, 3.7×,
+# 39 seconds left). Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Why an idle shard costs ten seconds"
+caption: "Staging: a sixteen-shard test stream with a one-minute trigger and low volume. read time ≈ ceil(shards / task slots) × floor."
+nodes:
+  - { id: shard, label: "Idle shard", sub: "no records" }
+  - { id: task, label: "Read task", sub: "one Spark task per shard" }
+  - { id: stage, label: "Read stage", sub: "tasks in waves" }
+  - { id: batch, label: "Batch", sub: "addBatch, one-minute trigger" }
+edges:
+  - { from: shard, to: task }
+  - { from: task, to: stage }
+  - { from: stage, to: batch }
+counters:
+  - { id: floor, label: "Idle-shard cost" }
+  - { id: slots, label: "Task slots" }
+  - { id: read, label: "Per-task read" }
+  - { id: addbatch, label: "Batch (addBatch)" }
+scenarios:
+  - label: "Synchronous connector: reads inline and stops when caught up"
+    tab: "Synchronous"
+    tab_short: "Sync"
+    setting: "A DataSource V1 source: each task calls getRecords inline"
+    steps:
+      - caption: "Each task calls getRecords inline and stops the moment Kinesis reports it is caught up: millisBehindLatest is 0."
+        active: [shard, task]
+        nodes:
+          shard: { state: ok, text: "caught up" }
+          task: { state: ok, text: "stops" }
+      - caption: "An idle shard on the synchronous connector costs one round trip. The connector it was replacing read the same idle shards for about one API round trip each."
+        active: [shard, task]
+        counters:
+          floor: "about one API round trip each"
+  - label: "awslabs connector, defaults: one slot and a ten-second floor"
+    tab: "awslabs defaults"
+    tab_short: "Defaults"
+    setting: "A DataSource V2 source: a background publisher fetches into a BlockingQueue"
+    steps:
+      - caption: "A background publisher fetches into a BlockingQueue and the partition reader drains it. Nothing on the reader side says a shard is caught up, so it infers end-of-data from silence."
+        active: [shard, task]
+        nodes:
+          shard: { state: warn, text: "silent" }
+          task: { state: warn, text: "polling" }
+      - caption: "The defaults are two empty polls of five seconds. Every idle shard pays ten seconds in every micro-batch."
+        active: [shard, task]
+        nodes:
+          shard: { state: danger, text: "waits 10 s" }
+        counters:
+          floor: "10 s in every micro-batch"
+      - caption: "A task blocked in poll holds a task slot while using almost no CPU, so the read stage runs in waves. Sixteen shards and one executor core give one task slot: 16 × 10 s = 160 s predicted."
+        active: [task, stage]
+        nodes:
+          stage: { state: warn, text: "in waves" }
+        counters:
+          slots: "1"
+      - caption: "The measured read stage was 167 s, with individual tasks at 10.1–11.9 s and offset planning at 0.4 s. The floor explains 160 of the 167 seconds. The batch took 174 s against a one-minute trigger."
+        active: [stage, batch]
+        nodes:
+          stage: { state: danger, text: "167 s" }
+          batch: { state: danger, text: "174 s" }
+        counters:
+          read: "10.1–11.9 s, serialised"
+          addbatch: "174 s"
+  - label: "awslabs connector, tuned: a slot per shard and the lowest legal floor"
+    tab: "awslabs tuned"
+    tab_short: "Tuned"
+    setting: "16 slots, 6 s floor (lowest legal)"
+    steps:
+      - caption: "To finish in one wave you need a slot per shard. Pinning coreRequest decouples slots from CPU: cores 16, coreRequest 1. The cost moves to heap, because every task can buffer up to 1,000 records."
+        active: [task, stage]
+        nodes:
+          stage: { state: ok, text: "one wave" }
+        counters:
+          slots: "16"
+      - caption: "The empty-poll count times the poll timeout must exceed five seconds, so six seconds is the lowest legal floor; two polls of three."
+        active: [shard, task]
+        nodes:
+          shard: { state: warn, text: "waits 6 s" }
+        counters:
+          floor: "6 s, two polls of three"
+      - caption: "Per-task read 8.4 s, all in parallel. The batch is 47 s: 3.7× on the batch, and most of the remaining 39 seconds are sequential table writes, not the connector."
+        active: [stage, batch]
+        nodes:
+          batch: { state: ok, text: "47 s" }
+        counters:
+          read: "8.4 s, all in parallel"
+          addbatch: "47 s"

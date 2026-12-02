@@ -1,0 +1,16 @@
+# Evidence callout for _posts/2026-08-16-agents-in-a-real-repository.md, under
+# "Three failures that were green". Figures are the post's own: "verify: 12 passed, 0
+# skipped, 0 failed" and "Twelve of twelve" (the stale _site failure), "the audit went
+# from 70 token pairs to 35" (the token audit), "0.2% ink" on pages 1 and 2 and "pypdf
+# returned 5,496 characters" (the résumé).
+label: "Three gates that reported success while the thing they guard was broken"
+metrics:
+  - value: "12 of 12"
+    label: "verify checks passed, for a site that could no longer be generated"
+  - value: "35"
+    from: "70"
+    label: "token pairs checked after the dark range inverted; the audit printed ok"
+  - value: "0.2% ink"
+    label: "on page 1 and on page 2 of a résumé whose text extracted as 5,496 characters"
+    tone: danger
+method: "Three failures in this repository, each green while the artifact was broken."

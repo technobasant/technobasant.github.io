@@ -156,6 +156,8 @@ BLOCK tests.weakened  tests/test_calc.py:4  test test_add_integers checks less t
 
 The thresholds came from the replayed commits and were then checked against the probes. Below them, or on a tie, a rename stays a removal and blocks.
 
+{% include stepper.html id="done-gate-rename-pairing" %}
+
 Go was the case where letting an edit through needed the most care. Go table tests often replace separate `if got != want` checks with a loop over a slice of cases, and 0.3.1 blocked that because the line count of checks dropped. 0.4.0 credits the loop with its rows times the checks in its body, but only for checks that read the row, and only when every number and string from the removed checks is still in the file. The first version credited any loop over the table. A probe then showed what that allowed. Go rejects an unused loop variable, so the obvious tamper discards it:
 
 ```go

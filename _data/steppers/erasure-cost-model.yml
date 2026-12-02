@@ -1,0 +1,78 @@
+# Mechanism stepper for _posts/2026-10-20-erasure-cost-is-a-modelling-decision.md.
+# Every caption, label and figure is the post's own wording or number, from the table
+# "What erasing one person rewrote, by where the model kept their identity", the section
+# "Why every file" and "The test" (551 events, 60,000 users, 31.85 million rows) and the
+# Boundary callout ("one table of 31.85 million rows in three large files").
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "What one erasure rewrites, by where the identity lives"
+caption: "One user, 551 events, the same UPDATE on each table; Databricks SQL 2026.39, Free Edition."
+nodes:
+  - { id: events, label: "Event table", sub: "31.85 million rows" }
+  - { id: erase, label: "The erasure", sub: "user_id = 7, 551 events" }
+  - { id: users, label: "User table", sub: "60,000 rows" }
+edges:
+  - { from: erase, to: events }
+  - { from: erase, to: users }
+counters:
+  - { id: files, label: "Files rewritten" }
+  - { id: rows, label: "Rows rewritten" }
+  - { id: time, label: "Time" }
+scenarios:
+  - label: "Identity copied into every event row (UniForm)"
+    tab: "Every event row"
+    tab_short: "Every row"
+    setting: "Delta with UniForm, which allows no deletion vectors"
+    steps:
+      - caption: "One user, with 551 events, asks to be erased: UPDATE … SET email = NULL, full_name = NULL WHERE user_id = 7. The events have each user's e-mail and name copied into every row, as a convenient wide table would have them."
+        active: [erase, events]
+        nodes:
+          events: { state: warn, text: "identity in every row" }
+      - caption: "The events are written in the order they happen, and any one user's events are spread across the whole period. So every data file holds some of every user's rows, and a change to one person's rows touches every file."
+        active: [events]
+        nodes:
+          events: { state: warn, text: "every file touched" }
+      - caption: "Without deletion vectors, a touched file is rewritten in full. To change 551 rows, the wide table rewrote all of its data."
+        active: [erase, events]
+        nodes:
+          events: { state: danger, text: "3 of 3 files" }
+        counters:
+          files: "3 of 3"
+          rows: "31,849,449"
+          time: "7.6 s"
+  - label: "The same, plain Delta with deletion vectors"
+    tab: "Plain Delta"
+    tab_short: "Plain Delta"
+    setting: "Deletion vectors on"
+    steps:
+      - caption: "The update marked rows deleted and wrote the new versions, rewriting nothing."
+        active: [erase, events]
+        nodes:
+          events: { state: warn, text: "marked deleted" }
+        counters:
+          files: "0"
+          rows: "deferred to the purge"
+          time: "3.8 s, plus the purge"
+      - caption: "But an erasure is not done while the old values are still in the files, so a purge has to follow, and the purge rewrote all three files."
+        active: [erase, events]
+        nodes:
+          events: { state: danger, text: "3 of 3 at the purge" }
+        counters:
+          files: "0, then 3 of 3 at the purge"
+  - label: "Identity in one table (UniForm)"
+    tab: "One user table"
+    tab_short: "User table"
+    setting: "The events carry user_id; e-mail and name live in a 60,000-row user table"
+    steps:
+      - caption: "The events carry user_id. E-mail and name live in a 60,000-row user table."
+        active: [erase, users]
+        nodes:
+          events: { state: ok, text: "user_id only" }
+          users: { state: warn, text: "e-mail, name" }
+      - caption: "The user table rewrote one small file."
+        active: [erase, users]
+        nodes:
+          users: { state: ok, text: "1 of 1 file" }
+        counters:
+          files: "1 of 1"
+          rows: "59,999"
+          time: "1.1 s"

@@ -1,0 +1,80 @@
+# Mechanism stepper for _posts/2026-10-03-removing-static-aws-keys-spark-trino-irsa.md,
+# under "A crash with a clock in it". Every caption, label and figure is the post's own
+# wording or number: the section's paragraphs on the 6-hour cleanup task, the closeable
+# AwsCredentialsProviderChain and the STS client, the nonCloseableChain wrapper, and the
+# 16 hours after the fix. Authoring rules: see replica-conflict.yml and
+# _includes/stepper.html.
+title: "Why the streaming jobs crashed on a clock"
+caption: "In SDK v2, closing a client closes every closeable attribute of its configuration, including a credentials provider you passed in."
+nodes:
+  - { id: client, label: "S3Client", sub: "throwaway, every 6 hours" }
+  - { id: chain, label: "Shared chain", sub: "process-wide" }
+  - { id: sts, label: "STS client", sub: "IRSA refreshes through it" }
+  - { id: job, label: "Streaming job", sub: "from driver start" }
+edges:
+  - { from: client, to: chain }
+  - { from: chain, to: sts }
+  - { from: sts, to: job }
+counters:
+  - { id: clock, label: "Clock" }
+  - { id: pool, label: "STS connection pool" }
+  - { id: creds, label: "Credentials" }
+scenarios:
+  - label: "The shared chain is passed to the throwaway client"
+    tab: "Chain passed in"
+    tab_short: "Passed in"
+    setting: "A cleanup task builds an S3Client on the shared chain and closes it in a finally"
+    steps:
+      - caption: "The process runs a cleanup task every 6 hours that builds a throwaway S3Client on the shared chain and closes it in a finally."
+        active: [client, chain]
+        nodes:
+          client: { state: ok, text: "built" }
+        counters:
+          clock: "a cleanup every 6 hours"
+          pool: "open"
+      - caption: "AwsCredentialsProviderChain is closeable. Closing the client closed the chain, and closing the chain closed the STS client that the IRSA provider refreshes through. That pool is never reopened."
+        active: [client, chain, sts]
+        nodes:
+          client: { state: warn, text: "closed" }
+          chain: { state: danger, text: "closed" }
+          sts: { state: danger, text: "pool shut down" }
+        counters:
+          pool: "shut down, never reopened"
+      - caption: "Cached credentials kept working for the rest of their hour."
+        active: [sts, job]
+        nodes:
+          job: { state: warn, text: "still running" }
+        counters:
+          creds: "cached, for the rest of their hour"
+      - caption: "The crash landed at the next refresh: six hours plus the remainder of the cache window. Four crashes, all between 6h49m and 6h59m after driver start, each with Connection pool shut down."
+        active: [sts, job]
+        nodes:
+          job: { state: danger, text: "Connection pool shut down" }
+        counters:
+          clock: "6h49m to 6h59m after driver start"
+          creds: "the next refresh"
+  - label: "The chain is wrapped in a provider that cannot be closed"
+    tab: "Wrapped"
+    setting: "The shared object returns nonCloseableChain, which is not SdkAutoCloseable"
+    steps:
+      - caption: "The fix wraps the chain in a provider that cannot be closed. It delegates resolveCredentials() to the chain and keeps the chain's per-provider error text."
+        active: [chain]
+        nodes:
+          chain: { state: ok, text: "wrapped" }
+        counters:
+          pool: "open"
+      - caption: "The cleanup still builds a throwaway S3Client every 6 hours and closes it. The provider it was given is not SdkAutoCloseable, so closing the client takes nothing process-wide with it."
+        active: [client, chain, sts]
+        nodes:
+          client: { state: ok, text: "closed" }
+          chain: { state: ok, text: "open" }
+          sts: { state: ok, text: "open" }
+        counters:
+          clock: "a cleanup every 6 hours"
+          pool: "open"
+      - caption: "After the fix deployed there were zero occurrences of Connection pool shut down in either region in the following 16 hours. Every job passed its first predicted crash point at about 6h50m, and most passed a second."
+        active: [sts, job]
+        nodes:
+          job: { state: ok, text: "running" }
+        counters:
+          clock: "past 6h50m, most past a second crash point"

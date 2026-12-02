@@ -1,0 +1,87 @@
+# Mechanism stepper for _posts/2026-08-11-postgresql-18-docker-volume-path-change.md.
+# Every caption, label and figure is the post's own wording or number, from
+# "Step 1 - Write the compose file PG 18 accepts" (the pg_basebackup flags),
+# "Step 3 - Bring up the pair and watch the clone" (the four log states),
+# "Step 4 - Prove replication, and that the standby refuses writes",
+# "Step 6 - Fail over with pg_promote()" (pg_promote() t, pg_is_in_recovery() f,
+# INSERT 0 1, timeline 1 to 2, and the "Do not restart the old primary" callout) and
+# the Troubleshooting row "Both nodes accept writes after a failover". The lag
+# figures are not repeated here: the evidence box under Step 5 holds them.
+#
+# Authoring rules: see _data/steppers/replica-conflict.yml and _includes/stepper.html.
+title: "From clone to promotion, and why the old primary cannot just come back"
+caption: "PostgreSQL 18 from the postgres:18 image in Docker Compose: pgprimary, pgreplica and the physical slot replica1_slot."
+nodes:
+  - { id: primary, label: "pgprimary", sub: "wal_level=replica" }
+  - { id: slot, label: "replica1_slot", sub: "physical slot" }
+  - { id: replica, label: "pgreplica", sub: "hot_standby=on" }
+edges:
+  - { from: primary, to: slot }
+  - { from: slot, to: replica }
+counters:
+  - { id: timeline, label: "Timeline" }
+  - { id: replica, label: "Replica" }
+  - { id: writes, label: "Writes" }
+scenarios:
+  - label: "Clone, stream, promote"
+    tab: "Promote the standby"
+    tab_short: "Promote"
+    setting: "Both containers on the same host"
+    steps:
+      - caption: "The replica finds an empty data directory, waits for pg_isready, then clones the primary with pg_basebackup -Xs -R -S replica1_slot. -R writes standby.signal and a primary_conninfo line; -S binds the clone to the named slot."
+        active: [primary, slot, replica]
+        nodes:
+          primary: { state: ok, text: "serving" }
+          slot: { state: ok, text: "created by init script" }
+          replica: { state: warn, text: "cloning" }
+      - caption: "The replica's log walks through four states, in this order: entering standby mode, consistent recovery state reached, database system is ready to accept read-only connections, started streaming WAL on timeline 1."
+        active: [primary, slot, replica]
+        nodes:
+          primary: { state: ok, text: "timeline 1" }
+          slot: { state: ok, text: "active = t" }
+          replica: { state: ok, text: "streaming" }
+        counters:
+          timeline: "1"
+          replica: "streaming"
+      - caption: "CREATE TABLE t and INSERT 1 on the primary. On the replica the row is there, and INSERT INTO t (id) VALUES (2) fails with ERROR: cannot execute INSERT in a read-only transaction."
+        active: [primary, slot, replica]
+        nodes:
+          primary: { state: ok, text: "timeline 1" }
+          slot: { state: ok, text: "active = t" }
+          replica: { state: ok, text: "read-only" }
+        counters:
+          writes: "refused on the replica"
+      - caption: "SELECT pg_promote() returns t, pg_is_in_recovery() returns f, INSERT INTO t (id) VALUES (2) returns INSERT 0 1, and timeline_id goes from 1 to 2."
+        active: [replica]
+        nodes:
+          replica: { state: ok, text: "timeline 2" }
+        counters:
+          timeline: "2"
+          replica: "promoted"
+          writes: "INSERT 0 1"
+  - label: "Bring the old primary back"
+    tab: "Old primary returns"
+    tab_short: "Old primary"
+    setting: "After a promotion"
+    steps:
+      - caption: "After a promotion, the old primary is on timeline 1 and the new one is on timeline 2. They are two different databases that agree about the past."
+        active: [primary, replica]
+        nodes:
+          primary: { state: warn, text: "timeline 1" }
+          replica: { state: ok, text: "timeline 2" }
+        counters:
+          timeline: "1 and 2"
+      - caption: "Restart the old primary and point traffic at it, and both nodes accept writes: that is how you get split brain. Never do this."
+        active: [primary, replica]
+        nodes:
+          primary: { state: danger, text: "writable, timeline 1" }
+          replica: { state: danger, text: "writable, timeline 2" }
+        counters:
+          writes: "both nodes accept writes"
+      - caption: "It has to be rewound onto the new timeline with pg_rewind, or rebuilt from a fresh pg_basebackup, before it can rejoin as a standby."
+        active: [primary, replica]
+        nodes:
+          primary: { state: warn, text: "pg_rewind or pg_basebackup" }
+          replica: { state: ok, text: "timeline 2" }
+        counters:
+          replica: "rewind or rebuild first"

@@ -1,0 +1,65 @@
+# Topology for _posts/2026-08-07-scylladb-nodetool-refresh-upload-truncate-marker.md, under
+# "Step 7 — Why the obvious restore does nothing" and "Step 8 — The restore that works".
+# Every label, role, figure and decision is the post's own wording: the cover caption
+# (exit 0 for files anywhere else, exit 4 for files owned by root), the three gotchas, the
+# Step 8 verify output (three rows at QUORUM, ONE through each coordinator, ALL, SSTable
+# count: 1 on each node) and the troubleshooting table's fixes. Field rules: see
+# _data/topologies/data-platform-architecture.yml and _includes/topology.html.
+title: "Where the snapshot's files go, and what nodetool refresh does with them"
+caption: "nodetool refresh only reads the live table's upload/. Files anywhere else are ignored with exit 0; files owned by root fail with exit 4."
+root:
+  id: snapshot
+  label: "Snapshot of the table"
+  sub: "copied back after TRUNCATE"
+  role: "A snapshot was taken on every node before the TRUNCATE. The obvious restore copies the snapshot's SSTables back next to the live ones and tells the node to pick them up."
+lanes:
+  - label: "Next to the live files"
+    tone: warn
+    nodes:
+      - id: beside
+        label: "Table directory"
+        sub: "beside the live files"
+        role: "nodetool refresh does not scan the table directory. Files sitting directly in the table directory are not an error and not a warning; they are simply not looked at. Copying files into a running node's table directory is not a supported operation."
+        adr: "Delete them from the table directory, copy them into <table-dir>/upload/ and refresh again."
+      - id: beside-out
+        label: "Exits 0"
+        sub: "prints nothing"
+        role: "That command exits 0. It prints nothing."
+        figure: "The count is still zero, at every consistency level and from every coordinator."
+  - label: "A dropped table's old directory"
+    tone: warn
+    nodes:
+      - id: stale
+        label: "Old upload/"
+        sub: "dropped and recreated table"
+        role: "The on-disk path is <table_name>-<table_id>. If someone dropped and recreated the table, CREATE minted a fresh id, and the old directory survives on disk with your snapshot inside it, which is why nothing looks broken."
+        adr: "Load into the directory whose suffix matches system_schema.tables.id."
+      - id: stale-out
+        label: "Exits 0"
+        sub: "loads nothing"
+        role: "Files loaded into that directory's upload/ exit 0 and load nothing."
+  - label: "Files owned by root"
+    nodes:
+      - id: root-files
+        label: "Placed as root"
+        sub: "docker cp, or anything running as root"
+        role: "The files must be owned by scylla. Files copied in by docker cp, or by anything running as root, are refused. In this image docker exec already runs as the scylla user, so a cp through docker exec gets ownership right."
+        adr: "chown -R scylla:scylla <table-dir>/upload before refreshing."
+      - id: root-out
+        label: "Exits 4"
+        sub: "loud"
+        role: "This one is loud: refresh exits 4 and says so."
+        figure: "File not owned by current euid: 998. Owner is: 0"
+  - label: "The live table's upload/"
+    tone: accent
+    nodes:
+      - id: live
+        label: "Live upload/"
+        sub: "as the scylla user"
+        role: "The live directory is the one whose suffix matches system_schema.tables.id. Copy one node's snapshot into its upload/, as the scylla user, then refresh on that node only."
+        adr: "Load one node's snapshot when one node holds all the data; otherwise each node's, once, with --load-and-stream. Loading all three nodes' snapshots streams every row three times."
+      - id: live-out
+        label: "Rows are back"
+        sub: "no drop, no recreate"
+        role: "A 2026.1 keyspace uses tablets by default, and on a tablets keyspace refresh streams each loaded SSTable to the replicas that own its data. nodetool tablestats on each node confirms the load reached every replica."
+        figure: "Three rows, at QUORUM, from a snapshot taken before the truncate and loaded into the truncated table. The same count came back at ONE through each of the three coordinators and at ALL; SSTable count: 1 on each node."

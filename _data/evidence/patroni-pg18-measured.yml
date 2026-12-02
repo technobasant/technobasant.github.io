@@ -1,0 +1,16 @@
+# Evidence callout for _posts/2026-08-14-patroni-postgresql-18-rocky8-etcd-failover.md,
+# under "What this proves, and what it does not". The figures are the post's own:
+# "promotion observed in a 10-20 second window" with the 10 s polling caveat, the old
+# primary "rejoining as a streaming replica 15 seconds after it was restarted", and
+# "Within about 45 seconds the healthy leader has demoted itself" (section "Doesn't
+# Patroni need three nodes?").
+label: "What the failover run measured"
+metrics:
+  - value: "10–20 s"
+    label: "promotion observed in a window; patronictl was polled every 10 s, so that interval is the instrument's resolution and not the precision of the result"
+  - value: "15 s"
+    label: "after it was restarted, the old primary was back as a streaming replica, via pg_rewind from the last common checkpoint"
+  - value: "about 45 s"
+    label: "after the one etcd node was stopped, the healthy leader had demoted itself and the cluster was read-only"
+    tone: warn
+method: "Two Postgres nodes and one etcd node on amd64 Rocky 8 guests under QEMU TCG, PostgreSQL 18.6, Patroni 4.1.5, etcd 3.7.0; the primary was killed with SIGKILL."

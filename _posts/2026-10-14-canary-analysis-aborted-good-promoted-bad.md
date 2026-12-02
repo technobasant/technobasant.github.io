@@ -58,6 +58,8 @@ The canary analysis I wrote first was wrong in both directions. It aborted a rel
 
 After two changes, it held. Six bad releases, six aborts, a median of 30–31 s after the bad pod became Ready. Three good releases promoted under load with no failed request among 18,003. The numbers come from [platform-deployments](https://github.com/technobasant/platform-deployments), a GitOps platform I built to deploy an application I had already written, and every figure here is in its [MEASUREMENTS.md](https://github.com/technobasant/platform-deployments/blob/main/MEASUREMENTS.md) with the raw output beside it.
 
+{% include evidence.html id="canary-analysis-results" %}
+
 **Operating rule.** A canary analysis is only as good as two things it is easy to leave out: a baseline to judge against, and a floor of evidence below which it refuses to judge at all. Without the first, a slow cluster fails good releases. Without the second, a quiet minute ships bad ones.
 
 ## The rig, and how a release is made bad
@@ -124,6 +126,8 @@ The fix is one more step, the last before 100%: did the canary serve at least 30
 {: data-file="AnalysisTemplate, evidence step" }
 
 The cost showed up immediately. The platform change that added this step could not promote either, because nothing was calling the api. It went out under 20 req/s of synthetic traffic. That is the policy now: no traffic, no release. Shipping in a quiet period means sending synthetic traffic or promoting by hand, and promoting by hand is a decision with a name on it.
+
+{% include stepper.html id="canary-analysis-what-each-saw" %}
 
 ## What 20% means without a traffic router
 

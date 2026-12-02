@@ -1,0 +1,108 @@
+# Mechanism stepper for _posts/2026-10-18-wrong-data-missing-data-different-checks.md.
+# Every caption, label and figure is the post's own wording or number, from the table
+# "Nine data defects, the check that caught each, and what each policy did" and the
+# sections "Nine defects, three layers" and "Missing rows leave nothing for a row test":
+# 147 of 2,963 events (nulls in a key), 1,145 valid rows and the 40% manifest (truncated
+# upload), 2,613 rows, 613 iOS events, 11.7%, 2,958, the 30% band and "about 18% to zero"
+# (a platform goes silent).
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Which check sees a wrong value, and which sees rows that never arrived"
+caption: "Three of the month's nine defects, checked in dbt on generated events; block holds the whole day, quarantine sets failing rows aside."
+nodes:
+  - { id: delivery, label: "Delivery", sub: "a day's file and its manifest" }
+  - { id: rows, label: "Row tests", sub: "wrong values in rows that arrived" }
+  - { id: batch, label: "Batch checks", sub: "manifest, volume, platform share" }
+  - { id: day, label: "The day", sub: "promoted or held" }
+edges:
+  - { from: delivery, to: rows }
+  - { from: rows, to: batch }
+  - { from: batch, to: day }
+counters:
+  - { id: arrived, label: "Rows that arrived" }
+  - { id: rowtests, label: "Row tests" }
+  - { id: batchchecks, label: "Batch checks" }
+  - { id: verdict, label: "The day" }
+scenarios:
+  - label: "Nulls in a key: a wrong value"
+    tab: "Nulls in a key"
+    tab_short: "Nulls"
+    setting: "Row tests find bad values in rows that arrived"
+    steps:
+      - caption: "The day arrives with 147 of 2,963 events with no account."
+        active: [delivery]
+        nodes:
+          delivery: { state: warn, text: "147 null keys" }
+        counters:
+          arrived: "2,963 events"
+      - caption: "not_null fails on those rows. Row tests look for wrong values, and these rows are wrong."
+        active: [delivery, rows]
+        nodes:
+          rows: { state: danger, text: "not_null fails" }
+        counters:
+          rowtests: "not_null caught 147"
+      - caption: "Under block the whole day is held for a person. Under quarantine the 147 rows are set aside and the rest of the day is promoted."
+        active: [rows, day]
+        nodes:
+          day: { state: warn, text: "held, or 147 quarantined" }
+        counters:
+          verdict: "block: held; quarantine: 147 quarantined"
+  - label: "An upload cut at 40%: rows that never arrived"
+    tab: "Upload cut at 40%"
+    tab_short: "Cut at 40%"
+    setting: "1,709 rows never delivered"
+    steps:
+      - caption: "The truncated upload delivered 1,145 perfectly valid rows."
+        active: [delivery]
+        nodes:
+          delivery: { state: warn, text: "cut at 40%" }
+        counters:
+          arrived: "1,145 valid rows"
+      - caption: "Not one row test could fail, because every row that arrived was correct."
+        active: [delivery, rows]
+        nodes:
+          rows: { state: ok, text: "nothing to fail" }
+        counters:
+          rowtests: "none could fail"
+      - caption: "The producer declared how many rows each file held. The truncated file held 40% of them. The manifest is the only check that knows what should have arrived. Volume caught it easily."
+        active: [rows, batch]
+        nodes:
+          batch: { state: danger, text: "manifest, volume" }
+        counters:
+          batchchecks: "manifest, volume"
+      - caption: "Both policies hold the day: a batch failure holds it under block and under quarantine."
+        active: [batch, day]
+        nodes:
+          day: { state: danger, text: "held" }
+        counters:
+          verdict: "block: held; quarantine: held"
+  - label: "A platform goes silent: rows that never arrived"
+    tab: "Platform goes silent"
+    tab_short: "Silent"
+    setting: "613 iOS events never sent"
+    steps:
+      - caption: "The silent platform delivered 2,613 perfectly valid rows. iOS stopping removed 613 events, 19% of what the day should have had."
+        active: [delivery]
+        nodes:
+          delivery: { state: warn, text: "iOS silent" }
+        counters:
+          arrived: "2,613 valid rows"
+      - caption: "Not one row test could fail, because every row that arrived was correct."
+        active: [delivery, rows]
+        nodes:
+          rows: { state: ok, text: "nothing to fail" }
+        counters:
+          rowtests: "none could fail"
+      - caption: "The day was only 11.7% below the median of the last seven accepted days (2,613 against 2,958), inside the 30% band."
+        active: [rows, batch]
+        nodes:
+          batch: { state: warn, text: "volume inside the band" }
+        counters:
+          batchchecks: "volume inside the 30% band"
+      - caption: "Per-platform share: it moved iOS's own share from about 18% to zero. A total hides a loss in one group that the group's share shows."
+        active: [batch, day]
+        nodes:
+          batch: { state: danger, text: "share moved" }
+          day: { state: danger, text: "held" }
+        counters:
+          batchchecks: "per-platform share caught it"
+          verdict: "block: held; quarantine: held"

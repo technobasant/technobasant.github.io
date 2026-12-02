@@ -65,6 +65,8 @@ The second NIC is not “another private_network line and hope.” It is wired a
 
 That `fd=3` has to be the connected unix socket handed over by `socket_vmnet_client`. When QEMU opened the unix socket itself with a native `stream` connect, the guest’s eth1 transmitted forever and received nothing. `lsof` on fd 3 is the cheap tell: you want `TYPE=unix` with a live peer, not a pipe left over from an IDE shell.
 
+{% include topology.html id="amd64-vagrant-socket-vmnet" %}
+
 ## Step 1 — Install QEMU, socket_vmnet, and a KeepAlive daemon
 
 ```bash

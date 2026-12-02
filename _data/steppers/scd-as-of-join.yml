@@ -1,0 +1,69 @@
+# Mechanism stepper for _posts/2026-10-18-type-1-dimension-revenue-wrong-plan.md.
+# Every caption, label and figure is the post's own wording or number, from the unit
+# test's rows (three versions of account 7, INV-1 and INV-2), the paragraph above it
+# ("One break replaces the as-of join ... passed all of them ... failed only one test")
+# and the section "Totals reconcile, so nothing checks it". "all 5,048 invoices on the
+# right plan" is from the third paragraph of the post.
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Which version of the account an invoice joins to"
+caption: "The unit test's rows: three versions of account 7 and two invoices, and the break that joins to the current version."
+nodes:
+  - { id: invoices, label: "Invoices", sub: "INV-1, INV-2" }
+  - { id: fact, label: "fct_invoices", sub: "the join" }
+  - { id: dim, label: "dim_account", sub: "account 7, three versions" }
+edges:
+  - { from: invoices, to: fact }
+  - { from: dim, to: fact }
+counters:
+  - { id: right, label: "Invoices on the right plan" }
+  - { id: data, label: "Data tests" }
+  - { id: unit, label: "Unit test" }
+scenarios:
+  - label: "The version in effect when the invoice was billed"
+    tab: "As-of join"
+    tab_short: "As-of"
+    setting: "A range predicate: fact_time >= valid_from and fact_time < valid_to"
+    steps:
+      - caption: "dim_account holds three versions of account 7. v1 runs from 2025-03-01 09:00:00 to 2026-02-14 08:00:00, v2 to 2026-05-02 10:00:00, v3 to 9999-12-31 00:00:00."
+        active: [dim]
+        nodes:
+          dim: { state: ok, text: "v1, v2, v3" }
+      - caption: "INV-1, $49 on 2026-02-01 00:00:00, falls in v1's window and gets v1."
+        active: [invoices, fact, dim]
+        nodes:
+          fact: { state: ok, text: "INV-1 gets v1" }
+      - caption: "INV-2, $199 on 2026-03-01 00:00:00, falls in v2's window and gets v2."
+        active: [invoices, fact, dim]
+        nodes:
+          fact: { state: ok, text: "INV-2 gets v2" }
+      - caption: "A Type 2 dimension, built from dbt snapshots, put all 5,048 invoices on the right plan."
+        active: [invoices, fact, dim]
+        nodes:
+          fact: { state: ok, text: "right plan" }
+        counters:
+          right: "all 5,048"
+  - label: "The current version: the break the unit test caught"
+    tab: "Current version"
+    tab_short: "Current"
+    setting: "One break replaces the as-of join in the invoice fact with a join to the current version"
+    steps:
+      - caption: "One break replaces the as-of join in the invoice fact with a join to the current version."
+        active: [fact, dim]
+        nodes:
+          fact: { state: danger, text: "current version" }
+      - caption: "Every invoice is still there, once. Every key resolves. The usual checks on a fact table are about completeness and keys, and a join to the wrong version is complete and correctly keyed."
+        active: [invoices, fact, dim]
+        nodes:
+          fact: { state: warn, text: "complete, keyed" }
+      - caption: "Against the 46 data tests it passed all of them: not_null and relationship tests on the key, and a reconciliation that the fact holds exactly the billing export's invoices and money."
+        active: [invoices, fact, dim]
+        nodes:
+          fact: { state: warn, text: "passes" }
+        counters:
+          data: "passed all 46"
+      - caption: "It failed only one test, a unit test that gives the model three versions of one account and two invoices and states which version each invoice must get."
+        active: [invoices, fact, dim]
+        nodes:
+          fact: { state: danger, text: "unit test fails" }
+        counters:
+          unit: "failed"

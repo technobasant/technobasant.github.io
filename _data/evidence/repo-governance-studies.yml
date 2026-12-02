@@ -1,0 +1,14 @@
+# Evidence callout for _posts/2026-08-16-coding-agents-repo-governance.md, under "Why AI
+# coding agents slow seniors down". Figures are the post's own: METR's 2025 randomized
+# trial ("19% slower", "believed they had sped up by about 20%"), CodeRabbit's 2025
+# comparison of 470 open-source pull requests ("about 1.7x more issues"), and the
+# empirical study of agentic GitHub PRs ("61.5% versus 77.3%", "0.11 hours to 3.92").
+label: "What three studies measured about agent-written code and review"
+metrics:
+  - value: "19% slower"
+    label: "with early-2025 AI tools, while the same developers still believed they had sped up by about 20%"
+  - value: "~1.7× more issues"
+    label: "in AI-co-authored changes than in human-only PRs, across 470 open-source pull requests"
+  - value: "61.5%"
+    label: "of security-relevant agent PRs merged, against 77.3% for non-security ones; median review latency 0.11 hours to 3.92"
+method: "METR's 2025 randomized trial on experienced open-source developers; CodeRabbit's 2025 comparison, a vendor-run taxonomy on public OSS, so directional; an empirical study of agentic GitHub PRs. METR's paper is a snapshot of one setting, not a law of physics."

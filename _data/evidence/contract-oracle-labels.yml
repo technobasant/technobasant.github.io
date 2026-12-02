@@ -1,0 +1,13 @@
+# Evidence callout for _posts/2026-10-14-json-schema-compatibility-data-contracts.md.
+# Figures and method are the post's, from the section "Checking the labels, not just the
+# checker": "Across 8,092 probes the oracle agreed with 51 of 51 labels in both
+# directions" and the next paragraph ("evidence, not proof"); the Boundary callout ("I
+# wrote the labelled set alongside the checker ... The oracle proves breaking labels and
+# only supports safe ones").
+label: "How the 51 labels were checked"
+metrics:
+  - value: "51 of 51"
+    label: "labels the oracle agreed with, in both directions"
+  - value: "8,092"
+    label: "probe documents validated against both versions of each schema with a real JSON Schema validator"
+method: "For every breaking label the oracle produced a document that proves it; for every safe label it only failed to find one. That is evidence, not proof. I wrote the labelled set alongside the checker."

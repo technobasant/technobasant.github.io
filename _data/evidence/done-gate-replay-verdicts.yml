@@ -1,0 +1,15 @@
+# Evidence callout for _posts/2026-11-08-done-gate-for-coding-agents.md, under "What it
+# costs on commits nobody gamed". Figures are the post's own: "That is 75 blocks in 698
+# commits on 0.3.0", "Forty-five were correct", "Nine were ambiguous", "Twenty-one were
+# false, because the checking was still there in another form". The table above shows the
+# blocks per project but not how the 75 split, so this box does not repeat it.
+label: "How the 75 blocks on 698 human commits read against their diffs"
+metrics:
+  - value: "45 of 75"
+    label: "blocks were correct: the commit really did remove or weaken checking"
+  - value: "9 of 75"
+    label: "were ambiguous"
+  - value: "21 of 75"
+    label: "were false, because the checking was still there in another form"
+    tone: danger
+method: "greenproof 0.3.0's static checks replayed over 698 human commits that touched tests in click, httpx, zustand and cobra. The rules were calibrated on these same commits, so on a project they have not seen, expect more than 21 false blocks in 698."

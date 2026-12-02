@@ -1,0 +1,76 @@
+# Mechanism stepper for _posts/2026-10-03-warehouse-alerts-are-state-machines.md.
+# Every caption and label is the post's own wording, from the section "Write the state
+# before you call Slack" (the tick diagram, "Slack down? ... Reversed? ...", and the two
+# sentences under it) and the FAQ answer on write order. The post gives no measured
+# numbers and neither does this file: it is a design, not a measurement.
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Where the state write goes in a run"
+caption: "A design, not a measurement: the order of the last steps of one run."
+nodes:
+  - { id: detector, label: "Detector tick", sub: "scheduled, stateless" }
+  - { id: state, label: "alert_state", sub: "one keyed row per alert" }
+  - { id: slack, label: "Slack", sub: "only a renderer" }
+edges:
+  - { from: detector, to: state }
+  - { from: state, to: slack }
+counters:
+  - { id: row, label: "alert_state" }
+  - { id: msg, label: "Slack" }
+scenarios:
+  - label: "State first: commit, then call Slack"
+    tab: "State first"
+    tab_short: "State first"
+    setting: "The order the design chose"
+    steps:
+      - caption: "The tick computes the window, queries the current and comparison windows and evaluates the result. transition(prior, result) returns a new state and an action."
+        active: [detector]
+        nodes:
+          detector: { state: ok, text: "evaluating" }
+      - caption: "MERGE alert_state; INSERT alert_history. The commit comes here, before Slack is called."
+        active: [detector, state]
+        nodes:
+          state: { state: ok, text: "committed" }
+        counters:
+          row: "ACTIVE, no ts"
+          msg: "no message"
+      - caption: "Slack down? State is committed; the next tick finds ACTIVE with no ts and posts it."
+        active: [state, slack]
+        nodes:
+          slack: { state: danger, text: "down" }
+      - caption: "With state first, a Slack outage delays a notification and loses nothing."
+        active: [detector, state, slack]
+        nodes:
+          state: { state: ok, text: "ts stored" }
+          slack: { state: ok, text: "posted" }
+        counters:
+          row: "ACTIVE, channel and ts stored"
+          msg: "the notification, delayed"
+  - label: "Slack first: call Slack, then write the state"
+    tab: "Slack first"
+    tab_short: "Slack first"
+    setting: "The reversed order"
+    steps:
+      - caption: "Slack is called first. The message goes out with buttons."
+        active: [detector, slack]
+        nodes:
+          slack: { state: ok, text: "posted" }
+        counters:
+          msg: "a message with buttons"
+          row: "not written yet"
+      - caption: "The process dies before the MERGE."
+        active: [detector]
+        nodes:
+          detector: { state: danger, text: "dies" }
+          state: { state: warn, text: "never written" }
+      - caption: "The message exists, and its buttons point at a state that does not exist."
+        active: [state, slack]
+        nodes:
+          slack: { state: danger, text: "no state behind it" }
+        counters:
+          row: "does not exist"
+      - caption: "The retry posts a second message. With Slack first, the failure produces the worst artefact an alerting system can have: a message nobody can resolve."
+        active: [detector, slack]
+        nodes:
+          slack: { state: danger, text: "posted twice" }
+        counters:
+          msg: "a second message"

@@ -391,6 +391,8 @@ patronictl -c /etc/patroni/patroni.yml reinit pg18lab pgn1 --force
 ```
 {: .verify }
 
+{% include stepper.html id="pgbackrest-patroni-pitr-timeline" %}
+
 ## Failure modes worth knowing
 
 | Symptom | Cause | Repair |
@@ -407,6 +409,8 @@ patronictl -c /etc/patroni/patroni.yml reinit pg18lab pgn1 --force
 ## What this buys you
 
 The cluster now survives three separate things, and they are worth naming separately because they fail separately. A node dying is handled by Patroni, in about twenty seconds, from part 2. A replica needing to come back is handled by pgBackRest in five seconds without touching the primary. And an operator error — the dropped table — is handled by a point-in-time restore that recovered every row.
+
+{% include evidence.html id="pgbackrest-patroni-drills" %}
 
 Only the first of those is automatic. The other two are drills, and a drill you have not run is a plan, not a capability. The useful outcome of this post is not the config; it is that the restore was performed once, on purpose, while nothing was actually on fire.
 

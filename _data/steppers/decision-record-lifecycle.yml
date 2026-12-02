@@ -1,0 +1,91 @@
+# Mechanism stepper for _posts/2026-08-11-building-data-platforms-and-ai-products.md.
+# Every caption, label and counter value is the post's own wording: "Treat AI as an
+# unreliable producer" (the proposed, validated, applied, needs_review and rejected
+# states and the paragraph under them), "Make the boundary a record, not a feeling"
+# (the decision record is persisted before the effect) and the review checklist.
+# The post is an essay with no measured figures, so there are none here.
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Where a model's output becomes a product fact"
+caption: "The five states are the post's own: proposed, validated, applied, needs_review and rejected."
+nodes:
+  - { id: producer, label: "Model output", sub: "an unreliable producer" }
+  - { id: boundary, label: "Validation", sub: "structure, policy, evidence" }
+  - { id: record, label: "Decision record", sub: "provenance, policy version" }
+  - { id: product, label: "Product", sub: "the effect" }
+edges:
+  - { from: producer, to: boundary }
+  - { from: boundary, to: record }
+  - { from: record, to: product }
+counters:
+  - { id: state, label: "State" }
+  - { id: persisted, label: "Decision record" }
+  - { id: effect, label: "Effect" }
+scenarios:
+  - label: "proposed, validated, applied"
+    tab: "Applied"
+    setting: "The path where nothing needs a person"
+    steps:
+      - caption: "Inference returns. The output is proposed. Model output has not become a product fact merely because inference returned successfully."
+        active: [producer]
+        nodes:
+          producer: { state: warn, text: "proposed" }
+        counters:
+          state: "proposed"
+      - caption: "It has to pass structural validation, policy checks and evidence requirements."
+        active: [producer, boundary]
+        nodes:
+          boundary: { state: ok, text: "validated" }
+        counters:
+          state: "validated"
+      - caption: "I persist a decision record before I persist the effect. The record includes policy version, evidence references and time."
+        active: [boundary, record]
+        nodes:
+          record: { state: ok, text: "persisted" }
+        counters:
+          persisted: "before the effect"
+      - caption: "Applied: the last state on the path, reached after the record is persisted."
+        active: [record, product]
+        nodes:
+          product: { state: ok, text: "applied" }
+        counters:
+          state: "applied"
+          effect: "applied"
+  - label: "proposed, validated, needs_review"
+    tab: "Needs review"
+    tab_short: "Review"
+    setting: "Where the consequence justifies human review"
+    steps:
+      - caption: "Inference returns. The output is proposed."
+        active: [producer]
+        nodes:
+          producer: { state: warn, text: "proposed" }
+        counters:
+          state: "proposed"
+      - caption: "It passes validation: validated."
+        active: [producer, boundary]
+        nodes:
+          boundary: { state: ok, text: "validated" }
+        counters:
+          state: "validated"
+      - caption: "Where the consequence justifies it, the next state is human review: needs_review. For every automated decision I want to answer: was a human review required, and who completed it?"
+        active: [boundary, record]
+        nodes:
+          record: { state: warn, text: "needs_review" }
+        counters:
+          state: "needs_review"
+  - label: "proposed, rejected"
+    tab: "Rejected"
+    setting: "The exit that skips validated"
+    steps:
+      - caption: "Inference returns. The output is proposed."
+        active: [producer]
+        nodes:
+          producer: { state: warn, text: "proposed" }
+        counters:
+          state: "proposed"
+      - caption: "From proposed, the diagram's other exit goes straight to rejected, without reaching validated. The post does not say what sends an output there."
+        active: [producer]
+        nodes:
+          producer: { state: danger, text: "rejected" }
+        counters:
+          state: "rejected"

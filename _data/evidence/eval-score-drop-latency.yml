@@ -1,0 +1,18 @@
+# Evidence callout for _posts/2026-10-14-eval-score-drop-twelve-answers.md, under
+# "The regression the data could see". Figures and method are the post's: the paragraph
+# that begins "The friendly prompt made the answers longer" (p95 1,469 to 4,422 ms,
+# p50 624 to 2,243 ms, sequential run time 363 to 588 s, 19 tokens on average became 77)
+# and the next paragraph (a 2,500 ms p95 budget, exit 3).
+label: "Latency of the friendly prompt over the same 83 cases"
+metrics:
+  - value: "4,422 ms"
+    from: "1,469 ms"
+    label: "p95 latency; against a 2,500 ms p95 budget the comparison exits 3, budget breach"
+    tone: danger
+  - value: "2,243 ms"
+    from: "624 ms"
+    label: "p50 latency"
+  - value: "588 s"
+    from: "363 s"
+    label: "sequential run time"
+method: "Every one of the 83 cases records its latency. The friendly prompt made the answers longer: 19 tokens on average became 77."

@@ -1,0 +1,80 @@
+# Mechanism stepper for _posts/2026-10-03-knowledge-for-agents-needs-owners-and-dates.md,
+# after "One concept, one file, and a section for the argument". Every caption, setting
+# and node word is the post's own wording: "Three ways a knowledge base fails an agent"
+# for the failures, and the concept-file example, its Disputed section and the sentences
+# after it for the fixes. The post says the example is illustrative, a retail domain it
+# made up, and that it is an operating model, not a measurement; the figures here (28
+# and 30 days, 2026-09-15, 4,000 lines) belong to that example, and there are no counters.
+# Authoring rules: see _data/steppers/replica-conflict.yml and _includes/stepper.html.
+title: "Three ways a knowledge base fails an agent"
+caption: "Illustrative: a retail domain made up for the post, not anyone's real schema. An operating model, not a measurement."
+nodes:
+  - { id: ask, label: "Question", sub: "a metric someone asks for" }
+  - { id: kb, label: "Knowledge base", sub: "what the agent can read" }
+  - { id: agent, label: "Agent" }
+  - { id: answer, label: "Answer", sub: "the number returned" }
+edges:
+  - { from: ask, to: kb }
+  - { from: kb, to: agent }
+  - { from: agent, to: answer }
+counters: []
+scenarios:
+  - label: "It found two definitions that disagree"
+    tab: "Disagree"
+    setting: "Two sources define an active customer differently: one says the last 28 days, the other says 30"
+    steps:
+      - caption: "If one source says an active customer is someone who ordered in the last 28 days and another says 30, the agent picks one."
+        active: [ask, kb, agent]
+        nodes:
+          kb: { state: warn, text: "28 and 30" }
+          agent: { state: warn, text: "picks one" }
+      - caption: "It does not mention the other, and returns a number that is defensible from its inputs and wrong for the reader."
+        active: [agent, answer]
+        nodes:
+          answer: { state: danger, text: "wrong for the reader" }
+      - caption: "The fix is a Disputed section in the concept file: the executive dashboard used 30 days, analytics uses 28. Resolved 2026-09-15: 28 is canonical, the dashboard is being corrected."
+        active: [kb]
+        nodes:
+          kb: { state: ok, text: "Disputed section" }
+      - caption: "If a number does not match the dashboard, this is usually why. Say so. If a file says status: disputed, surface the dispute and never quietly pick a side."
+        active: [kb, agent, answer]
+        nodes:
+          agent: { state: ok, text: "says so" }
+          answer: { state: ok, text: "dispute explained" }
+  - label: "It could not tell whether the definition was current"
+    tab: "Stale"
+    setting: "A definition with no date and no owner"
+    steps:
+      - caption: "A definition with no date and no owner is indistinguishable from one that was correct two reorganisations ago."
+        active: [ask, kb]
+        nodes:
+          kb: { state: warn, text: "no date, no owner" }
+      - caption: "The agent treats both as fact."
+        active: [kb, agent, answer]
+        nodes:
+          agent: { state: danger, text: "treats both as fact" }
+          answer: { state: danger, text: "confidently wrong" }
+      - caption: "The front matter carries an owner, a source of truth, a verified_on date and a status: verified_on and status let it tell current from stale."
+        active: [kb, agent]
+        nodes:
+          kb: { state: ok, text: "owner, verified_on, status" }
+          agent: { state: ok, text: "tells current from stale" }
+  - label: "It could not find the definition"
+    tab: "Not found"
+    tab_short: "Missing"
+    setting: "A single 4,000-line metrics file"
+    steps:
+      - caption: "An agent does not read a knowledge base end to end. Either the whole file loads and buries the one line that mattered, or none of it does."
+        active: [ask, kb, agent]
+        nodes:
+          kb: { state: danger, text: "4,000-line file" }
+          agent: { state: warn, text: "line buried" }
+      - caption: "Every definition gets its own file. aliases is how the file gets found when somebody asks for “actives” instead of “active customer”."
+        active: [ask, kb]
+        nodes:
+          kb: { state: ok, text: "one concept, one file" }
+      - caption: "A one-line-per-concept INDEX.md sits on top and goes into the skill body, so the agent sees the routing table without loading the base."
+        active: [kb, agent, answer]
+        nodes:
+          kb: { state: ok, text: "INDEX.md" }
+          agent: { state: ok, text: "routing table" }
