@@ -87,15 +87,44 @@
     border-radius: var(--r-md);
   }
 
+  // A prefix such as the $ of a price sits inside the field, ahead of the number.
+  .xp__adorn {
+    position: relative;
+    display: block;
+    min-width: 0;
+  }
+
+  .xp__adorn .xp__num {
+    width: 100%;
+    padding-inline-start: calc(var(--sp-3) + 0.85em);
+  }
+
+  .xp__pre {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--sp-3);
+    display: flex;
+    align-items: center;
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+
   .xp__unit {
     font-size: var(--fs-xs);
     color: var(--ink-3);
   }
 
+  // Chips are tighter than the stepper's buttons so a pair shares a line at the
+  // two-column width; the 44px height stays.
   .xp__presets {
     display: flex;
     flex-wrap: wrap;
     gap: var(--sp-2);
+  }
+
+  .xp__presets .xp__btn {
+    padding-inline: var(--sp-3);
+    font-size: var(--fs-xs);
   }
 
   // ── Results ────────────────────────────────────────────────────────────────

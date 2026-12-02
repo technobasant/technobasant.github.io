@@ -9,13 +9,16 @@
 #   nodes     optional per-step map  id: { state: ok|warn|danger, text: "word" }
 #   counters  optional per-step map  id: "value"; a value stays until a later step sets it
 #   scenarios label (full name, the static heading), tab (short name on the segmented
-#             control), setting (the full setting, a small line under the tabs)
+#             control), tab_short (optional; replaces tab on a very narrow panel, where
+#             the full names would not fit one line), setting (the full setting, a
+#             small line under the tabs)
+#   sub       a number and its unit are joined with \u00A0 so a line never breaks between
 title: "Why replay cancels a report"
 caption: "Two analysts, four reports, five minutes per scenario, on a lab copy of the database."
 nodes:
-  - { id: primary, label: "Primary", sub: "Postgres 17, 2 vCPU, 4 GB" }
+  - { id: primary, label: "Primary", sub: "Postgres\u00A017, 2\u00A0vCPU, 4\u00A0GB" }
   - { id: wal, label: "WAL stream", sub: "cleanup records" }
-  - { id: replica, label: "Replica", sub: "streaming replica, 2 vCPU, 4 GB" }
+  - { id: replica, label: "Replica", sub: "streaming replica, 2\u00A0vCPU, 4\u00A0GB" }
   - { id: report, label: "BI report", sub: "two analysts, four reports" }
 edges:
   - { from: primary, to: wal }
@@ -29,6 +32,7 @@ counters:
 scenarios:
   - label: "Default settings"
     tab: "Defaults"
+    tab_short: "Default"
     setting: "max_standby_streaming_delay: 30 seconds, the default"
     steps:
       - caption: "Every update on the primary leaves an old row version behind. The product updates its users table on every request, even at 12 a second."
@@ -61,6 +65,7 @@ scenarios:
           behind: "13 s median, 59 s worst"
   - label: "hot_standby_feedback = on"
     tab: "Feedback on"
+    tab_short: "Feedback"
     setting: "hot_standby_feedback = on"
     steps:
       - caption: "The replica tells the primary which row versions its queries still need."
@@ -87,6 +92,7 @@ scenarios:
           dead: "3,111 to 3,630"
   - label: "A replica for reports alone, 15-minute delay"
     tab: "Reports-only replica"
+    tab_short: "Reports-only"
     setting: "A replica for reports alone: max_standby_streaming_delay at 15 minutes, feedback off"
     steps:
       - caption: "With max_standby_streaming_delay at 15 minutes and feedback off, replay waits for a report instead of cancelling it."

@@ -53,6 +53,7 @@
     var scenarios = [].map.call(root.querySelectorAll(".xp__sc"), function (sc) {
       return {
         label: sc.dataset.label,
+        short: sc.dataset.short || "",
         setting: sc.dataset.setting || "",
         steps: [].map.call(sc.querySelectorAll(".xp__steps > li"), function (li) {
           return {
@@ -68,7 +69,11 @@
 
     var tabs = el("div", { "class": "xp__tabs", role: "tablist", "aria-label": "Scenario" });
     var tabEls = scenarios.map(function (s, i) {
-      var t = el("button", { type: "button", "class": "xp__tab", role: "tab", id: id + "-tab" + i, "aria-controls": id + "-panel" }, s.label);
+      var t = el("button", { type: "button", "class": "xp__tab", role: "tab", id: id + "-tab" + i, "aria-controls": id + "-panel" });
+      /* A very narrow panel swaps in the short label by CSS; the hidden one is out
+         of the accessible name, so the name is always the text that is showing. */
+      if (s.short) t.append(el("span", { "class": "xp__t-full" }, s.label), el("span", { "class": "xp__t-short" }, s.short));
+      else t.textContent = s.label;
       t.addEventListener("click", function () { pick(i); });
       tabs.appendChild(t);
       return t;
@@ -198,9 +203,16 @@
     cfg.inputs.forEach(function (i) {
       var f = el("div", { "class": "xp__field" }), nid = id + "-" + i.id;
       var range = el("input", { type: "range", "class": "xp__range", min: i.min, max: i.max, step: i.step, value: i.default, "aria-labelledby": nid + "-l" });
-      var num = el("input", { type: "number", "class": "xp__num", id: nid, min: i.min, max: i.max, step: "any", value: i.default, "aria-describedby": nid + "-u" });
+      var num = el("input", { type: "number", "class": "xp__num", id: nid, min: i.min, max: i.max, step: "any", value: i.default, "aria-describedby": (i.prefix ? nid + "-p " : "") + nid + "-u" });
       var pair = el("div", { "class": "xp__pair" });
-      pair.append(num, el("span", { "class": "xp__unit", id: nid + "-u" }, i.unit), range);
+      /* A prefix (the $ of a price) sits inside the field, so the value is the plain
+         number and the unit still reads after it. */
+      var field = num;
+      if (i.prefix) {
+        field = el("span", { "class": "xp__adorn" });
+        field.append(el("span", { "class": "xp__pre", id: nid + "-p" }, i.prefix), num);
+      }
+      pair.append(field, el("span", { "class": "xp__unit", id: nid + "-u" }, i.unit), range);
       f.append(el("label", { id: nid + "-l", "for": nid }, i.label), pair);
       range.addEventListener("input", function () { num.value = range.value; put(i, +range.value); });
       num.addEventListener("input", function () { if (num.value !== "" && isFinite(+num.value)) put(i, +num.value); });

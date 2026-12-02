@@ -61,8 +61,13 @@
     cursor: pointer;
   }
 
-  .xp__btn[aria-disabled="true"] {
+  // Unavailable: no fill, a faint border and quiet text, so it does not read as a
+  // button to press. It stays focusable (aria-disabled), and keeps its focus ring.
+  .xp__btn[aria-disabled="true"],
+  .xp__btn:disabled {
     color: var(--ink-3);
+    background: none;
+    border-color: var(--line);
     cursor: default;
   }
 

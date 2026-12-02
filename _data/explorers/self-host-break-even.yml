@@ -6,6 +6,9 @@
 # The per-million-token prices are the ones in the post's cost/prices.yml
 # (read 18 October 2026), unrounded, which the post's table is computed from:
 # dividing by the table's four-decimal costs would give 388 where the post has 392.
+#
+# An input may carry `prefix` (drawn inside the field, ahead of the number, for the $ of a
+# price) and `advanced` (put behind More assumptions). The value stays the plain number.
 title: "When a GPU of your own pays for itself"
 formula: break_even
 unit: "answers an hour"
@@ -22,7 +25,8 @@ inputs:
       - { label: "1,000,000 a month", value: 1370 }
   - id: price
     label: "Instance price"
-    unit: "$ an hour"
+    unit: "an hour"
+    prefix: "$"
     min: 0.5
     max: 5
     step: 0.01

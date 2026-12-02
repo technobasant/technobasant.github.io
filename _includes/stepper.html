@@ -5,6 +5,7 @@
   ordered list of steps, with counter values. explain.js reads that same markup
   (data-active, data-nodes, data-counters on each step) and swaps it for scenario
   a segmented control of scenarios (the optional `tab` is its short label, the
+  optional `tab_short` its label on a very narrow panel, the
   optional `setting` the full setting shown under it), Back and Next, a counters panel and a live caption. One source, so the
   two renders cannot disagree. Edges join neighbouring nodes in order.
 {%- endcomment -%}
@@ -27,7 +28,7 @@
 </div>
 <div class="xp__static">
 {%- for sc in d.scenarios %}
-<section class="xp__sc" data-label="{{ sc.tab | default: sc.label | escape }}"{% if sc.setting %} data-setting="{{ sc.setting | escape }}"{% endif %}>
+<section class="xp__sc" data-label="{{ sc.tab | default: sc.label | escape }}"{% if sc.tab_short %} data-short="{{ sc.tab_short | escape }}"{% endif %}{% if sc.setting %} data-setting="{{ sc.setting | escape }}"{% endif %}>
 <h3 class="xp__sc-h">{{ sc.label | escape }}</h3>
 {%- if sc.setting %}
 <p class="xp__setting">{{ sc.setting | escape }}</p>
