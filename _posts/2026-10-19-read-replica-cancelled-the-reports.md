@@ -67,6 +67,7 @@ Each scenario ran for five minutes, after a forced checkpoint and with the repli
 | No reports running | 9.2 ms | 40 ms | 208 ms | 2.2% |
 | Two analysts' reports on the primary | 34.2 ms | **525 ms** | 1,208 ms | **24.0%** |
 {: aria-label="The product's request latency without and with reports on the primary" }
+{: .bars}
 
 The reports read the whole events table. That pushes the product's recent pages out of memory and takes its CPUs, and the product's 95th-percentile request got 13 times slower. This is the month-end slowdown that sends reports to the replica in the first place.
 
@@ -81,8 +82,11 @@ The reports read the whole events table. That pushes the product's recent pages 
 | Every report, `hot_standby_feedback = on` | 11 | 11 | 0 |
 | Every report, a replica for reports alone with a 15-minute delay | 7 | 7 | 0 |
 {: aria-label="Reports finished and cancelled on the read replica under each setting" }
+{: .bars}
 
 Every update on the primary leaves an old row version behind, and the primary's cleanup removes old versions once no transaction on the primary needs them. The replica replays that cleanup. If a report on the replica is still reading a version the cleanup removes, the replay has to wait for the report or cancel it. After `max_standby_streaming_delay`, 30 seconds by default, it cancels: `canceling statement due to conflict with recovery`, SQLSTATE 40001. The product updates its `users` table on every request, so cleanup records arrive all the time, even at 12 a second.
+
+{% include stepper.html id="replica-conflict" %}
 
 ## The delay is a budget, not a timeout
 
@@ -99,6 +103,8 @@ One long report held replay back until the budget was spent. From then on, queri
 - **Give the reports a replica of their own, and raise the delay.** With `max_standby_streaming_delay` at 15 minutes and feedback off, replay waits for a report instead of cancelling it. Every report finished, and the primary's cleanup was not held back: its dead rows fell from 3,630 to 3,206 as autovacuum ran. The cost is lag: the replica fell up to 4.7 minutes behind, 2.4 at the median, while reports ran. That is harmless only if nothing else reads that replica: a replica that also serves the product's reads would serve stale ones. A report that runs longer than the delay is still cancelled.
 
 None of them makes a replica a reporting database. They choose which part of the system absorbs the conflict between a busy product and long reads of the same data.
+
+{% include evidence.html id="replica-reports" %}
 
 ## What the company did
 

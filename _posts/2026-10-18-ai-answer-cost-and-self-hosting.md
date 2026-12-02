@@ -99,6 +99,8 @@ Self-hosting replaces a price per request with a price per hour. The break-even 
 | GPT-6 Luna | 1,694 | 3,918 |
 {: aria-label="Help-centre answers per hour a GPU instance must serve to cost less than each hosted model" }
 
+{% include explorer.html id="self-host-break-even" %}
+
 Running all month, the L40S instance costs about $1,359. At 100,000 help-centre answers a month, that is more than Claude Sonnet 5 would charge for the same answers ($950). At a million answers a month it is far less than Sonnet ($9,500), and still more than GPT-6 Luna ($475). The cheaper the hosted model, the more traffic a GPU of your own needs before it pays.
 
 Three things the arithmetic does not know. Whether one instance can serve that rate, with batching and the context sizes above: that is a measurement. Whether an open model you can run on it passes the feature's gate: also a measurement. And who runs it: an inference server is one more service to patch, scale and be on call for.
