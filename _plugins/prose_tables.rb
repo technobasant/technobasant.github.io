@@ -26,6 +26,16 @@ require "nokogiri"
 # decoration; the figure stays the accessible value. The table is marked
 # `data-explain="bars"`, which is what makes _plugins/explain.rb load that CSS.
 #
+# Which columns get bars: name them with `data-bars`, matched against the header
+# text (case and spacing ignored):
+#
+#     {: .bars data-bars="Finished,Cancelled"}
+#
+# Only those columns are drawn. A count or an identifier (Runs, Accounts, Year)
+# measures nothing the reader should compare, so name the columns that do. With
+# `{: .bars}` alone every figure column gets a bar, which suits a table whose
+# columns are all comparable (the latency percentiles).
+#
 # Only tables inside .prose are touched, and the ledger is left alone. The page
 # is edited as text, table by table, so nothing outside a table is re-serialised.
 module ProseTables
@@ -69,9 +79,12 @@ module ProseTables
   end
 
   # Sets --pct on every parsed figure cell: its value over the column maximum.
-  def add_bars(table, rows)
+  def add_bars(table, rows, labels)
     added = false
+    named = table["data-bars"]&.split(",")&.map { |n| n.downcase.gsub(/\s+/, " ").strip }&.reject(&:empty?)
     (1...rows.map(&:size).max.to_i).each do |i|
+      next if named && !named.include?(labels[i].to_s.downcase)
+
       cells = rows.map { |r| r[i] }.compact.select { |c| c.name == "td" && c["class"].to_s.split.include?("num") }
       values = cells.map { |c| [c, magnitude(squish(c))] }.reject { |_, v| v.nil? }
       top = values.map(&:last).max
@@ -110,7 +123,7 @@ module ProseTables
       end
     end
 
-    add_bars(table, rows) if bars
+    add_bars(table, rows, labels) if bars
 
     width = labels.size
     kind = width > 1 && numeric_columns(rows, width) * 2 >= width - 1 && numeric_columns(rows, width).positive? ? "numeric" : "text"

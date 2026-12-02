@@ -41,6 +41,7 @@
 
   .xp__metric-l {
     color: var(--ink-2);
+    overflow-wrap: anywhere;
     text-wrap: pretty;
   }
 
@@ -53,7 +54,8 @@
   }
 }
 
-@container xp (max-width: 40rem) {
+// The column is about 35rem wide, so three figures need the breakpoint below it.
+@container xp (max-width: 30rem) {
   .xp--evidence .xp__metrics {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-4);

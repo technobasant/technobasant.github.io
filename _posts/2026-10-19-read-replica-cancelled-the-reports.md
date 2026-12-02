@@ -82,7 +82,7 @@ The reports read the whole events table. That pushes the product's recent pages 
 | Every report, `hot_standby_feedback = on` | 11 | 11 | 0 |
 | Every report, a replica for reports alone with a 15-minute delay | 7 | 7 | 0 |
 {: aria-label="Reports finished and cancelled on the read replica under each setting" }
-{: .bars}
+{: .bars data-bars="Finished,Cancelled"}
 
 Every update on the primary leaves an old row version behind, and the primary's cleanup removes old versions once no transaction on the primary needs them. The replica replays that cleanup. If a report on the replica is still reading a version the cleanup removes, the replay has to wait for the report or cancel it. After `max_standby_streaming_delay`, 30 seconds by default, it cancels: `canceling statement due to conflict with recovery`, SQLSTATE 40001. The product updates its `users` table on every request, so cleanup records arrive all the time, even at 12 a second.
 
