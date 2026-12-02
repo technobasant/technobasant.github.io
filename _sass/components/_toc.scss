@@ -1,12 +1,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // TABLE OF CONTENTS
 //
-// Desktop: a sticky rail placed by .post-shell (articles) or by .page--rail
+// Desktop: a sticky rail placed by .post-shell (articles) or by .rail-row
 //          (case studies and the résumé, which add a block of key facts).
 // Mobile:  the layout's <details class="toc-mobile"> collapses it inline.
 //
-// The active entry is the brass on a post page. Nothing else in the article
-// chrome is brass.
+// Entries are --ink-2; the active one is --ink-1, bold, with the bar. No colour
+// transition: a screenshot (or an eye) taken mid-fade reads the active entry as
+// the weakest one.
 // ─────────────────────────────────────────────────────────────────────────────
 
 .toc {
@@ -29,26 +30,23 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-inline-start: var(--sp-5);
+    // A list taller than the viewport scrolls inside its box. The bottom padding
+    // is the fade: a cut-off entry thins out instead of ending mid-line, and the
+    // last entry still scrolls clear of it.
+    padding-block-end: var(--sp-5);
+    mask-image: linear-gradient(#000 calc(100% - var(--sp-5)), transparent);
     border-inline-start: 1px solid var(--line);
     scrollbar-width: thin;
     scrollbar-color: var(--line-strong) transparent;
   }
 
-  // The article's grid, with the rail beside the prose and everything after the
-  // prose (related work, the closing strip) full width underneath.
-  .page--rail {
+  // The prose and its rail, in a box of their own: the rail sticks within it and
+  // stops where the prose does, so the full-width blocks after the prose
+  // (related work, the closing strip) are siblings that it never reaches.
+  .rail-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 15rem;
     column-gap: var(--sp-8);
-  }
-
-  .page--rail > * {
-    grid-column: 1 / -1;
-  }
-
-  .page--rail > .prose {
-    grid-column: 1;
-    grid-row: 1;
   }
 
   .rail {
@@ -70,11 +68,11 @@
   // The scan layer is three columns in a 54rem column; beside the rail the
   // column is 44rem, so the decision takes a full row and the other two share
   // the next.
-  .page--rail .case-scan {
+  .rail-row .case-scan {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .page--rail .case-scan__decision {
+  .rail-row .case-scan__decision {
     grid-column: 1 / -1;
   }
 
@@ -93,14 +91,8 @@
 }
 
 // The rail comes first in the DOM (after the masthead, so it is the first thing
-// a keyboard reaches); the prose must not inherit the section gap that
-// `.page > * + *` puts after it. A page with a rail keeps its column against
-// the masthead's left edge at every width (--lead 0); only rail-less pages
-// centre theirs.
-.page--rail > .prose {
-  --lead: 0px;
-  margin-block-start: 0;
-}
+// a keyboard reaches). A page with a rail keeps its column against the
+// masthead's left edge at every width; only rail-less pages centre theirs.
 
 .toc > :is(h2, h3, p, .toc__heading) {
   margin: 0 0 var(--sp-3);
@@ -128,10 +120,9 @@
   position: relative;
   display: block;
   padding-block: var(--sp-2);
-  color: var(--ink-3);
+  color: var(--ink-2);
   text-decoration: none;
   text-wrap: pretty;
-  transition: color var(--dur-1) var(--ease-standard);
 }
 
 .toc__link:hover,
@@ -162,7 +153,6 @@
 
 // ── Mobile disclosure ────────────────────────────────────────────────────────
 .toc-mobile {
-  margin-block-end: var(--sp-6);
   padding: var(--sp-3) var(--sp-4);
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
@@ -172,12 +162,37 @@
 .toc-mobile > summary {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   min-height: 44px;
   font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--ink-1);
   cursor: pointer;
-  list-style-position: inside;
+  list-style: none;
+}
+
+// `display: flex` drops the marker, so the chevron is drawn: down when closed,
+// up when open.
+.toc-mobile > summary::after {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  border-block-end: 2px solid var(--ink-2);
+  border-inline-end: 2px solid var(--ink-2);
+  translate: 0 -25%;
+  rotate: 45deg;
+  transition: rotate var(--dur-1) var(--ease-standard);
+}
+
+.toc-mobile[open] > summary::after {
+  translate: 0 25%;
+  rotate: 225deg;
+}
+
+// On a case study the disclosure sits under the masthead, beside the scan card:
+// same width as it, not the narrower reading column.
+.rail-row .toc-mobile {
+  grid-column: wide;
 }
 
 .toc-mobile[open] > summary {

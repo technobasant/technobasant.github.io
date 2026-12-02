@@ -1,7 +1,10 @@
 {%- comment -%}
   Sticky right rail for case studies and the résumé, the same shape as the
   article's TOC rail: "On this page" first (it carries the scroll-spy, which
-  finds the first `.toc`), then a short block of facts the page already has.
+  finds the first `.toc`), then a short block of facts the masthead does not
+  already show (stack and links; the masthead has the organisation, span and
+  role). The résumé's address is the link text "Email": the full address is 283px
+  at the rail's type size and the rail is 240px, so it would break mid-address.
   Below 68.75rem it is not rendered; case studies get the collapsed
   <details class="toc-mobile"> inside the prose instead.
 
@@ -13,8 +16,6 @@
   <div class="rail__facts">
     <h2 class="section-label">Key facts</h2>
     <dl class="article-facts">
-      {%- if page.period %}<div><dt>Case span</dt><dd>{{ page.period }}</dd></div>{% endif %}
-      {%- if page.role %}<div><dt>Role</dt><dd>{{ page.role }}</dd></div>{% endif %}
       {%- if page.stack %}<div><dt>Stack</dt><dd>{{ page.stack | join: ", " }}</dd></div>{% endif %}
       {%- if page.repo or page.live_url or page.cover.link %}
       <div>
@@ -33,7 +34,7 @@
     <h2 class="section-label">Links</h2>
     <dl class="article-facts">
       <div><dt>PDF</dt><dd><a href="{{ '/assets/basant-bhattarai-resume.pdf' | relative_url }}">Download the résumé</a></dd></div>
-      <div><dt>Email</dt><dd><a href="mailto:{{ site.author.email }}">{{ site.author.email | replace: "@", "@<wbr>" }}</a></dd></div>
+      <div><dt>Contact</dt><dd><a href="mailto:{{ site.author.email }}">Email</a></dd></div>
       <div><dt>Elsewhere</dt><dd><a href="{{ site.author.linkedin }}" rel="noopener">LinkedIn</a> · <a href="{{ site.author.github }}" rel="noopener">GitHub</a></dd></div>
     </dl>
   </div>

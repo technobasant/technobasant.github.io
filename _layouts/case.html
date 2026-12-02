@@ -46,9 +46,18 @@ layout: default
   </div>
 </header>
 
-<article class="page page--case page--rail">
+<article class="page page--case">
+  <div class="rail-row">
   {% include rail.html content=content facts="case" %}
   <div class="prose">
+    {%- comment -%}
+      The section list is derived from the rendered content (see toc.html), so it
+      can only point at headings that exist. Below 68.75rem it is this collapsed
+      disclosure, right under the masthead; from 68.75rem the same list is the
+      sticky rail beside the page.
+    {%- endcomment %}
+    {% include toc.html content=content mobile=true levels="2" min_headings=2 %}
+
     <div class="case-scan is-wide">
       <section class="case-scan__decision" aria-labelledby="problem-title">
         <h2 class="section-label" id="problem-title">Problem and decision</h2>
@@ -131,14 +140,8 @@ layout: default
     </div>
     {%- endif -%}
 
-    {%- comment -%}
-      The section list is derived from the rendered content (see toc.html), so it
-      can only point at headings that exist. On a phone it is this collapsed
-      disclosure; from 68.75rem the same list is the sticky rail beside the page.
-    {%- endcomment %}
-    {% include toc.html content=content mobile=true levels="2" min_headings=2 %}
-
     {{ content }}
+  </div>
   </div>
 
   {% include related-work.html %}

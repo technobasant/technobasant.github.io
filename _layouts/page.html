@@ -31,11 +31,17 @@ layout: default
 {%- else -%}
 {% include interior-hero.html variant="page" stacked=true centered=_centered lede=_lede %}
 {%- endif -%}
-<article class="page page--body{% if page.toc %} page--rail{% endif %}">
+<article class="page page--body">
   {%- if page.toc %}
-  {% include rail.html content=content facts="resume" %}
-  {%- endif %}
+  <div class="rail-row">
+    {% include rail.html content=content facts="resume" %}
+    <div class="prose">
+      {{ content }}
+    </div>
+  </div>
+  {%- else %}
   <div class="prose">
     {{ content }}
   </div>
+  {%- endif %}
 </article>

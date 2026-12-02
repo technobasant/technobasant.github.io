@@ -459,8 +459,10 @@
       // Adjust the TOC's own scrollTop; scrollIntoView could also move the page.
       var r = a.getBoundingClientRect();
       var b = box.getBoundingClientRect();
+      // The bottom padding is the mask fade; an entry parked in it is half hidden.
+      var pad = parseFloat(getComputedStyle(box).paddingBottom) || 0;
       if (r.top < b.top) box.scrollTop -= b.top - r.top;
-      else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom;
+      else if (r.bottom > b.bottom - pad) box.scrollTop += r.bottom - (b.bottom - pad);
     }
 
     function atBottom() {
