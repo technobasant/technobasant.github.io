@@ -89,6 +89,8 @@ Column lists need PostgreSQL 15 or later. `last_seen_at` changes on every reques
 | Rename | `users.email` renamed to `email_address` | 231 users changes, all under the new name; none loaded under the old mapping | **0 of 231 loaded** | 0.60 s after the first change |
 {: aria-label="What reached raw in each of the three runs, with the count and the time of the contract check" }
 
+Tier: how long the check took. Rename: time from the first change to the decision.
+
 The 31,937,655 are every record in raw, for all four tables, searched for the column name. A zero over that many records says the list holds. It says nothing about the updates, and the 3,060 is the count that tests the design. It is also the lab's count for its own workload, one run, not a rate for any product.
 
 For the two schema changes, the counts are changes written after the change, set against the changes that carried it into raw. The scale is shared, so the bars compare.
@@ -105,7 +107,7 @@ Only the list filtered anything. Raw took all 231 changes under the new name: th
 
 ## What the column list keeps out, and what it does not
 
-An update sends every published column, whichever one changed. The list decides which columns a record may carry. It does not decide whether a transaction that touched only an unpublished column produces a record, and on 17.11 it did, 3,060 times out of 3,060. Staging opens a version only when a published column changes, so those copies stop at raw. What the list saves is the column itself, and nothing downstream of raw.
+An update sends every published column, whichever one changed (an unchanged TOASTed value is sent as a marker). The list decides which columns a record may carry. It does not decide whether a transaction that touched only an unpublished column produces a record, and on 17.11 it did, 3,060 times out of 3,060. Staging opens a version only when a published column changes, so those copies stop at raw. What the list saves is the column itself, and nothing downstream of raw.
 
 So raw holds a copy of each user's `email` and `full_name` for every update to `users`, not for every change to either. For the design, that is the number to erase against. These are the controls that exist, and what the lab measured each one doing:
 
@@ -144,7 +146,7 @@ The producer's CI is the first line and this check is the second. If a breaking 
 - **Decide how erasure reaches raw before the first copy lands.** By key, in every layer, with a proof query after the retention window.
 - **Name the tables published whole.** Each is a table whose new columns reach raw unclassified.
 
-[pg-cdc-doctor](/open-source/) checks one thing about a column list: CDC042 fails a table whose column list does not cover its replica identity, on PostgreSQL 15 to 19. Its other publication checks are about a publication that does not exist, an action it does not publish, a row filter that uses a column outside the replica identity, and a listed table that is not in it. It does not read which columns you left out, so what the list keeps out and does not is a design decision it cannot check for you. What a recreated replication slot loses is in [We recreated the replication slot. Debezium said RUNNING, and five rows never arrived](/writing/debezium-running-recreated-slot-lost-rows/).
+[pg-cdc-doctor](/open-source/) checks one thing about a column list: CDC042 fails a table whose column list does not cover its replica identity, on PostgreSQL 15 to 19. Its other publication checks include a publication that does not exist, an action it does not publish, a row filter that uses a column outside the replica identity, and a listed table that is not in it. It does not read which columns you left out, so what the list keeps out and does not is a design decision it cannot check for you. What a recreated replication slot loses is in [We recreated the replication slot. Debezium said RUNNING, and five rows never arrived](/writing/debezium-running-recreated-slot-lost-rows/).
 
 <div class="callout callout--note" markdown="1">
 **Boundary.** One lab copy of one product database, on PostgreSQL 17.11 only, one published run per scenario. The platform's side is the lab's capture process, not Debezium and not a managed service. The 3,060 and the times are that run's, from the lab's workload at 12 events a second. A rename of a column the list does not name, a column list on PostgreSQL 15 or 16, and releasing a quarantined table were not run. The method and the results are in [the CDC slice of data-platform-architecture](https://github.com/technobasant/data-platform-architecture/tree/main/cdc).

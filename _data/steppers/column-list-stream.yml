@@ -72,14 +72,14 @@ scenarios:
           table: { state: warn, text: "accounts.tier" }
           publication: { state: warn, text: "accounts: whole" }
           record: { state: warn, text: "50 changes" }
-      - caption: "The new column reaches raw: 50 of 50 records carry it. The contract check accepts it as non-breaking in 0.69 s, and staging keeps running."
+      - caption: "The new column reaches raw: 50 of 50 records carry it. The contract check accepts it as non-breaking (the check took 0.69 s), and staging keeps running."
         active: [record, raw, staging]
         nodes:
           raw: { state: warn, text: "tier, unclassified" }
           staging: { state: ok, text: "keeps running" }
         counters:
           raw: "50 of 50 carry the column"
-          check: "non-breaking, 0.69 s"
+          check: "non-breaking, the check took 0.69 s"
       - caption: "Staging reads named columns, so it goes no further. raw holds the column unclassified until the contract names it."
         active: [raw, staging]
         counters:
@@ -97,12 +97,12 @@ scenarios:
         active: [publication, record]
         nodes:
           record: { state: warn, text: "email_address" }
-      - caption: "The check marks the change breaking, 0.60 s after the first change: \"Removed schema.users.properties.email\"."
+      - caption: "The check marks the change breaking; it decided 0.60 s after the first change: \"Removed schema.users.properties.email\"."
         active: [record, staging]
         nodes:
           staging: { state: danger, text: "breaking" }
         counters:
-          check: "breaking, 0.60 s after the first change"
+          check: "breaking, decided 0.60 s after the first change"
       - caption: "users stops in quarantine. raw keeps all 231 changes, and 0 of them loaded under the old mapping."
         active: [raw, staging]
         nodes:

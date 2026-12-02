@@ -38,11 +38,11 @@ scenarios:
         active: [weights, measured]
         nodes:
           measured: { state: ok, text: "measured" }
-      - caption: "1 December: the better result takes the full weight and the other takes the weight times the ratio of the better figure to its own. This was written before the Databricks one-minute day was estimated."
+      - caption: "1 December: the better result takes the full weight and the other takes the weight times the ratio of the better figure to its own. This was written before the Databricks one-minute day could be measured."
         active: [measured, rule]
         nodes:
           rule: { state: ok, text: "fixed" }
-      - caption: "Databricks Free Edition refuses a one-minute auto-stop, so its day is estimated from the measured one: about 131 s awake, 0.146 DBU, $0.13. Snowflake's day, measured, cost $0.103."
+      - caption: "Databricks Free Edition refuses a one-minute auto-stop, so its day is estimated from the measured one: about 131 s awake, 0.146 DBU, $0.132. Snowflake's day, measured, cost $0.103."
         active: [rule, day]
         nodes:
           day: { state: warn, text: "estimated" }

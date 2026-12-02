@@ -2,7 +2,7 @@
 label: "What the drill measured on the trace store"
 metrics:
   - value: "0 of 2,500"
-    label: "traces and recorded responses older than 30 days left after the retention job"
+    label: "traces and 0 of 2,500 recorded responses older than 30 days left after the retention job"
   - value: "0"
     label: "traces or recorded responses holding the erased user's e-mail or name, or keyed to them, after erasure"
   - value: "4 of 4"

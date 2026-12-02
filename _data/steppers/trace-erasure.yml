@@ -45,7 +45,7 @@ scenarios:
           file: "6"
           responses: "5"
           wal: "24"
-      - caption: "VACUUM frees the space the dead rows held and does not overwrite it. Half the copies of the e-mail are left in the trace table's file. The user's full name did worse: 5 of 6 copies left there."
+      - caption: "VACUUM frees the space the dead rows held without clearing it. Half the copies of the e-mail are left in the trace table's file. The user's full name did worse: 5 of 6 copies left there."
         active: [statement, table]
         nodes:
           statement: { state: ok, text: "VACUUM" }

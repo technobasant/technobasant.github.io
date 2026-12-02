@@ -38,7 +38,7 @@ faq:
   - q: "Does DELETE remove personal data from a Postgres table?"
     a: "It removes the rows from queries, not the bytes from the file. In a test on Postgres 17.11, after DELETE and UPDATE had erased a user, no row held their e-mail, yet the trace table's file still held all 6 copies of it and the recorded responses' file all 5. A deleted row stays in the file until something cleans it up, and an updated row leaves its old version beside the new one."
   - q: "Does VACUUM or VACUUM FULL erase deleted rows from disk?"
-    a: "Plain VACUUM frees the space and does not overwrite it: it left 3 of the 6 copies of the e-mail and 5 of the 6 copies of the full name in the trace table's file. VACUUM FULL rewrites the table into a new file, and brought both counts to 0 in both tables. It is the step an erasure needs, and it does not reach the write-ahead log or backups."
+    a: "Plain VACUUM frees the space without clearing it: it left 3 of the 6 copies of the e-mail and 5 of the 6 copies of the full name in the trace table's file. VACUUM FULL rewrites the table into a new file, and brought both counts to 0 in both tables. It is the step an erasure needs, and it does not reach the write-ahead log or backups."
   - q: "How long does a deleted e-mail stay in the Postgres write-ahead log?"
     a: "Until unrelated writes overwrite its segments. After VACUUM FULL the log still held the address; it was gone after 32 MB of unrelated writes, written 16 MB at a time with a CHECKPOINT after each, with min_wal_size at 80 MB and 16 MB segments. The decision record expects a store taking traffic to do that within the day; that was not measured."
   - q: "Does erasing a user from LLM traces remove every mention of them?"
@@ -92,7 +92,7 @@ Each step is one of the drill's counts, taken after a CHECKPOINT. The three colu
 
 **DELETE and UPDATE removed no bytes.** A deleted row stays in the file until something cleans it up, and an UPDATE writes the new version beside the old one. After the erasure the trace table's file still held all 6 copies of the e-mail, and the recorded responses' file all 5.
 
-**VACUUM freed the space and did not overwrite it.** It left 3 of the 6 copies in the trace table's file and 2 of the 5 in the recorded responses'. It left a different share of each string: 5 of the 6 copies of the full name were still there. What plain VACUUM leaves is not something to build an erasure on.
+**VACUUM freed the space without clearing it.** It left 3 of the 6 copies in the trace table's file and 2 of the 5 in the recorded responses'. It left a different share of each string: 5 of the 6 copies of the full name were still there. What plain VACUUM leaves is not something to build an erasure on.
 
 **VACUUM FULL rewrote the files.** It brought the e-mail and the name to 0 in both tables, and the counts stayed at 0 afterwards. It is the first step at which the files are clean, which is why the erasure's third step is a rewrite of the affected tables.
 
@@ -121,7 +121,7 @@ I did not widen the pattern to first names and surnames. A first name alone is n
 
 | Control | What it removes | What it cannot remove |
 |---|---|---|
-| **Retention window**, 30 days | Every trace and recorded response older than 30 days: 0 of 2,500 left after one DELETE per table. | The bytes, when the removal is a DELETE: they stay in the file and the log until a rewrite. Designed, not measured: with the store partitioned by day, retention drops whole partitions, which removes their files. |
+| **Retention window**, 30 days | Every trace and recorded response older than 30 days: 0 of 2,500 traces and 0 of 2,500 recorded responses left after one DELETE per table. | The bytes, when the removal is a DELETE: they stay in the file and the log until a rewrite. Designed, not measured: with the store partitioned by day, retention drops whole partitions, which removes their files. |
 | **Erasure by identifier**, e-mail and full name from the identity table | The user's own 12 traces and 12 recorded responses, and the 6 mentions in 2 other users' rows, replaced with `[erased]`. 0 rows left holding the e-mail or name. | A mention written another way: 4 of 4 survived. They expire with their rows. |
 | **Physical rewrite**, VACUUM FULL on the tables the erasure touched | Every copy in the table files: 6 to 0 in the trace table, 5 to 0 in the recorded responses. | The write-ahead log, until 32 MB of unrelated writes recycle it. Backups, which are kept at most 7 days, with the erasure log re-applied after a restore. The model provider's own retention, a contract setting that was not measured. |
 {: aria-label="What a retention window, erasure by identifier and a physical rewrite each remove from a trace store, and what each cannot" }
@@ -153,7 +153,7 @@ An erasure is done when the old copies are gone, not when the row is. Each store
 - **Match the provider's terms.** The model provider's retention and training terms must agree with the store's. That is a contract setting.
 
 <div class="callout callout--note" markdown="1">
-**Boundary.** Synthetic traces from one seed, on Postgres 17.11 in a container. The committed run was re-run in CI on a fresh database, which asserts every figure except the timings and the log's counts. The counts are occurrences of the e-mail and the name as text in Postgres's own files and log. They say nothing about filesystem snapshots, replicas, backups or a managed service's storage, and a managed Postgres was not tested. Partitioned retention, a store cycling its log within the day, and the cost of rewriting a large table are designed or expected, not measured. The decision record is [0013 in the repository](https://github.com/technobasant/ai-platform-architecture/blob/main/decisions/0013-conversation-retention.md).
+**Boundary.** Synthetic traces from one seed, on Postgres 17.11 in a container. The committed run was re-run in CI on a fresh database, which asserts every figure except the timings, the log's counts and the 32 MB it took to recycle it. The counts are occurrences of the e-mail and the name as text in Postgres's own files and log. They say nothing about filesystem snapshots, replicas, backups or a managed service's storage, and a managed Postgres was not tested. Partitioned retention, a store cycling its log within the day, and the cost of rewriting a large table are designed or expected, not measured. The decision record is [0013 in the repository](https://github.com/technobasant/ai-platform-architecture/blob/main/decisions/0013-conversation-retention.md).
 </div>
 
 ## Frequently asked questions
@@ -164,7 +164,7 @@ It removes the rows from queries, not the bytes from the file. In a test on Post
 
 ### Does VACUUM or VACUUM FULL erase deleted rows from disk?
 
-Plain VACUUM frees the space and does not overwrite it: it left 3 of the 6 copies of the e-mail and 5 of the 6 copies of the full name in the trace table's file. VACUUM FULL rewrites the table into a new file, and brought both counts to 0 in both tables. It is the step an erasure needs, and it does not reach the write-ahead log or backups.
+Plain VACUUM frees the space without clearing it: it left 3 of the 6 copies of the e-mail and 5 of the 6 copies of the full name in the trace table's file. VACUUM FULL rewrites the table into a new file, and brought both counts to 0 in both tables. It is the step an erasure needs, and it does not reach the write-ahead log or backups.
 
 ### How long does a deleted e-mail stay in the Postgres write-ahead log?
 
