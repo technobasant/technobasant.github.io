@@ -1,0 +1,16 @@
+# Evidence callout for _posts/2026-08-11-postgresql-18-docker-volume-path-change.md,
+# under "Step 5 - Read the lag properly". The figures and the method caveat are the
+# post's own: "write_lag ≈ 104 µs, replay_lag ≈ 383 µs, and zero bytes of outstanding
+# WAL", and "Both containers are on the same host with no network in between, so treat
+# these as a floor for the configuration rather than anything you will see across a
+# WAN, and not as a prediction of lag under load". The metric labels are the post's
+# definitions of write_lag and replay_lag from the same section.
+label: "Replication lag read from pg_stat_replication"
+metrics:
+  - value: "104 µs"
+    label: "write_lag: the time until the standby wrote the WAL"
+  - value: "383 µs"
+    label: "replay_lag: the time until the standby applied the WAL and the data became visible to a reader"
+  - value: "0 bytes"
+    label: "of outstanding WAL (lag_bytes)"
+method: "Both containers are on the same host with no network in between, so treat these as a floor for the configuration, not as a prediction of lag under load."

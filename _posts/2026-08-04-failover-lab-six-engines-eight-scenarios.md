@@ -232,6 +232,8 @@ set: rs0
 
 That failback is a second election, with a second window where there is no primary. Priorities are useful for keeping a preferred node in front of traffic; they are not free.
 
+{% include stepper.html id="failover-lab-mongodb-election" %}
+
 ## Step 6 — Clean up before the next stack
 
 This is the step that keeps the rig usable. `down` without `-v` leaves the volumes behind, and nine stacks of orphaned volumes is a lot of disk.
@@ -275,6 +277,8 @@ Four columns per engine, because "does it fail over" is only a quarter of the qu
 ## The numbers worth remembering
 
 These are the measurements, not the marketing. All of them came off this rig.
+
+{% include evidence.html id="failover-lab-numbers" %}
 
 **PostgreSQL 18 streaming replication** reported `write_lag ≈ 104 µs` and `replay_lag ≈ {{ site.data.metrics.lab_pg_replay_lag.value }}` in `pg_stat_replication`, with replica lag of 0 bytes and the slot showing `active=t`, `wal_status=reserved`. `pg_promote()` returned `t`, `pg_is_in_recovery()` flipped to `f`, and the timeline went from 1 to 2. Sub-millisecond replay on a single host is not a WAN number: it is a floor for this configuration, not a prediction of lag under load.
 

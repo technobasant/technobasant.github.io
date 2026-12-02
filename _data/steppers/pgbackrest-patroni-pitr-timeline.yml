@@ -1,0 +1,94 @@
+# Mechanism stepper for _posts/2026-08-14-pgbackrest-patroni-cluster-backup-pitr.md.
+# Every caption, label and figure is the post's own wording or number, from
+# "Step 6 - Point-in-time restore of a dropped table" (the drop, pause, pg_ctl stop,
+# the [038] error, the restore command and its 4198ms, the verify block: timeline 4,
+# row count 5) and "Step 7 - The gotcha after a PITR" (the timeline history error,
+# the fresh full backup, the final member table and the 5 rows on .141 and .142).
+# pgn2 is the leader throughout because the post's member tables show pgn2 as Leader
+# before the restore (Step 3) and after it (Step 7). The backup's base is on timeline
+# 3, in the post's words "a backup whose base is on timeline 3".
+#
+# Authoring rules: see _data/steppers/replica-conflict.yml and _includes/stepper.html.
+title: "Why a replica rebuilt after a point-in-time restore hangs, and what fixes it"
+caption: "PostgreSQL 18.6, Patroni 4.1.5 and pgBackRest 2.59.0 over mutual TLS: pgn1 and pgn2, with the repository on etcd1 and the stanza named pg18lab."
+nodes:
+  - { id: pgn2, label: "pgn2", sub: "leader" }
+  - { id: repo, label: "Repository", sub: "etcd1, stanza pg18lab" }
+  - { id: pgn1, label: "pgn1", sub: "replica" }
+edges:
+  - { from: repo, to: pgn2 }
+  - { from: repo, to: pgn1 }
+counters:
+  - { id: leader, label: "Leader timeline" }
+  - { id: base, label: "Backup base timeline" }
+  - { id: rows, label: "Rows" }
+  - { id: replica, label: "Replica" }
+scenarios:
+  - label: "Rebuild the replica straight after the restore"
+    tab: "Rebuild at once"
+    tab_short: "At once"
+    setting: "The replica restores from a backup whose base is on timeline 3"
+    steps:
+      - caption: "Note a timestamp, then DROP TABLE failover_probe, and SELECT pg_switch_wal() to make sure the damage is archived. The cluster is on timeline 3."
+        active: [pgn2, repo]
+        nodes:
+          pgn2: { state: danger, text: "table dropped" }
+          repo: { state: ok, text: "backup 20260814-141156F" }
+        counters:
+          leader: "3"
+          base: "3"
+      - caption: "patronictl pause --wait, then stop PostgreSQL itself on both nodes with pg_ctl -m fast stop. Stopping the service alone does not stop the database: ERROR: [038]: unable to restore while PostgreSQL is running."
+        active: [pgn1, pgn2]
+        nodes:
+          pgn2: { state: warn, text: "stopped" }
+          pgn1: { state: warn, text: "stopped" }
+      - caption: "pgbackrest --delta --type=time --target='2026-08-14 14:15:20' --target-action=promote restore on the leader, then start it. The table is back, on a new timeline, and out of recovery."
+        active: [repo, pgn2]
+        nodes:
+          pgn2: { state: ok, text: "timeline 4" }
+          repo: { state: ok, text: "restore, 4198ms" }
+        counters:
+          leader: "4"
+          rows: "5"
+      - caption: "Resume Patroni, start the other node, and rebuild it: it hangs in starting. LOG: fetching timeline history file for timeline 3 from primary server, then FATAL: could not receive timeline history file."
+        active: [repo, pgn1, pgn2]
+        nodes:
+          pgn2: { state: ok, text: "timeline 4" }
+          pgn1: { state: danger, text: "starting" }
+        counters:
+          replica: "hangs in starting"
+      - caption: "pg_wal/00000003.history is not on the leader, which is on timeline 4 and never had it. archive-get cannot supply it either, because archiving was switched on after the cluster had already reached timeline 3, so that history file was never archived at all."
+        active: [repo, pgn1]
+        nodes:
+          pgn2: { state: ok, text: "timeline 4" }
+          pgn1: { state: danger, text: "starting" }
+          repo: { state: warn, text: "no history file" }
+  - label: "Take a fresh full backup first"
+    tab: "Fresh backup first"
+    tab_short: "Fresh backup"
+    setting: "After a point-in-time restore, take a fresh full backup before rebuilding any replica"
+    steps:
+      - caption: "The same restore: the leader is on timeline 4, the table is back, and the row count is 5."
+        active: [repo, pgn2]
+        nodes:
+          pgn2: { state: ok, text: "timeline 4" }
+          repo: { state: ok, text: "backup on timeline 3" }
+        counters:
+          leader: "4"
+          base: "3"
+          rows: "5"
+      - caption: "pgbackrest --type=full backup. The new backup's base is on the current timeline, so nothing has to reach backwards."
+        active: [repo, pgn2]
+        nodes:
+          pgn2: { state: ok, text: "timeline 4" }
+          repo: { state: ok, text: "new full backup" }
+        counters:
+          base: "4"
+      - caption: "patronictl reinit pg18lab pgn1 --force. Both members are on timeline 4, streaming, and both hold the recovered rows: pgn1 Replica streaming with Lag 0, pgn2 Leader running, 5 rows on .141 and 5 rows on .142."
+        active: [repo, pgn1, pgn2]
+        nodes:
+          pgn2: { state: ok, text: "timeline 4" }
+          pgn1: { state: ok, text: "streaming" }
+        counters:
+          replica: "streaming, lag 0"
+          rows: "5 on .141 and on .142"

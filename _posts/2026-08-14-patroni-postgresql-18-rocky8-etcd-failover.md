@@ -43,6 +43,8 @@ This post builds that on three amd64 guests and measures it. The numbers below c
 
 It is also honest about the shape of the lab. etcd runs on one node, which is a single point of failure — so rather than wave that away, the last section stops etcd and measures what a DCS outage actually costs. The answer is worth knowing before you design one: the healthy leader demotes itself and the cluster goes read-only.
 
+{% include evidence.html id="patroni-pg18-measured" %}
+
 The guests are amd64 under QEMU TCG on an Apple Silicon Mac, on the shared `192.168.105.0/24` fabric from the [networking tutorial](/writing/amd64-vagrant-labs-apple-silicon-socket-vmnet/). Slow on purpose: a lab that lies about the instruction set makes every later packaging and timing story suspect.
 
 The Vagrantfile and the exact etcd and Patroni config files are in [postgres-ha-lab/patroni](https://github.com/technobasant/postgres-ha-lab/tree/main/patroni).
@@ -401,6 +403,8 @@ INSERT 0 1
 ```
 
 Note the timeline: **3**, not 2. The demote-and-repromote cycle is a new timeline, exactly like a failover, which is worth knowing before you go looking for the failover that "must have happened" in your logs.
+
+{% include stepper.html id="patroni-pg18-kill-leader" %}
 
 So: two Postgres nodes is a legitimate cluster. One etcd node is not a legitimate DCS. Put etcd on three hosts before this goes anywhere near production, and treat that as the availability floor for the whole system.
 

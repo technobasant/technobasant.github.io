@@ -1,0 +1,89 @@
+# Mechanism stepper for _posts/2026-08-04-failover-lab-six-engines-eight-scenarios.md.
+# Every caption, label and figure is the post's own wording or number, from
+# "Step 3 - Bring up one stack: MongoDB, three nodes", "Step 4 - Stop the preferred
+# primary" and "Step 5 - Prove the write survived" (the verify outputs, the
+# 1000-document run, the failback). The second scenario is the post's own
+# description in Step 4 and its Troubleshooting row for "All members sit at
+# SECONDARY": the post does not run it, and the setting line says so in its words.
+# Which two members are down in that scenario is not stated; mongo1 and mongo2 are
+# shown down only so that the diagram has one survivor.
+#
+# Authoring rules: see _data/steppers/replica-conflict.yml and _includes/stepper.html.
+title: "What the replica set does when the preferred primary stops"
+caption: "MongoDB 8.0, three mongod processes in one replica set, rs0, on an 8-CPU Docker daemon; mongo1 has priority 2."
+nodes:
+  - { id: mongo1, label: "mongo1", sub: "priority 2" }
+  - { id: mongo2, label: "mongo2", sub: "priority 1" }
+  - { id: mongo3, label: "mongo3", sub: "priority 1" }
+edges: []
+counters:
+  - { id: primary, label: "Primary" }
+  - { id: write, label: "Write after failover" }
+  - { id: readback, label: "Read back from a secondary" }
+scenarios:
+  - label: "Stop the preferred primary: two of three members survive"
+    tab: "One of three down"
+    tab_short: "One down"
+    setting: "docker stop sends SIGTERM and lets mongod shut down cleanly"
+    steps:
+      - caption: "Within about ten seconds of rs.initiate(), mongo1 is PRIMARY and mongo2 and mongo3 are SECONDARY, all health=1. mongo1 has priority 2 so that the set has a preferred primary."
+        active: [mongo1, mongo2, mongo3]
+        nodes:
+          mongo1: { state: ok, text: "PRIMARY" }
+          mongo2: { state: ok, text: "SECONDARY" }
+          mongo3: { state: ok, text: "SECONDARY" }
+        counters:
+          primary: "mongo1"
+      - caption: "docker stop mongo-ha-mongo1-1. mongo1 reads (not reachable/healthy), health=0. The election is not instantaneous, and during it there is no primary."
+        active: [mongo2, mongo3]
+        nodes:
+          mongo1: { state: danger, text: "health=0" }
+        counters:
+          primary: "none during the election"
+      - caption: "mongo2 and mongo3 are two of three members, which is a majority, so they can hold an election and elect one of themselves."
+        active: [mongo2, mongo3]
+        nodes:
+          mongo1: { state: danger, text: "health=0" }
+          mongo2: { state: ok, text: "PRIMARY" }
+          mongo3: { state: ok, text: "SECONDARY" }
+        counters:
+          primary: "mongo2"
+      - caption: "A write with w: \"majority\", j: true prints write after failover: OK. On the full run, 1000 documents written the same way, then read back from a secondary, returned 1000 documents replicated."
+        active: [mongo2, mongo3]
+        nodes:
+          mongo1: { state: danger, text: "health=0" }
+          mongo2: { state: ok, text: "PRIMARY" }
+          mongo3: { state: ok, text: "SECONDARY" }
+        counters:
+          write: "OK"
+          readback: "1000 documents replicated"
+      - caption: "docker start mongo-ha-mongo1-1. It rejoins as a secondary, catches up from the oplog, and then reclaims the primary role because its priority is 2. That failback is a second election, with a second window where there is no primary."
+        active: [mongo1, mongo2, mongo3]
+        nodes:
+          mongo1: { state: ok, text: "PRIMARY" }
+          mongo2: { state: ok, text: "SECONDARY" }
+          mongo3: { state: ok, text: "SECONDARY" }
+        counters:
+          primary: "mongo1"
+  - label: "Stop two of three: no majority"
+    tab: "Two of three down"
+    tab_short: "Two down"
+    setting: "If you had killed two of three"
+    steps:
+      - caption: "If you had killed two of three, you would see all survivors sitting at SECONDARY forever, refusing writes — that is the correct behavior, not a hang."
+        active: [mongo3]
+        nodes:
+          mongo1: { state: danger, text: "down" }
+          mongo2: { state: danger, text: "down" }
+          mongo3: { state: warn, text: "SECONDARY" }
+        counters:
+          primary: "none"
+          write: "refused"
+      - caption: "No majority is reachable, because two of three members are down. Restart a member; a three-node set needs two to elect."
+        active: [mongo2, mongo3]
+        nodes:
+          mongo1: { state: danger, text: "down" }
+          mongo2: { state: ok, text: "restarted" }
+          mongo3: { state: ok, text: "SECONDARY" }
+        counters:
+          primary: "needs two to elect"

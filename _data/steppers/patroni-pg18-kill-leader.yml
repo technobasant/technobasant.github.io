@@ -1,0 +1,90 @@
+# Mechanism stepper for _posts/2026-08-14-patroni-postgresql-18-rocky8-etcd-failover.md.
+# Every caption, label and figure is the post's own wording or number, from
+# "Step 5 - Kill the leader and measure" (the polled roles, the verify block and the
+# ttl: 30 / loop_wait: 10 arithmetic), "Step 6 - The half everyone skips: rejoining
+# the old primary" (the pg_rewind log and the member table) and the section
+# "Doesn't Patroni need three nodes?" (stopping etcd, the 45 seconds, timeline 3).
+# pgn2 is the leader when etcd is stopped because Step 6 ends with pgn2 as Leader on
+# timeline 2 and the psql commands in that section go to 192.168.105.142.
+#
+# Authoring rules: see _data/steppers/replica-conflict.yml and _includes/stepper.html.
+title: "What happens to the cluster when the leader dies, and when etcd does"
+caption: "Patroni 4.1.5 on PostgreSQL 18.6, two Postgres nodes and one etcd node, amd64 Rocky 8 guests under QEMU TCG; ttl: 30 with loop_wait: 10."
+nodes:
+  - { id: pgn1, label: "pgn1", sub: "192.168.105.141" }
+  - { id: etcd1, label: "etcd1", sub: "one member, the DCS" }
+  - { id: pgn2, label: "pgn2", sub: "192.168.105.142" }
+edges:
+  - { from: etcd1, to: pgn1 }
+  - { from: etcd1, to: pgn2 }
+counters:
+  - { id: timeline, label: "Timeline" }
+  - { id: rows, label: "Rows in failover_probe" }
+  - { id: writes, label: "Writes" }
+scenarios:
+  - label: "SIGKILL the leader, then bring it back"
+    tab: "Kill the leader"
+    tab_short: "Kill leader"
+    setting: "Not systemctl stop: that is a handover, and a handover is the easy case"
+    steps:
+      - caption: "pgn1 is the leader and pgn2 a streaming replica, both on timeline 1. A row written on pgn1 before the kill has reached the replica, which reports that it is in recovery: 1|t."
+        active: [pgn1, etcd1, pgn2]
+        nodes:
+          pgn1: { state: ok, text: "Leader" }
+          pgn2: { state: ok, text: "Replica, streaming" }
+        counters:
+          timeline: "1"
+          rows: "1"
+      - caption: "sudo systemctl kill -s SIGKILL patroni and sudo pkill -9 -f 'postgres -D'. Polling the surviving node: +10s pgn2 role=Replica."
+        active: [etcd1, pgn2]
+        nodes:
+          pgn1: { state: danger, text: "killed" }
+          pgn2: { state: warn, text: "Replica" }
+      - caption: "+20s pgn2 role=Leader. The survivor is a writable leader on a new timeline, and the pre-kill row is still there: in recovery f, rows survived 1, INSERT 0 1, rows now 2."
+        active: [etcd1, pgn2]
+        nodes:
+          pgn1: { state: danger, text: "killed" }
+          pgn2: { state: ok, text: "Leader" }
+        counters:
+          timeline: "2"
+          rows: "2"
+          writes: "INSERT 0 1"
+      - caption: "sudo systemctl start patroni on the old primary. It holds writes that never reached the new leader, so Patroni rewinds it: pg_rewind: rewinding from last common checkpoint at 0/20000B8 on timeline 1, then pg_rewind: Done!"
+        active: [pgn1, pgn2]
+        nodes:
+          pgn1: { state: warn, text: "pg_rewind" }
+          pgn2: { state: ok, text: "Leader" }
+      - caption: "Fifteen seconds after the restart, the old primary is a streaming replica on the new timeline with zero lag: pgn1 Replica streaming on TL 2, pgn2 Leader running on TL 2."
+        active: [pgn1, etcd1, pgn2]
+        nodes:
+          pgn1: { state: ok, text: "Replica, streaming" }
+          pgn2: { state: ok, text: "Leader" }
+        counters:
+          timeline: "2"
+  - label: "Stop the one etcd node"
+    tab: "Stop etcd"
+    setting: "One etcd node is not a legitimate DCS"
+    steps:
+      - caption: "sudo systemctl stop etcd on etcd1. Patroni cannot renew the leader key, so it cannot prove it is still the leader."
+        active: [pgn2]
+        nodes:
+          etcd1: { state: danger, text: "stopped" }
+          pgn2: { state: warn, text: "cannot renew" }
+        counters:
+          timeline: "2"
+      - caption: "Within about 45 seconds the healthy leader has demoted itself and the cluster is read-only: pg_is_in_recovery() returns t and the INSERT fails with ERROR: cannot execute INSERT in a read-only transaction."
+        active: [pgn2]
+        nodes:
+          etcd1: { state: danger, text: "stopped" }
+          pgn2: { state: danger, text: "read-only" }
+        counters:
+          writes: "refused"
+      - caption: "Restarting etcd restores service on its own: pgn1 Replica streaming on timeline 3, pgn2 Leader running on timeline 3, and INSERT 0 1. The demote-and-repromote cycle is a new timeline, exactly like a failover."
+        active: [pgn1, etcd1, pgn2]
+        nodes:
+          pgn1: { state: ok, text: "Replica, streaming" }
+          etcd1: { state: ok, text: "restarted" }
+          pgn2: { state: ok, text: "Leader" }
+        counters:
+          timeline: "3"
+          writes: "INSERT 0 1"

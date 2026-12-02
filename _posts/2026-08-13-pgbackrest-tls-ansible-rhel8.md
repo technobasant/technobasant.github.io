@@ -310,6 +310,8 @@ Verify return code: 0 (ok)
 
 That pair is the gate. A listening socket without mTLS success is not enough. Ansible runs both checks at the end of the playbook so a green recap means the handshake, not merely that packages installed.
 
+{% include stepper.html id="pgbackrest-tls-gate" %}
+
 <div class="callout callout--gotcha" markdown="1">
 **Failure boundary.** Passing `repo1-host=…` on `server-ping` fails with `ERROR: [031]: option 'repo-host' not valid for command 'server-ping'`. That is a CLI mismatch, not a dead server. Use `--tls-server-address` and `--tls-server-port`, then prove auth with `openssl s_client`. A later `pgbackrest info` / `backup` is the first command that actually exercises `tls-server-auth`.
 </div>

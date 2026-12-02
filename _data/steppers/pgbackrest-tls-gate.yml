@@ -1,0 +1,80 @@
+# Mechanism stepper for _posts/2026-08-13-pgbackrest-tls-ansible-rhel8.md.
+# Every caption, label and figure is the post's own wording or number, from
+# "Step 3 - Install from PGDG, issue a CA, start the TLS server" (the verify block and
+# the tls-server-auth bullet), "Step 4 - Prove aliveness and mutual TLS from the
+# client" (the measured server-ping, 84ms, and the openssl s_client output, Verify
+# return code: 0 (ok)) and the "Failure modes" table row for "Port open, Verify
+# return code != 0". The second scenario is the post's own account of what a green
+# ping does not show; the post prints no output for it, so it carries no figure.
+#
+# Authoring rules: see _data/steppers/replica-conflict.yml and _includes/stepper.html.
+title: "What each check proves about the TLS path"
+caption: "pgBackRest 2.59.0 from PGDG on two generic/rhel8 guests: backup1 is the TLS repo host on 8432, pg1 is a TLS client."
+nodes:
+  - { id: pg1, label: "pg1", sub: "TLS client" }
+  - { id: server, label: "pgbackrest-server", sub: "on backup1, :8432" }
+  - { id: auth, label: "tls-server-auth", sub: "client CN to a stanza list" }
+edges:
+  - { from: pg1, to: server }
+  - { from: server, to: auth }
+counters:
+  - { id: ping, label: "server-ping" }
+  - { id: handshake, label: "openssl s_client" }
+  - { id: auth, label: "pgbackrest info or backup" }
+scenarios:
+  - label: "Both checks pass"
+    tab: "Both checks pass"
+    tab_short: "Both pass"
+    setting: "Measured from pg1"
+    steps:
+      - caption: "systemctl is-active pgbackrest-server prints active, and ss -lntp shows 0.0.0.0:8432 listening. If the unit is inactive, server-ping fails for a mundane reason: nothing is listening."
+        active: [server]
+        nodes:
+          server: { state: ok, text: "active" }
+      - caption: "server-ping from pg1, with --tls-server-address=backup1 and --tls-server-port=8432, completes. In 2.59 it is an aliveness check: it does not authenticate."
+        active: [pg1, server]
+        nodes:
+          pg1: { state: ok, text: "pings" }
+          server: { state: ok, text: "alive" }
+        counters:
+          ping: "completed successfully (84ms)"
+      - caption: "openssl s_client with the pg1 client certificate: subject=O = Lab, CN = backup1, issuer=O = Lab, CN = lab-pgbackrest-ca, Verify return code: 0 (ok). That pair is the gate."
+        active: [pg1, server]
+        nodes:
+          pg1: { state: ok, text: "client cert sent" }
+          server: { state: ok, text: "certificate accepted" }
+        counters:
+          handshake: "Verify return code: 0 (ok)"
+      - caption: "A later pgbackrest info or backup is the first command that actually exercises tls-server-auth."
+        active: [auth]
+        nodes:
+          auth: { state: warn, text: "not yet exercised" }
+        counters:
+          auth: "first exercised by the later command"
+  - label: "A green ping is not enough"
+    tab: "Ping alone"
+    setting: "A green ping with a broken client cert is a false pass"
+    steps:
+      - caption: "server-ping is green. It does not authenticate, so it says nothing about the client certificate."
+        active: [pg1, server]
+        nodes:
+          pg1: { state: warn, text: "cert unproven" }
+          server: { state: ok, text: "alive" }
+        counters:
+          ping: "green, aliveness only"
+      - caption: "Port open, Verify return code is not 0: wrong CA, missing SAN, or CN is not the hostname. Re-issue certs; SAN must include DNS and lab IP."
+        active: [pg1, server]
+        nodes:
+          pg1: { state: warn, text: "cert unproven" }
+          server: { state: danger, text: "return code not 0" }
+        counters:
+          handshake: "Verify return code is not 0"
+      - caption: "A SAN-only cert with a wrong CN will handshake in openssl s_client and still fail pgBackRest auth."
+        active: [pg1, server, auth]
+        nodes:
+          pg1: { state: warn, text: "wrong CN" }
+          server: { state: ok, text: "handshake passes" }
+          auth: { state: danger, text: "auth fails" }
+        counters:
+          handshake: "handshake passes"
+          auth: "fails"
