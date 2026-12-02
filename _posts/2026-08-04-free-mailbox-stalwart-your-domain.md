@@ -164,6 +164,8 @@ Under Management › Directory › Accounts create at least:
 
 If you already have nginx on the host, add a vhost that proxies to the container on the Docker network (join Stalwart to that network, or proxy to `127.0.0.1:8088` from the host). Issue `mail.example.com` with the same certbot you use for the site. Then copy `fullchain.pem` / `privkey.pem` into Stalwart after every renew.
 
+{% include topology.html id="stalwart-mail-ports" %}
+
 **Verify.** `docker compose ps` shows `stalwart` running, `ss -lnt` lists 25/465/587/993, and `http://127.0.0.1:8088/admin` accepts the permanent admin login.
 {: .verify}
 

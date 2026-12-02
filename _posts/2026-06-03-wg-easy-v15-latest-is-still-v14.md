@@ -53,6 +53,8 @@ environment:
 
 **`:latest` still points at v14.** v15 (May 2025) dropped those env vars. Config now lives in a first-run wizard (or `INIT_*` for unattended setup). Only a few optional runtime env vars remain (`PORT`, `HOST`, `INSECURE`, `DISABLE_IPV6`, …). Follow a v14 file on v15 and the hostname never sticks. Follow a v15 file on `:latest` and the wizard never appears. Pin **`:15`**.
 
+{% include stepper.html id="wg-easy-tag-trap" %}
+
 This setup is a **full-tunnel exit node**: your laptop and phone leave the internet from the VPS IP. Great on café Wi-Fi. It also means the VPS acceptable-use policy now applies to your browsing. Split tunnel is one Allowed-IPs change if you do not want that.
 
 ## Step 1 — DNS, forwarding, and the v15 compose file

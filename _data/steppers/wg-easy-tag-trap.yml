@@ -1,0 +1,116 @@
+# Mechanism stepper for _posts/2026-06-03-wg-easy-v15-latest-is-still-v14.md.
+# Every caption, label and counter value is the post's own wording: the trap in
+# "Why bother" (":latest still points at v14", v15 dropped WG_HOST and
+# PASSWORD_HASH), Step 1 (the three load-bearing lines, the docker compose
+# config check), Step 2 (the wizard fields) and the first two rows of the
+# Failure modes table. The post gives no timings or counts, so there are no
+# figures here to round.
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Which wg-easy you get depends on the tag, not the file"
+caption: "ghcr.io/wg-easy/wg-easy:15 · Docker Compose v2 · Linux VPS with UFW and in-kernel WireGuard."
+nodes:
+  - { id: file, label: "Compose file", sub: "v14 or v15 env vars" }
+  - { id: tag, label: "Image tag", sub: ":latest or :15" }
+  - { id: container, label: "wg-easy", sub: "ghcr.io/wg-easy" }
+  - { id: setup, label: "First run", sub: "wizard or env vars" }
+edges:
+  - { from: file, to: tag }
+  - { from: tag, to: container }
+  - { from: container, to: setup }
+counters:
+  - { id: imgtag, label: "Image tag" }
+  - { id: version, label: "Image is" }
+  - { id: wizard, label: "Wizard" }
+  - { id: host, label: "Hostname" }
+scenarios:
+  - label: "A v15 file on :latest"
+    tab: "v15 file, :latest"
+    tab_short: ":latest"
+    setting: "The v15 environment, with image: ghcr.io/wg-easy/wg-easy:latest"
+    steps:
+      - caption: "A v15 file: PORT, HOST and INSECURE are the few optional runtime env vars that remain. The image line says :latest."
+        active: [file, tag]
+        nodes:
+          file: { state: ok, text: "v15 env vars" }
+          tag: { state: warn, text: ":latest" }
+        counters:
+          imgtag: ":latest"
+      - caption: ":latest still points at v14."
+        active: [tag, container]
+        nodes:
+          container: { state: warn, text: "v14" }
+        counters:
+          version: "v14"
+      - caption: "Follow a v15 file on :latest and the wizard never appears. The symptom: no wizard, old password env."
+        active: [container, setup]
+        nodes:
+          setup: { state: danger, text: "no wizard" }
+        counters:
+          wizard: "never appears"
+      - caption: "Pin :15 and recreate the container."
+        active: [tag, container]
+        nodes:
+          tag: { state: ok, text: ":15" }
+          container: { state: ok, text: "v15" }
+        counters:
+          imgtag: ":15"
+          version: "v15"
+  - label: "A v14 file on v15"
+    tab: "v14 file, v15"
+    tab_short: "v14 file"
+    setting: "WG_HOST, PASSWORD_HASH and WG_ALLOWED_IPS on a v15 image"
+    steps:
+      - caption: "A v14 file: WG_HOST=vpn.example.com, PASSWORD_HASH=... and WG_ALLOWED_IPS=0.0.0.0/0."
+        active: [file]
+        nodes:
+          file: { state: warn, text: "v14 env vars" }
+      - caption: "The container is v15. v15 (May 2025) dropped those env vars. Config now lives in a first-run wizard."
+        active: [file, tag, container]
+        nodes:
+          tag: { state: ok, text: ":15" }
+          container: { state: ok, text: "v15" }
+        counters:
+          imgtag: ":15"
+          version: "v15"
+      - caption: "The wizard is present, and WG_HOST is ignored: the hostname never sticks."
+        active: [container, setup]
+        nodes:
+          setup: { state: danger, text: "WG_HOST ignored" }
+        counters:
+          wizard: "present"
+          host: "never sticks"
+      - caption: "Delete the old env, and set the hostname in the wizard."
+        active: [container, setup]
+        nodes:
+          setup: { state: ok, text: "wizard" }
+        counters:
+          host: "set in the wizard"
+  - label: "The v15 file, pinned to :15"
+    tab: "Pinned :15"
+    tab_short: ":15"
+    setting: "INSECURE=true, PORT=51821, HOST=0.0.0.0 and the /lib/modules mount"
+    steps:
+      - caption: "image: ghcr.io/wg-easy/wg-easy:15, not :latest. Three lines are load-bearing: the :15 tag, the read-only /lib/modules mount, and INSECURE=true with port 51821."
+        active: [file, tag]
+        nodes:
+          file: { state: ok, text: "v15 env vars" }
+          tag: { state: ok, text: ":15" }
+        counters:
+          imgtag: ":15"
+      - caption: "Confirm after pull: docker compose config | grep image prints image: ghcr.io/wg-easy/wg-easy:15."
+        active: [tag, container]
+        nodes:
+          container: { state: ok, text: "v15" }
+        counters:
+          version: "v15"
+      - caption: "The wizard asks for the host and the port: Host / Endpoint vpn.example.com, Port 51820."
+        active: [container, setup]
+        nodes:
+          setup: { state: ok, text: "wizard" }
+        counters:
+          wizard: "appears"
+          host: "vpn.example.com, set in the wizard"
+      - caption: "The downloaded config contains Endpoint = vpn.example.com:51820 plus AllowedIPs = 0.0.0.0/0, ::/0."
+        active: [container, setup]
+        nodes:
+          setup: { state: ok, text: "client config" }

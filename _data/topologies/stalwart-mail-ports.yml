@@ -1,0 +1,51 @@
+# Topology for _posts/2026-08-04-free-mailbox-stalwart-your-domain.md, under Step 2.
+# Every label and role is the post's own wording: the DNS table and Step 1 ports
+# (MX, port 25), "Two TLS places" (the gotcha callout), the paragraph under it
+# about the nginx vhost and certbot, the client settings table in Step 3, and
+# the Failure modes table. The post gives no measured figure for any part, so
+# no part has a figure; only the idle footprint appears in prose and that is
+# not a measurement of a part.
+# Field rules: see _data/topologies/data-platform-architecture.yml and
+# _includes/topology.html.
+title: "Which port goes where on the mail host"
+caption: "Docker-published ports bypass UFW, so anything listed under ports: is public; the admin port stays on 127.0.0.1."
+root:
+  id: stalwart
+  label: "Stalwart on the VPS"
+  sub: "stalwartlabs/stalwart:v0.16"
+  role: "The compose file is standalone. Admin listens on 127.0.0.1:8088 only, and it does not bind 80 or 443. Docker-published ports bypass UFW, so anything listed under ports: is public."
+lanes:
+  - label: "Mail from other servers"
+    tone: accent
+    nodes:
+      - id: smtp25
+        label: "Port 25"
+        sub: "MX only"
+        role: "The MX record sends other mail servers here, at mail.example.com priority 10. Do not use port 25 on a phone; it is MX only."
+  - label: "Your mail clients, straight to Stalwart"
+    nodes:
+      - id: clients
+        label: "IMAP 993, SMTP 465"
+        sub: "or 587 STARTTLS"
+        role: "Phones and Thunderbird talking to 993/465 talk to Stalwart directly, not through the proxy. If you only cert the proxy, Android and Gmail's IMAP setup see a self-signed listener."
+  - label: "Admin UI"
+    nodes:
+      - id: proxy
+        label: "nginx on 443"
+        sub: "or Caddy"
+        role: "nginx (or Caddy) can terminate https://mail.example.com for the admin UI. If anything else already owns host :443, turn ACME off in the wizard."
+      - id: admin
+        label: "Admin on loopback"
+        sub: "127.0.0.1:8088"
+        role: "Admin listens on 127.0.0.1:8088 only. Open an SSH tunnel if you are not on the VPS."
+  - label: "Two TLS places"
+    tone: warn
+    nodes:
+      - id: proxycert
+        label: "Cert on nginx"
+        sub: "Let's Encrypt"
+        role: "Issue mail.example.com with the same certbot you use for the site."
+      - id: stalwartcert
+        label: "Cert in Stalwart"
+        sub: "same fullchain and key"
+        role: "Add the same Let's Encrypt fullchain + key as a certificate under Settings › TLS › Certificates, and select it as the default certificate. After every renew, copy fullchain.pem / privkey.pem into Stalwart again."

@@ -1,0 +1,46 @@
+# Topology for _posts/2026-08-13-amd64-vagrant-labs-apple-silicon-socket-vmnet.md, under
+# "How the two NICs share the work". Every label, role and figure is the post's own
+# wording or number: "What actually broke" (the architecture and subnet mistakes),
+# "How the two NICs share the work" (net0, lab0, the fd=3 paragraph), Step 1 (the
+# LaunchDaemon and the bridge100 Verify), Step 3 (the four ping checks and the
+# gateway note) and the Failure modes table. The ping figures are the post's
+# console comments, kept as the ranges the post gives.
+# Field rules: see _data/topologies/data-platform-architecture.yml and
+# _includes/topology.html.
+title: "How the two NICs of each guest reach the host and each other"
+caption: "Those four checks are the gate: host to guest and guest to guest. Do not fail the lab on gateway ping."
+root:
+  id: host
+  label: "Mac host"
+  sub: "bridge100 at 192.168.105.1"
+  role: "The guests are deliberate: qemu-system-x86_64 under TCG, slow on purpose, honest about the CPU. Each guest gets two interfaces on purpose."
+lanes:
+  - label: "net0: QEMU user (SLIRP)"
+    nodes:
+      - id: ssh
+        label: "Vagrant SSH"
+        sub: "127.0.0.1:<ssh_port>"
+        role: "Vagrant SSH lands here. This is how you get a shell when the lab NIC is still dark. Port-forwarded SSH still worked through SLIRP even when the lab and the LAN were the same /24."
+  - label: "lab0: socket_vmnet"
+    tone: accent
+    nodes:
+      - id: daemon
+        label: "socket_vmnet"
+        sub: "LaunchDaemon, KeepAlive"
+        role: "socket_vmnet has to stay up for the whole boot. A one-shot process that dies while TCG is still grinding through cloud-init will leave you debugging a dead bridge."
+      - id: client
+        label: "socket_vmnet_client"
+        sub: "hands QEMU fd 3"
+        role: "-netdev socket,id=lab0,fd=3 has to be the connected unix socket handed over by socket_vmnet_client. When QEMU opened the unix socket itself with a native stream connect, the guest's eth1 transmitted forever and received nothing. lsof on fd 3 is the cheap tell: you want TYPE=unix with a live peer."
+      - id: guests
+        label: "ubuntu1 and rocky1"
+        sub: "192.168.105.0/24"
+        role: "Shared L2 with the host bridge at 192.168.105.1 and every peer. Static addresses sit above the DHCP end (.100): Ubuntu .111 / .112, Rocky-or-CentOS .121 / .122."
+        figure: "From the Mac host, 192.168.105.111 ~1–2 ms and 192.168.105.121 ~2–3 ms, 0.0% packet loss. From inside each guest, ubuntu1 to 192.168.105.121 ~2–4 ms and rocky1 to 192.168.105.111 ~1–2 ms, 0% packet loss."
+  - label: "Wi-Fi LAN (en0): the old collision"
+    tone: warn
+    nodes:
+      - id: wifi
+        label: "Wi-Fi LAN"
+        sub: "192.168.1.68/24"
+        role: "On this Mac, Wi-Fi (en0) was already 192.168.1.68/24, and the lab and the LAN were the same /24. Everything that depended on a real L2 fabric, host ping, inter-node ping, later VIP tricks, did not work. Give the lab its own unused /24."
