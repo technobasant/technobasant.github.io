@@ -61,19 +61,12 @@ Validation failure is an expected outcome. The system can retry a bounded transf
 
 Retrieval follows the same data-engineering discipline: versioned documents, metadata filters, known retention, and evaluation against held-out questions. Prompt changes cannot compensate for missing provenance or a polluted index.
 
-### Multimodal session-recording intelligence
-
-The session-recording video-analysis pipeline applies the same boundary to unstructured media. Session recordings vary widely in length and interaction density, so running a multimodal model across unbounded inputs or storing free-form narrative summaries is neither economical nor queryable. Recordings pass deterministic eligibility and input bounds first, and the model emits a versioned structured description contract rather than chat prose.
-
-Downstream product and analytics surfaces read only validated records carrying the schema version, model and prompt provenance, and tenant scope enforced outside the model. Recordings with too little signal or failed validation land in an explicit fallback state rather than fabricating an explanation, and derived descriptions follow the same retention and compliance lifecycle as the underlying session data.
-
 ## Decisions and rejected alternatives
 
 | Decision | Alternative rejected | Why | Cost accepted |
 |---|---|---|---|
 | Parse every candidate into a versioned schema | Store free-form model prose as the result | Downstream code gets a stable contract | Schema changes become migrations |
 | Keep generated and human-authored state separate | Merge into one canonical field | Origin and correction history remain recoverable | Consumers handle explicit state |
-| Bound multimodal recording inputs and persist structured descriptions | Run unbounded video prompts and store narrative text | Predictable unit economics, queryable product intelligence, and enforceable retention | Eligibility rules and fallback states to maintain |
 | Attach source references and pipeline versions | Keep only the final answer | Claims can be inspected and cohorts re-evaluated | More storage and metadata |
 | Evaluate before rollout and after surprises | Rely on prompt review and spot checks | Regressions become measurable and attributable | Evaluation sets need maintenance |
 | Design review and fallback before automation | Add human review after failures appear | The product stays useful when confidence is low | Some cases complete more slowly |
