@@ -3,7 +3,7 @@ title: About
 last_modified_at: 2026-12-02
 seo_title: "About Basant Bhattarai — Data & AI Architect · Senior Data Engineer"
 eyebrow: Profile
-headline: "I lead the architecture of data and AI platforms end to end, and I build what I design."
+headline: "I lead data and AI platform architecture, and I build what I design."
 hero_code: "OPERATE / OWN"
 page_class: page-about
 permalink: /about/
