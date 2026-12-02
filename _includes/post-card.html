@@ -1,15 +1,14 @@
 {%- comment -%}
   Usage: {% include post-card.html post=post %}
   Optional: heading="h2" (default h3)
-            cover=true   opt IN to the cover image (default: no cover)
 
-  Covers are off by default on index surfaces. Every widely-admired engineering
-  site — jvns.ca, danluu.com, lethain.com, brandur.org, eugeneyan.com, and the
-  Vercel and Anthropic engineering blogs — lists posts as title + date + a line
+  No cover image on a card, on any index surface. Every widely-admired engineering
+  site (jvns.ca, danluu.com, lethain.com, brandur.org, eugeneyan.com, and the
+  Vercel and Anthropic engineering blogs) lists posts as title + date + a line
   of metadata, with no thumbnail. It raises how much you can see per screen,
-  which is the actual constraint on this kind of page, and it removes 244 KB
-  from /writing/. The cover still does its real job as the og:image and at the
-  head of the article itself.
+  which is the actual constraint on this kind of page, and it keeps the cover's
+  bytes off /writing/. The cover still does its real job as the og:image and at
+  the head of the article itself.
 {%- endcomment -%}
 {%- assign _p = include.post -%}
 {%- assign _h = include.heading | default: "h3" -%}
@@ -25,23 +24,6 @@
 {%- endif -%}
 <article class="post-card" data-catalog-item data-id="{{ _p.url }}" data-kind="{{ _type }}" data-tags="{{ _p.tags | join: ' ' }}" data-series="{{ _p.series }}" data-search="{% include writing-search.html post=_p %}">
   {%- if include.index %}<span class="post-card__index" aria-hidden="true">0{{ include.index }}</span>{% endif %}
-  {%- if _p.cover and include.cover %}
-  {%- assign _cover_dark = _p.cover.base | append: "-dark" %}
-  <div class="post-card__cover" aria-hidden="true">
-    {%- include picture.html
-        base=_p.cover.base
-        dark=_cover_dark
-        widths="840"
-        raster_widths="840"
-        fallback_width="840"
-        ext="jpg"
-        sizes="(max-width: 30rem) 100vw, (max-width: 56.25rem) 8rem, 11rem"
-        width=840
-        height=473
-        alt=_p.cover.alt
-        loading="lazy" -%}
-  </div>
-  {%- endif %}
   <p class="post-card__meta">
     <time datetime="{{ _p.date | date_to_xmlschema }}">{{ _p.date | date: "%b %-d, %Y" }}</time>
     <span class="badge badge--{{ _type }}">{{ _label }}</span>

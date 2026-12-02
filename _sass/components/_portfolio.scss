@@ -1059,21 +1059,6 @@
   white-space: nowrap;
 }
 
-// Above 56.25rem the cover sits in the action column, picture over link, the
-// same arrangement the work index uses. Below it the 8rem leading column the
-// mobile rules already reserve for a cover takes over.
-@media (min-width: 56.3rem) {
-  .writing-feed .post-card__cover {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-    width: 11rem;
-  }
-
-  .writing-feed .post-card:has(.post-card__cover) .post-card__open {
-    grid-row: 3;
-  }
-}
-
 // Subject groups: a header row inside the list, and a jump row above it.
 .writing-group {
   display: flex;
@@ -1238,18 +1223,14 @@
   }
 
   .writing-feed .post-card {
-    grid-template-columns: 8rem minmax(0, 1fr);
-  }
-
-  .writing-feed .post-card__cover {
-    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .writing-feed .post-card__meta,
   .writing-feed .post-card__title,
   .writing-feed .post-card__desc,
   .writing-feed .post-card__open {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: auto;
   }
 
@@ -1407,19 +1388,6 @@
 
   .writing-find__type {
     flex: none;
-  }
-
-  .writing-feed .post-card {
-    grid-template-columns: 1fr;
-  }
-
-  .writing-feed .post-card__cover,
-  .writing-feed .post-card__meta,
-  .writing-feed .post-card__title,
-  .writing-feed .post-card__desc,
-  .writing-feed .post-card__open {
-    grid-column: 1;
-    grid-row: auto;
   }
 
   .writing-feed .post-card__tags {

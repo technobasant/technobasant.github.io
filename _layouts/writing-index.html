@@ -21,9 +21,10 @@ layout: default
           than separate lists, because search ranks and reorders rows within
           #writing-results: while a filter is live the header rows hide and
           the hits read as one ranked list, and clearing it restores this
-          order. Covers are on here now, at the 840px AVIF (about 16 KB each,
-          lazy-loaded): a case for text-only lists is a case for density, and
-          a group heading per subject buys the scanning back.
+          order. The rows carry no cover: the page is a catalogue of seventy-odd
+          pieces, so the screen goes to titles and descriptions, and the cover
+          stays where it does its job, at the head of the article and as the
+          og:image.
         {%- endcomment %}
         <nav class="writing-groups-nav" aria-label="Writing by subject">
           {%- for _g in site.data.writing_groups %}
@@ -44,7 +45,7 @@ layout: default
           </li>
           {%- for post in _in %}
           <li>
-            {% include post-card.html post=post heading="h4" cover=true %}
+            {% include post-card.html post=post heading="h4" %}
           </li>
           {%- endfor %}
           {%- endif %}

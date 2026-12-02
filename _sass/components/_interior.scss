@@ -417,7 +417,8 @@
 .writing-find__combo input {
   width: 100%;
   min-height: 2.75rem;
-  padding: 0 4.5rem 0 2.75rem;
+  // The end padding clears the longest hint, "Ctrl K", at 0.7rem from the edge.
+  padding: 0 5.5rem 0 2.75rem;
   background: var(--ih-panel);
   border: 1px solid var(--ih-line);
   border-radius: var(--r-md);
@@ -1219,12 +1220,6 @@
   .template-tag .index-section .post-card:hover {
     background: transparent;
     transform: none;
-  }
-
-  .template-tag .index-section .card-grid > .post-card > .post-card__cover {
-    margin: 0 0 var(--sp-3);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-lg);
   }
 }
 
