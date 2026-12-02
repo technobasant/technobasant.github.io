@@ -11,6 +11,6 @@ metrics:
     label: "failover scenarios passed, in my own test plan"
   - value: "~5 s"
     label: "for Redis Sentinel to promote a replica, with quorum 2 and down-after-milliseconds 5000"
-  - value: "383 µs"
-    label: "PostgreSQL 18 replay_lag in pg_stat_replication: a floor for this configuration, not a WAN number"
+  - value: "≈ 383 µs"
+    label: "PostgreSQL 18 replay_lag, a single pg_stat_replication reading: a floor for this configuration, not a WAN number"
 method: "Eight scenarios run one stack at a time in a Docker daemon with 8 CPU and 12.5 GB of RAM; all of them came off this rig."

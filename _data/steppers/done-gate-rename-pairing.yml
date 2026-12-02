@@ -62,7 +62,7 @@ scenarios:
           compare: { state: danger, text: "checks dropped" }
         counters:
           checks: "dropped from 4 to 3"
-      - caption: "In the replayed history this is httpx 5b5f6d8e1, which renames test_url to test_complete_url and drops a copy_with(scheme=..., port=None) check that no other test makes. 0.3.1 only said the test was replaced. 0.4.0 says what it lost, and the block is correct."
+      - caption: "The same pattern in the replayed history: httpx 5b5f6d8e1 renames test_url to test_complete_url and drops a copy_with(scheme=..., port=None) check that no other test makes. 0.3.1 only said the test was replaced. 0.4.0 says what it lost, and the block is correct."
         active: [old, new, compare]
         nodes:
           compare: { state: danger, text: "block is correct" }

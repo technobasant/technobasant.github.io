@@ -6,7 +6,7 @@
 # opened the PR". The post gives no figures for this mechanism, so there are no counters.
 # Authoring rules: see _data/steppers/replica-conflict.yml and _includes/stepper.html.
 title: "Where a candidate pull request has to stop before it becomes the tree"
-caption: "Generation is candidate state. AGENTS.md, types, tests, CODEOWNERS, and CI decide whether it becomes the tree."
+caption: "Output is candidate state. It becomes mergeable only after a short AGENTS.md, executable CI, CODEOWNERS, and an author who can explain the change."
 nodes:
   - { id: session, label: "Agent session", sub: "Cursor, Claude Code, Codex" }
   - { id: pr, label: "Candidate pull request", sub: "candidate state" }

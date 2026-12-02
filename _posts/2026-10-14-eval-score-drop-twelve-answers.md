@@ -79,7 +79,7 @@ If the prompt change made no difference, each of those 12 discordant questions i
 | 9 worse, 3 better | 7.2 pts | 0.146 |
 | 10 worse, 2 better | 9.6 pts | 0.039 |
 | 11 worse, 1 better | 12.0 pts | 0.006 |
-{: .bars data-bars="Exact McNemar p" aria-label="Exact McNemar p-values for possible splits of 12 discordant cases out of 83" }
+{: aria-label="Exact McNemar p-values for possible splits of 12 discordant cases out of 83" }
 
 The first row is the measurement. The rest is arithmetic with the same test, and it shows how little room 83 cases leave. The most favourable case for detection is a change where nothing improved, and even then five cases worse and none better gives p = 0.063. On 83 cases no drop smaller than six net cases — 7.2 points — can reach p below 0.05, whatever the split. A three-point tolerance on this suite promises a sensitivity the data cannot deliver.
 

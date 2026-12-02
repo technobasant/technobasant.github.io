@@ -7,9 +7,9 @@
 # definitions of write_lag and replay_lag from the same section.
 label: "Replication lag read from pg_stat_replication"
 metrics:
-  - value: "104 µs"
+  - value: "≈ 104 µs"
     label: "write_lag: the time until the standby wrote the WAL"
-  - value: "383 µs"
+  - value: "≈ 383 µs"
     label: "replay_lag: the time until the standby applied the WAL and the data became visible to a reader"
   - value: "0 bytes"
     label: "of outstanding WAL (lag_bytes)"

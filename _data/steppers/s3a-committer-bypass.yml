@@ -8,13 +8,13 @@
 title: "Where the task's output goes when the committer is bypassed"
 caption: "The configuration sets the S3A committer factory and leaves spark.sql.sources.commitProtocolClass at Spark's default."
 nodes:
-  - { id: task, label: "Executor task", sub: "newTaskTempFile" }
   - { id: path, label: "Table path", sub: "in S3" }
+  - { id: task, label: "Executor task", sub: "newTaskTempFile" }
   - { id: committer, label: "S3A committer", sub: "magic" }
   - { id: commit, label: "Job commit", sub: "on the driver" }
 edges:
   - { from: task, to: path }
-  - { from: path, to: committer }
+  - { from: task, to: committer }
   - { from: committer, to: commit }
 counters:
   - { id: status, label: "Batch and task status" }
@@ -79,10 +79,10 @@ scenarios:
         active: [path, committer]
         nodes:
           path: { state: ok, text: "__magic_job-<jobId>" }
-      - caption: "What to watch in the cluster: objects landed per batch and the multipart-upload count under the job's prefix trending back to zero. None of them is a batch status."
+      - caption: "What to watch in the cluster: objects landed per batch, the multipart-upload count under the job's prefix trending back to zero, and S3A's active upload(s) in progress warning. None of them is a batch status."
         active: [committer, commit]
         nodes:
-          commit: { state: ok, text: "objects landed" }
+          commit: { state: ok, text: "watch objects landed" }
         counters:
-          objects: "landed, counted per batch"
-          uploads: "returns to zero"
+          objects: "watch: landed per batch"
+          uploads: "watch: trending back to zero"

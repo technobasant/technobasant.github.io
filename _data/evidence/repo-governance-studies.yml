@@ -11,4 +11,4 @@ metrics:
     label: "in AI-co-authored changes than in human-only PRs, across 470 open-source pull requests"
   - value: "61.5%"
     label: "of security-relevant agent PRs merged, against 77.3% for non-security ones; median review latency 0.11 hours to 3.92"
-method: "METR's 2025 randomized trial on experienced open-source developers; CodeRabbit's 2025 comparison, a vendor-run taxonomy on public OSS, so directional; an empirical study of agentic GitHub PRs. Each is a snapshot of one setting, not a law of physics."
+method: "METR's 2025 randomized trial on experienced open-source developers; CodeRabbit's 2025 comparison, a vendor-run taxonomy on public OSS, so directional; an empirical study of agentic GitHub PRs. METR's paper is a snapshot of one setting, not a law of physics."

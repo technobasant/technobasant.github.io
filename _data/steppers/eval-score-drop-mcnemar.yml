@@ -14,7 +14,6 @@ nodes:
   - { id: pairs, label: "Paired cases", sub: "83 questions" }
   - { id: test, label: "Exact McNemar", sub: "the changed cases" }
 edges:
-  - { from: baseline, to: candidate }
   - { from: candidate, to: pairs }
   - { from: pairs, to: test }
 counters:

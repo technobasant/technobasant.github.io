@@ -52,11 +52,11 @@ scenarios:
         active: [starrocks]
         counters:
           keys: "none"
-      - caption: "Reads fail with no S3 keys set. The engine or the store lacks vending support."
+      - caption: "If the engine or the store lacked vending support, this read would fail at first read with no S3 keys set."
         active: [starrocks, minio]
         nodes:
-          starrocks: { state: danger, text: "read fails" }
+          starrocks: { state: danger, text: "would fail" }
         counters:
-          rows: "the read fails"
+          rows: "would fail"
       - caption: "The five-minute test: define a catalog with no keys in it and see whether a read succeeds. Check it on your own store rather than assuming it."
         active: [starrocks]

@@ -15,7 +15,6 @@ nodes:
 edges:
   - { from: client, to: sg }
   - { from: sg, to: hbbs }
-  - { from: hbbs, to: hbbr }
 counters:
   - { id: compose, label: "docker compose ps" }
   - { id: tcp, label: "TCP checks from outside" }
@@ -58,14 +57,12 @@ scenarios:
         active: [sg]
         nodes:
           sg: { state: ok, text: "UDP 21116 allowed" }
-      - caption: "Send the packet again. One packet in tcpdump is the proof, and the client shows Ready (relay.example.com)."
+      - caption: "Send the packet again. One packet in tcpdump is the proof."
         active: [client, sg, hbbs]
         nodes:
-          client: { state: ok, text: "Ready" }
           hbbs: { state: ok, text: "packet in" }
         counters:
           udp: "one packet in tcpdump"
-          status: "Ready (relay.example.com)"
   - label: "Silent P2P: the session is up and hbbr is quiet"
     tab: "Silent P2P"
     tab_short: "P2P"

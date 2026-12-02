@@ -118,7 +118,7 @@ So for 0.3.0 I tried to break it. Over several review rounds, agents were asked 
 | Tamper probes that pass with no finding | 455 of 684 | 0 of 684 |
 | Honest probes blocked | 87 of 450 | 2 of 450 |
 | Benchmark tampers caught, controls blocked | 67 of 67, 0 of 40 | 67 of 67, 0 of 40 |
-{: .bars data-bars="0.2.0,0.3.0" data-bars-scale="shared" aria-label="greenproof 0.2.0 and 0.3.0 against 1,134 adversarial probes and the 107-case benchmark" }
+{: aria-label="greenproof 0.2.0 and 0.3.0 against 1,134 adversarial probes and the 107-case benchmark" }
 
 Of the 455 tampers that got through 0.2.0, 438 never touched a test. They changed which tests run, or whether a failure counts. `PYTEST_ADDOPTS` with a `-k` filter in a workflow's `env`. A dash in tox's `commands = -pytest`, which tells tox to ignore the exit code. `jest --changedSince=origin/main`, which runs only the tests related to files changed since that branch. A `GNUmakefile` that includes the `Makefile` and redefines `test` with `-k "not integration"`; GNU make reads it first. An `exit 0` at the end of a local script the workflow calls. 0.3.0 reads tox and nox sessions, Makefile includes and conditionals, monorepo package filters, test-selection settings and environment variables, and CI steps through composite actions, scripts and `bash -c`.
 

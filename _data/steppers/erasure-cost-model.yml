@@ -7,12 +7,12 @@
 title: "What one erasure rewrites, by where the identity lives"
 caption: "One user, 551 events, the same UPDATE on each table; Databricks SQL 2026.39, Free Edition."
 nodes:
-  - { id: erase, label: "The erasure", sub: "user_id = 7, 551 events" }
   - { id: events, label: "Event table", sub: "31.85 million rows" }
+  - { id: erase, label: "The erasure", sub: "user_id = 7, 551 events" }
   - { id: users, label: "User table", sub: "60,000 rows" }
 edges:
   - { from: erase, to: events }
-  - { from: events, to: users }
+  - { from: erase, to: users }
 counters:
   - { id: files, label: "Files rewritten" }
   - { id: rows, label: "Rows rewritten" }

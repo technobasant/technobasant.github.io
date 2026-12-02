@@ -57,7 +57,7 @@ lanes:
         label: "Live upload/"
         sub: "as the scylla user"
         role: "The live directory is the one whose suffix matches system_schema.tables.id. Copy one node's snapshot into its upload/, as the scylla user, then refresh on that node only."
-        adr: "Upload each snapshot once, with --load-and-stream; loading all three nodes' snapshots streams every row three times."
+        adr: "Load one node's snapshot when one node holds all the data; otherwise each node's, once, with --load-and-stream. Loading all three nodes' snapshots streams every row three times."
       - id: live-out
         label: "Rows are back"
         sub: "no drop, no recreate"

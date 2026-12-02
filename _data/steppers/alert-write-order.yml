@@ -37,7 +37,7 @@ scenarios:
         active: [state, slack]
         nodes:
           slack: { state: danger, text: "down" }
-      - caption: "On post, the channel and ts are stored in alert_state. A Slack outage delayed a notification and lost nothing."
+      - caption: "With state first, a Slack outage delays a notification and loses nothing."
         active: [detector, state, slack]
         nodes:
           state: { state: ok, text: "ts stored" }

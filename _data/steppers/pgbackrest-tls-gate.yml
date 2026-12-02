@@ -69,12 +69,11 @@ scenarios:
           server: { state: danger, text: "return code not 0" }
         counters:
           handshake: "Verify return code is not 0"
-      - caption: "A SAN-only cert with a wrong CN will handshake in openssl s_client and still fail pgBackRest auth."
+      - caption: "A different failure: a SAN-only cert with a wrong CN will handshake in openssl s_client and still fail pgBackRest auth."
         active: [pg1, server, auth]
         nodes:
           pg1: { state: warn, text: "wrong CN" }
-          server: { state: ok, text: "handshake passes" }
           auth: { state: danger, text: "auth fails" }
         counters:
-          handshake: "handshake passes"
+          handshake: "passes for this cert, a different case"
           auth: "fails"

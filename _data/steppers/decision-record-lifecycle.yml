@@ -43,7 +43,7 @@ scenarios:
           record: { state: ok, text: "persisted" }
         counters:
           persisted: "before the effect"
-      - caption: "Applied. The product can point to the active decision while the history explains how it got there."
+      - caption: "Applied: the last state on the path, reached after the record is persisted."
         active: [record, product]
         nodes:
           product: { state: ok, text: "applied" }
@@ -83,9 +83,9 @@ scenarios:
           producer: { state: warn, text: "proposed" }
         counters:
           state: "proposed"
-      - caption: "The third path leaves proposed directly: rejected. Automated output crosses typed validation before it can create an effect."
-        active: [producer, boundary]
+      - caption: "From proposed, the diagram's other exit goes straight to rejected, without reaching validated. The post does not say what sends an output there."
+        active: [producer]
         nodes:
-          boundary: { state: danger, text: "rejected" }
+          producer: { state: danger, text: "rejected" }
         counters:
           state: "rejected"
