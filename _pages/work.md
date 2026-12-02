@@ -27,6 +27,14 @@ hero_signals:
   - id: system-architecture
     title: "System architecture"
     detail: "Boundaries, contracts and recovery paths"
+# The four cases shown large above the catalogue, in this order (slugs, checked
+# at build: an unknown slug renders nothing). They are left out of the grouped
+# catalogue below, so no case appears twice in full.
+selected:
+  - data-platform-practice
+  - governed-ai-delivery
+  - data-platform-architecture
+  - ai-platform-architecture
 redirect_from:
   - /projects/
 ---

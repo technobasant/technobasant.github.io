@@ -16,6 +16,18 @@ layout: default
   the work closest to what a client or employer would hire for first.
 {%- endcomment -%}
 {%- assign _kinds = "practice,consulting,open-source,lab,production" | split: "," -%}
+{%- comment -%}
+  Selected work: the cases named in the page's `selected` list, large, above the
+  catalogue. They are taken out of the groups below rather than repeated there,
+  so each group's note counts what it still lists and says how many are above.
+{%- endcomment -%}
+{%- assign _selected = page.selected -%}
+{%- assign _picked = "" | split: "" -%}
+{%- for _slug in _selected -%}
+{%- assign _sc = site.work | where: "slug", _slug | first -%}
+{%- if _sc -%}{%- assign _picked = _picked | push: _sc -%}{%- endif -%}
+{%- endfor -%}
+{%- assign _picked_slugs = _picked | map: "slug" -%}
 
 {% include interior-hero.html variant="index" code="SYSTEM / RECORD" stacked=true %}
 <div class="page page--index">
@@ -26,13 +38,32 @@ layout: default
   </div>
   {%- endif %}
 
+  {%- if _picked.size > 0 %}
+  <section class="wrap wrap--shell index-section work-featured" aria-labelledby="work-featured-title">
+    <div class="writing-index-head">
+      <h2 id="work-featured-title">Selected work</h2>
+      <p class="writing-index-head__note">{{ _picked.size }} case studies · start here</p>
+    </div>
+    <div class="work-featured__list">
+      {%- for item in _picked %}
+      {% include case-card.html item=item variant="feature" %}
+      {%- endfor %}
+    </div>
+  </section>
+  {%- endif %}
+
   {%- for _group in page.hero_signals %}
-  {%- assign _in_group = site.work | where: "pillar", _group.id -%}
+  {%- assign _all_in_group = site.work | where: "pillar", _group.id -%}
+  {%- assign _in_group = "" | split: "" -%}
+  {%- for _c in _all_in_group -%}
+  {%- unless _picked_slugs contains _c.slug -%}{%- assign _in_group = _in_group | push: _c -%}{%- endunless -%}
+  {%- endfor -%}
+  {%- assign _above = _all_in_group.size | minus: _in_group.size -%}
   {%- if _in_group.size > 0 %}
   <section class="wrap wrap--shell index-section work-group" data-pillar="{{ _group.id }}" id="{{ _group.id }}" aria-labelledby="{{ _group.id }}-title">
     <div class="writing-index-head">
       <h2 id="{{ _group.id }}-title">{{ _group.title }}</h2>
-      <p class="writing-index-head__note">{{ _in_group.size }} {% if _in_group.size == 1 %}case{% else %}cases{% endif %} · {{ _group.detail }}</p>
+      <p class="writing-index-head__note">{{ _in_group.size }}{% if _above > 0 %} more{% endif %} {% if _in_group.size == 1 %}case{% else %}cases{% endif %} · {{ _group.detail }}</p>
     </div>
     <div class="portfolio-work__list portfolio-work__list--index">
       {%- for _k in _kinds -%}

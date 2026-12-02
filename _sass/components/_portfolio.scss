@@ -557,7 +557,7 @@
 // Three tones, one per rank: the figure in --ink-1, what it counts in --ink-2,
 // how it was measured in --ink-3. At a single colour the label and the method
 // ran together into one grey paragraph and the figure lost its caption.
-.case-card--portfolio .case-card__metric {
+.case-card:is(.case-card--portfolio, .case-card--feature) .case-card__metric {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -570,7 +570,7 @@
 
 // `flex-basis: 100%` forces the method onto its own line under the figure it
 // describes, without a wrapper element around the value and label.
-.case-card--portfolio .case-card__method {
+.case-card:is(.case-card--portfolio, .case-card--feature) .case-card__method {
   flex-basis: 100%;
   margin-block-start: 0.35rem;
   font-size: var(--fs-xs);
@@ -579,7 +579,7 @@
   text-wrap: pretty;
 }
 
-.case-card--portfolio .case-card__metric strong {
+.case-card:is(.case-card--portfolio, .case-card--feature) .case-card__metric strong {
   font-size: var(--fs-lg);
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
@@ -594,37 +594,8 @@
   white-space: nowrap;
 }
 
-// The case's figure as a thumbnail. Hidden outside the portfolio list (the
-// writing catalog reuses this card), under the stack between 48 and 64rem, and
-// beside the link from 64rem, where column 4 has the room.
-.case-card__thumb {
-  display: none;
-}
-
-.case-card--portfolio .case-card__thumb {
-  display: block;
-  grid-column: 2;
-  grid-row: 4;
-  width: min(100%, 16rem);
-  margin-block-start: var(--sp-3);
-}
-
-// From 64rem the figure sits beside the title and the link drops under it, so
-// column 4 reads period, picture, action with no hole between them.
-@media (min-width: 64rem) {
-  .case-card--portfolio .case-card__thumb {
-    grid-column: 3;
-    grid-row: 2;
-    width: 13rem;
-    margin-block-start: var(--sp-1);
-  }
-
-  .case-card--portfolio:has(.case-card__thumb) .case-card__open {
-    grid-row: 3;
-    margin-block-start: var(--sp-3);
-  }
-}
-
+// The case's figure. Only the feature cards (work index, Selected work) and the
+// related cards (case pages) render one; the catalogue rows carry none.
 .case-card__thumb picture,
 .case-figure picture {
   display: block;
@@ -642,21 +613,50 @@
   object-fit: cover;
 }
 
-// Related work on a case page: picture first, then kind, title and hook. The
-// figures and stack belong to the case itself, one click away.
-.case-card--related .case-card__thumb {
-  display: block;
+// Picture first, edge to edge in the card, then kind, title and hook. The
+// figures and stack of a related card belong to the case itself, one click away.
+.case-card:is(.case-card--feature, .case-card--related) .case-card__thumb {
   order: -1;
   margin: calc(0rem - var(--card-pad)) calc(0rem - var(--card-pad)) 0;
 }
 
-.case-card--related .case-card__thumb picture {
+.case-card:is(.case-card--feature, .case-card--related) .case-card__thumb picture {
   border: 0;
   border-block-end: 1px solid var(--line-strong);
 }
 
 .case-card--related :is(.case-card__metrics, .case-card__stack, .post-card__tags) {
   display: none;
+}
+
+// Selected work: two columns of large cards, one on phones. The card is a flex
+// column, so the open line sits at the foot and cards in a row are as tall as
+// the taller one. The cover is decorative; the single title link is the target.
+.work-featured__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5);
+}
+
+.case-card--feature {
+  overflow: hidden;
+  gap: var(--sp-3);
+}
+
+.case-card--feature .case-card__metrics {
+  display: block;
+  margin-block-start: var(--sp-1);
+}
+
+.case-card--feature .case-card__open {
+  margin-block-start: auto;
+  padding-block-start: var(--sp-2);
+}
+
+@media (max-width: 48rem) {
+  .work-featured__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 // Groups on the work index: the head carries the capability and its size.
@@ -1317,13 +1317,6 @@
     margin-block-start: 0;
   }
 
-  .case-card--portfolio .case-card__thumb {
-    grid-column: 1;
-    grid-row: auto;
-    width: 100%;
-    margin-block-start: 0;
-  }
-
   .case-card--portfolio .post-card__meta > span:last-child {
     white-space: normal;
   }
@@ -1730,6 +1723,13 @@
   line-height: 1.4;
   color: var(--ink-3);
 }
+
+.findings__source b {
+  display: block;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
 // The findings after the third, behind one disclosure. The list inside carries
 // no top rule of its own: the summary's rule is the divider.
 .findings-more > summary {
@@ -1747,13 +1747,6 @@
 
 .findings-more .findings {
   border-block-start: 0;
-}
-
-
-.findings__source b {
-  display: block;
-  font-weight: 600;
-  color: var(--ink-2);
 }
 
 @media (max-width: 48rem) {

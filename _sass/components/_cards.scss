@@ -1011,14 +1011,3 @@ ol.series-nav__list > li::before {
     grid-row: 1 / span 2;
   }
 }
-
-
-@media (min-width: 48rem) {
-  .card-grid--work {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}@media (min-width: 48rem) {
-  .card-grid--work > .case-card:nth-child(odd) {
-    border-inline-end: 1px solid var(--line);
-  }
-}
