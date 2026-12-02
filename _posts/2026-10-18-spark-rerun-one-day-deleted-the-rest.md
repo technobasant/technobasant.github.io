@@ -115,6 +115,47 @@ The layout decides what a query for one day has to open. In the year partitioned
 - Count files per partition after the first real run, not only rows.
 - Partition by the column queries filter on, and check a one-day query's plan for partition filters.
 
+## Check your own system
+
+Look for jobs that overwrite a partitioned table under Spark's default `partitionOverwriteMode`, and for what a one-day re-run leaves behind: how many day partitions survive and how many files each holds.
+
+```bash
+# Job files that call mode("overwrite") and never mention the setting.
+# Run from the repository root; add file types as needed.
+grep -rlE "mode\(['\"]overwrite['\"]\)" --include='*.py' --include='*.scala' . \
+  | while read -r f; do grep -q partitionOverwriteMode "$f" || echo "$f"; done
+```
+{: data-file="checks/overwrite_without_dynamic.sh" }
+
+```python
+from pyspark.sql import functions as F
+
+# Run in the job's own session. STATIC is Spark's default; the job should set DYNAMIC itself.
+print(spark.conf.get("spark.sql.sources.partitionOverwriteMode"))
+
+# After re-running one day in a test environment: partitions left, files in total,
+# and the most files any one partition holds. `path` is the table's output path.
+per_day = (spark.read.parquet(path)
+    .select("activity_date", F.col("_metadata.file_path").alias("file"))
+    .distinct()
+    .groupBy("activity_date")
+    .agg(F.count("file").alias("files")))
+
+per_day.agg(
+    F.count("*").alias("partitions"),
+    F.sum("files").alias("files"),
+    F.max("files").alias("most_in_one_day"),
+).show()
+```
+{: data-file="checks/partition_layout.py" }
+
+- `spark.sql.sources.partitionOverwriteMode` is `dynamic` in the job's own configuration, or the write goes through a table format that names what an overwrite replaces.
+- A one-day re-run in a test environment leaves every other partition in place.
+- Rows are repartitioned by the partition column before `partitionBy`, or files per partition are capped explicitly.
+- Files per partition are counted after the first real run, not only rows.
+- The partition column is the one queries filter on, and a one-day query's plan shows partition filters.
+{: .checklist }
+
 ## Frequently asked questions
 
 ### What does spark.sql.sources.partitionOverwriteMode do?
