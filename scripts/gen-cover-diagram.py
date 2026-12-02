@@ -2067,6 +2067,54 @@ def erasure_model() -> str:
     return "".join(body)
 
 
+def column_list() -> str:
+    """The row, the six columns the publication names, and the update that changed only the seventh."""
+    # From data-platform-architecture's results/cdc-stage1.json (PostgreSQL 17.11, pgoutput,
+    # publication `platform`): users published as six columns without last_seen_at.
+    body = _head("POSTGRES CDC · PUBLICATION COLUMN LIST",
+                 "The column list kept the column out.",
+                 "Not the change.")
+    cols = ["user_id", "account_id", "email", "full_name", "role", "created_at", "last_seen_at"]
+    gutter, top, h = 14, 520, 100
+    cell = (W - 300 - 6 * gutter) / 7
+    step = cell + gutter
+
+    def row(y, label, mark, ghost):
+        out = [_t(150, y - 30, label, MUTED, 24, tracking=3)]
+        for i, name in enumerate(cols):
+            x = 150 + i * step
+            if i == 6:
+                if ghost:
+                    out += [f'<rect x="{x:.1f}" y="{y}" width="{cell:.1f}" height="{h}" rx="6" fill="{PAPER}" '
+                            f'stroke="{LINE}" stroke-width="2" stroke-dasharray="10 9"/>',
+                            _t(f"{x + cell / 2:.1f}", y + h / 2 + 10, "not published", MUTED, 27, "middle")]
+                else:
+                    out += [f'<rect x="{x:.1f}" y="{y}" width="{cell:.1f}" height="{h}" rx="6" fill="{PANEL}" '
+                            f'stroke="{ACCENT}" stroke-width="3" stroke-dasharray="10 9"/>',
+                            _t(f"{x + cell / 2:.1f}", y + h / 2 + 10, name, ACCENT, 27, "middle")]
+                continue
+            hot = mark and i in (2, 3)
+            out += [f'<rect x="{x:.1f}" y="{y}" width="{cell:.1f}" height="{h}" rx="6" fill="{PANEL}" '
+                    f'stroke="{ACCENT if hot else LINE}" stroke-width="{3 if hot else 2}"/>',
+                    _t(f"{x + cell / 2:.1f}", y + h / 2 + 10, name, ACCENT if hot else INK, 27, "middle")]
+        return out
+
+    body += row(top, "THE USERS ROW · ONE REQUEST CHANGES ONE COLUMN", False, False)
+    last_x = 150 + 6 * step + cell / 2
+    body += [_t(f"{last_x:.1f}", top + h + 46, "the only one changed", ACCENT, 27, "middle"),
+             arrow(round(150 + 3 * step), top + h + 18, round(150 + 3 * step), top + h + 84),
+             _t(f"{150 + 3 * step + 28:.1f}", top + h + 60, "an update sends every published column", MUTED, 27)]
+    body += row(top + h + 120, "THE CHANGE RECORD IN RAW", True, True)
+    body += [
+        _strip_row(150, 892, W - 300, 88, "updates that changed only last_seen_at",
+                   "3,060 of 3,060 arrived with email and full_name", accent=True),
+        _strip_row(150, 992, W - 300, 88, "records in raw carrying last_seen_at",
+                   "0 of 31,937,655"),
+    ]
+    body += _foot("PostgreSQL 17.11 · pgoutput · publication column list", "data-platform-architecture")
+    return "".join(body)
+
+
 def store_choice() -> str:
     """Where a workload's data lives, and when to move it."""
     body = _head("POSTGRES · CITUS · TIMESCALEDB · CLICKHOUSE · TRINO · ICEBERG · PGVECTOR",
@@ -2354,6 +2402,7 @@ DIAGRAMS = {"patroni-pg18": patroni_pg18, "pgbackrest-patroni": pgbackrest_patro
             "delta-erasure": delta_erasure,
             "warehouse-idle": warehouse_idle,
             "erasure-model": erasure_model,
+            "column-list": column_list,
             "store-choice": store_choice,
             "done-gate": done_gate,
             "done-gate-limits": done_gate_limits,

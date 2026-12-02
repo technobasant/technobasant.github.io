@@ -1,0 +1,119 @@
+# Mechanism stepper for _posts/2026-12-02-postgres-column-list-keeps-the-column-out-not-the-change.md.
+# Every caption, label and figure is the post's own wording or number (the publication, the
+# three scenarios and the results table). Authoring rules: see replica-conflict.yml and
+# _includes/stepper.html.
+title: "What an update, a new column and a rename leave in raw"
+caption: "PostgreSQL 17.11, pgoutput, the lab's own capture process, the lab copy of a SaaS company's database; one published run per scenario, at 12 events a second."
+nodes:
+  - { id: table, label: "Product table", sub: "PostgreSQL 17.11" }
+  - { id: publication, label: "Publication", sub: "platform" }
+  - { id: record, label: "Change record", sub: "pgoutput" }
+  - { id: raw, label: "raw", sub: "every delivery kept" }
+  - { id: staging, label: "Staging", sub: "named columns" }
+edges:
+  - { from: table, to: publication }
+  - { from: publication, to: record }
+  - { from: record, to: raw }
+  - { from: raw, to: staging }
+counters:
+  - { id: raw, label: "In raw" }
+  - { id: check, label: "Contract check" }
+  - { id: staging, label: "In staging" }
+scenarios:
+  - label: "Column list: updates that changed only users.last_seen_at"
+    tab: "Column list"
+    tab_short: "List"
+    setting: "users is published as user_id, account_id, email, full_name, role and created_at"
+    steps:
+      - caption: "The publication lists users' columns without last_seen_at: user_id, account_id, email, full_name, role, created_at."
+        active: [table, publication]
+        nodes:
+          publication: { state: ok, text: "no last_seen_at" }
+      - caption: "A request updates users.last_seen_at and nothing else. 3,060 transactions in the run changed only that column."
+        active: [table]
+        nodes:
+          table: { state: warn, text: "last_seen_at only" }
+      - caption: "An update sends every published column, whichever one changed. The record carries email and full_name, not last_seen_at."
+        active: [table, publication, record]
+        nodes:
+          record: { state: warn, text: "email, full_name" }
+      - caption: "Capture writes each one to raw. 3,060 of 3,060 arrived, carrying email and full_name. 0 of 31,937,655 records in raw carried last_seen_at."
+        active: [record, raw]
+        nodes:
+          raw: { state: danger, text: "3,060 copies" }
+        counters:
+          raw: "3,060 of 3,060 with email and full_name"
+      - caption: "Staging opens a version only when a published column changes, so the copies stop at raw."
+        active: [raw, staging]
+        nodes:
+          staging: { state: ok, text: "no new version" }
+        counters:
+          staging: "no version opened"
+  - label: "Column added: a nullable column on users, then on accounts"
+    tab: "Column added"
+    tab_short: "Added"
+    setting: "users is published with a column list; accounts is published whole"
+    steps:
+      - caption: "Capture and the workload are running. users is published with a column list, accounts whole."
+        active: [table, publication]
+        nodes:
+          publication: { state: ok, text: "users: a list" }
+      - caption: "A nullable column, nickname, is added to users, and 20 users are updated to set it. The list does not name it, so no record carries it."
+        active: [table, publication, record, raw]
+        nodes:
+          table: { state: warn, text: "users.nickname" }
+          record: { state: ok, text: "20 changes" }
+        counters:
+          raw: "0 of 20 carry the column"
+          check: "no new check ran"
+      - caption: "The same on accounts, which is published whole: a nullable column, tier, is added and 50 accounts are updated to set it."
+        active: [table, publication, record]
+        nodes:
+          table: { state: warn, text: "accounts.tier" }
+          publication: { state: warn, text: "accounts: whole" }
+          record: { state: warn, text: "50 changes" }
+      - caption: "The new column reaches raw: 50 of 50 records carry it. The contract check accepts it as non-breaking in 0.6 s, and staging keeps running."
+        active: [record, raw, staging]
+        nodes:
+          raw: { state: warn, text: "tier, unclassified" }
+          staging: { state: ok, text: "keeps running" }
+        counters:
+          raw: "50 of 50 carry the column"
+          check: "non-breaking, 0.6 s"
+      - caption: "Staging reads named columns, so it goes no further. raw holds the column unclassified until the contract names it."
+        active: [raw, staging]
+        counters:
+          staging: "tier not read"
+  - label: "Rename: users.email renamed to email_address"
+    tab: "Rename of users.email"
+    tab_short: "Rename"
+    setting: "the rename from the contract's own breaking fixture"
+    steps:
+      - caption: "Capture and the workload are running. users.email is renamed to email_address, the rename from the contract's own breaking fixture."
+        active: [table, publication]
+        nodes:
+          table: { state: warn, text: "email renamed" }
+      - caption: "The first users change after the rename arrives. The stream announces the new column list before it, and capture runs the contract check on that."
+        active: [publication, record]
+        nodes:
+          record: { state: warn, text: "email_address" }
+      - caption: "The check marks the change breaking, 0.63 s after the first change: \"Removed schema.users.properties.email\"."
+        active: [record, staging]
+        nodes:
+          staging: { state: danger, text: "breaking" }
+        counters:
+          check: "breaking, 0.63 s after the first change"
+      - caption: "users stops in quarantine. raw keeps all 231 changes, and 0 of them loaded under the old mapping."
+        active: [raw, staging]
+        nodes:
+          raw: { state: ok, text: "231 kept" }
+          staging: { state: danger, text: "users held" }
+        counters:
+          raw: "231 of 231 under email_address"
+          staging: "0 of 231 loaded under the old mapping"
+      - caption: "The other tables kept loading: accounts and plans stayed equal to the source by content, events by count."
+        active: [raw, staging]
+        nodes:
+          staging: { state: warn, text: "users held" }
+        counters:
+          staging: "users held; accounts, plans, events loading"
