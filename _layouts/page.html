@@ -2,6 +2,9 @@
 layout: default
 ---
 {%- assign _lede = page.lede | default: page.description | default: page.excerpt -%}
+{%- comment -%}`toc: true` gives a page the sticky right rail (see _includes/rail.html); a page without one centres its reading column.{%- endcomment -%}
+{%- assign _centered = true -%}
+{%- if page.toc -%}{%- assign _centered = false -%}{%- endif -%}
 {%- if page.page_class == "page-about" -%}
 <header class="about-profile">
   <div class="wrap wrap--shell about-profile__inner">
@@ -26,9 +29,12 @@ layout: default
   </div>
 </header>
 {%- else -%}
-{% include interior-hero.html variant="page" stacked=true lede=_lede %}
+{% include interior-hero.html variant="page" stacked=true centered=_centered lede=_lede %}
 {%- endif -%}
-<article class="page page--body">
+<article class="page page--body{% if page.toc %} page--rail{% endif %}">
+  {%- if page.toc %}
+  {% include rail.html content=content facts="resume" %}
+  {%- endif %}
   <div class="prose">
     {{ content }}
   </div>

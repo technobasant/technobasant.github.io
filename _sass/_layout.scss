@@ -116,6 +116,13 @@ section + section,
   .post-shell > article {
     --gutter: 0rem;
   }
+
+  // One left edge: the prose, its headings and rules, the figures and tables,
+  // and the blocks after the prose all start where the column starts. Wide
+  // blocks bleed to the right only.
+  .post-shell > article > :not(.prose) {
+    margin-inline: 0;
+  }
 }
 
 // Focus lands here from the skip link. It is a legitimate focus target, but a

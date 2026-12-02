@@ -3,10 +3,11 @@ title: Résumé
 last_modified_at: 2026-12-02
 seo_title: "Basant Bhattarai — Senior Data Engineer · AI Engineer · Data & AI Architect résumé"
 eyebrow: Career
-headline: "Senior Data Engineer · AI Engineer · Data & AI Architect — 9+ years in industry."
+headline: "Senior Data Engineer · AI Engineer · Data & AI Architect — 9+ years in industry."
 hero_code: "CAREER / LOG"
 lede: "From backend services and PostgreSQL schemas to owning the architecture of a data platform handling 100M+ events a day: its data model, databases, governance and SOC 2 controls, and the AI built into it."
 page_class: page-resume
+toc: true
 permalink: /resume/
 description: "Senior Data Engineer, AI Engineer and Data & AI Architect: 9+ years in industry. Roles, measured outcomes, and the stack behind each."
 redirect_from:

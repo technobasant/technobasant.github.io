@@ -860,51 +860,6 @@ ol.series-nav__list > li::before {
   font-size: var(--fs-lg);
 }
 
-.case-map {
-  padding-block: var(--sp-4);
-  border-block: 1px solid var(--line);
-}
-
-.case-map > .section-label {
-  margin-block-end: var(--sp-3);
-}
-
-.case-map ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2) var(--sp-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: case-map;
-}
-
-.case-map li {
-  counter-increment: case-map;
-}
-
-.prose .case-map a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45em;
-  min-height: 2.75rem;
-  color: var(--ink-2);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.prose .case-map a::before {
-  content: counter(case-map, decimal-leading-zero);
-  font-size: var(--fs-xs);
-  font-weight: 400;
-  color: var(--ink-3);
-}
-
-.prose .case-map a:hover {
-  color: var(--accent-hi);
-}
-
 @media (max-width: 34rem) {
   .case-glance {
     grid-template-columns: 1fr;

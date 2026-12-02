@@ -42,12 +42,12 @@ layout: default
     <div class="interior-hero__content">
       <h1>{{ page.title }}</h1>
       {%- if _lede %}<p class="lede">{{ _lede }}</p>{% endif %}
-      <p class="interior-hero__status"><span class="badge badge--{{ _kind }}">{{ _kind_label }}</span></p>
     </div>
   </div>
 </header>
 
-<article class="page page--case">
+<article class="page page--case page--rail">
+  {% include rail.html content=content facts="case" %}
   <div class="prose">
     <div class="case-scan is-wide">
       <section class="case-scan__decision" aria-labelledby="problem-title">
@@ -132,28 +132,11 @@ layout: default
     {%- endif -%}
 
     {%- comment -%}
-      Derived from the rendered content rather than hardcoded. The previous fixed
-      list assumed every entry used the seven canonical case-study headings, so
-      any page with a different shape emitted seven anchors pointing at headings
-      that did not exist — a silent breakage that html-proofer's
-      check_internal_hash catches only because it is switched on. kramdown's
-      auto_ids give us the same ids the headings actually have.
-    {%- endcomment -%}
-    {%- assign _h2s = content | split: '<h2 id="' -%}
-    {%- if _h2s.size > 2 %}
-    <nav class="case-map" aria-label="Sections">
-      <p class="section-label">On this page</p>
-      <ol>
-        {%- for _chunk in _h2s offset: 1 -%}
-        {%- assign _id = _chunk | split: '"' | first -%}
-        {%- assign _label = _chunk | split: '</h2>' | first | split: '>' | last | strip_html | strip -%}
-        {%- if _id and _label != "" %}
-        <li><a href="#{{ _id }}">{{ _label }}</a></li>
-        {%- endif -%}
-        {%- endfor %}
-      </ol>
-    </nav>
-    {%- endif -%}
+      The section list is derived from the rendered content (see toc.html), so it
+      can only point at headings that exist. On a phone it is this collapsed
+      disclosure; from 68.75rem the same list is the sticky rail beside the page.
+    {%- endcomment %}
+    {% include toc.html content=content mobile=true levels="2" min_headings=2 %}
 
     {{ content }}
   </div>

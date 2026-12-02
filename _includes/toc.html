@@ -11,14 +11,18 @@
   scroll-spy (`.toc__link.is-active`) on top.
 
   Renders nothing below `min_headings` (default 3) — a two-item TOC is furniture.
+  `levels="2"` lists H2s only (the rail on case studies and the résumé, where the
+  H3s are roles and sub-points, not sections).
 {%- endcomment -%}
 {%- assign _min = include.min_headings | default: 3 -%}
+{%- assign _h3 = '3' -%}
+{%- if include.levels == '2' -%}{%- assign _h3 = '2' -%}{%- endif -%}
 {%- assign _nodes = include.content | split: '<h' -%}
 
 {%- assign _count = 0 -%}
 {%- for _n in _nodes offset: 1 -%}
   {%- assign _lvl = _n | slice: 0, 1 -%}
-  {%- if _lvl == '2' or _lvl == '3' -%}
+  {%- if _lvl == '2' or _lvl == _h3 -%}
     {%- if _n contains 'id="' -%}{%- assign _count = _count | plus: 1 -%}{%- endif -%}
   {%- endif -%}
 {%- endfor -%}
@@ -30,7 +34,7 @@
 {%- assign _sub_open = false -%}
 {%- for _n in _nodes offset: 1 -%}
   {%- assign _lvl = _n | slice: 0, 1 -%}
-  {%- if _lvl == '2' or _lvl == '3' -%}
+  {%- if _lvl == '2' or _lvl == _h3 -%}
   {%- if _n contains 'id="' -%}
     {%- assign _idparts = _n | split: 'id="' -%}
     {%- assign _id = _idparts[1] | split: '"' | first -%}

@@ -1,7 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // TABLE OF CONTENTS
 //
-// Desktop: a sticky rail placed by .post-shell.
+// Desktop: a sticky rail placed by .post-shell (articles) or by .page--rail
+//          (case studies and the résumé, which add a block of key facts).
 // Mobile:  the layout's <details class="toc-mobile"> collapses it inline.
 //
 // The active entry is the brass on a post page. Nothing else in the article
@@ -15,12 +16,14 @@
 
 // The layout emits both variants so no JavaScript is needed to construct a
 // table of contents. Only one may participate in layout at a time.
-.post-shell > .toc {
+.post-shell > .toc,
+.rail {
   display: none;
 }
 
 @media (min-width: 68.75rem) {
-  .post-shell > .toc {
+  .post-shell > .toc,
+  .rail > .toc {
     display: block;
     max-height: calc(100dvh - var(--header-h) - var(--sp-8));
     overflow-y: auto;
@@ -30,6 +33,73 @@
     scrollbar-width: thin;
     scrollbar-color: var(--line-strong) transparent;
   }
+
+  // The article's grid, with the rail beside the prose and everything after the
+  // prose (related work, the closing strip) full width underneath.
+  .page--rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    column-gap: var(--sp-8);
+  }
+
+  .page--rail > * {
+    grid-column: 1 / -1;
+  }
+
+  .page--rail > .prose {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .rail {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-h) + var(--sp-5));
+    max-height: calc(100dvh - var(--header-h) - var(--sp-8));
+  }
+
+  .rail > .toc {
+    min-height: 0;
+  }
+
+  // The scan layer is three columns in a 54rem column; beside the rail the
+  // column is 44rem, so the decision takes a full row and the other two share
+  // the next.
+  .page--rail .case-scan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page--rail .case-scan__decision {
+    grid-column: 1 / -1;
+  }
+
+  .rail__facts {
+    padding-inline-start: calc(var(--sp-5) + 1px);
+  }
+
+  .rail .article-facts {
+    grid-template-columns: 1fr;
+    gap: var(--sp-3);
+  }
+
+  .rail .article-facts a {
+    overflow-wrap: anywhere;
+  }
+}
+
+// The rail comes first in the DOM (after the masthead, so it is the first thing
+// a keyboard reaches); the prose must not inherit the section gap that
+// `.page > * + *` puts after it. A page with a rail keeps its column against
+// the masthead's left edge at every width (--lead 0); only rail-less pages
+// centre theirs.
+.page--rail > .prose {
+  --lead: 0px;
+  margin-block-start: 0;
 }
 
 .toc > :is(h2, h3, p, .toc__heading) {

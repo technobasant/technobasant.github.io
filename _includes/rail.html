@@ -1,0 +1,41 @@
+{%- comment -%}
+  Sticky right rail for case studies and the résumé, the same shape as the
+  article's TOC rail: "On this page" first (it carries the scroll-spy, which
+  finds the first `.toc`), then a short block of facts the page already has.
+  Below 68.75rem it is not rendered; case studies get the collapsed
+  <details class="toc-mobile"> inside the prose instead.
+
+  Usage: {% include rail.html content=content facts="case" %}
+{%- endcomment -%}
+<div class="rail">
+  {% include toc.html content=include.content levels="2" min_headings=2 %}
+  {%- if include.facts == "case" %}
+  <div class="rail__facts">
+    <h2 class="section-label">Key facts</h2>
+    <dl class="article-facts">
+      {%- if page.period %}<div><dt>Case span</dt><dd>{{ page.period }}</dd></div>{% endif %}
+      {%- if page.role %}<div><dt>Role</dt><dd>{{ page.role }}</dd></div>{% endif %}
+      {%- if page.stack %}<div><dt>Stack</dt><dd>{{ page.stack | join: ", " }}</dd></div>{% endif %}
+      {%- if page.repo or page.live_url or page.cover.link %}
+      <div>
+        <dt>Links</dt>
+        <dd>
+          {%- if page.repo %}<a href="{{ page.repo }}" rel="noopener">Source</a>{% endif -%}
+          {%- if page.live_url %}{% if page.repo %} · {% endif %}<a href="{{ page.live_url }}" rel="noopener">Live</a>{% endif -%}
+          {%- if page.cover.link %}{% if page.repo or page.live_url %} · {% endif %}<a href="{{ page.cover.link | relative_url }}">Write-up</a>{% endif -%}
+        </dd>
+      </div>
+      {%- endif %}
+    </dl>
+  </div>
+  {%- elsif include.facts == "resume" %}
+  <div class="rail__facts">
+    <h2 class="section-label">Links</h2>
+    <dl class="article-facts">
+      <div><dt>PDF</dt><dd><a href="{{ '/assets/basant-bhattarai-resume.pdf' | relative_url }}">Download the résumé</a></dd></div>
+      <div><dt>Email</dt><dd><a href="mailto:{{ site.author.email }}">{{ site.author.email | replace: "@", "@<wbr>" }}</a></dd></div>
+      <div><dt>Elsewhere</dt><dd><a href="{{ site.author.linkedin }}" rel="noopener">LinkedIn</a> · <a href="{{ site.author.github }}" rel="noopener">GitHub</a></dd></div>
+    </dl>
+  </div>
+  {%- endif %}
+</div>
