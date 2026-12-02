@@ -552,6 +552,17 @@
     var links = nav.querySelectorAll(".toc__link, a[href^='#']");
     if (!links.length) return;
 
+    // The label sits above the scroll box. Once the list has scrolled, mark it so
+    // _toc.scss can fade its top edge the way the bottom one always fades.
+    var box = nav.querySelector(".toc__list");
+    if (box) {
+      var edge = function () {
+        box.classList.toggle("is-scrolled", box.scrollTop > 0);
+      };
+      box.addEventListener("scroll", edge, { passive: true });
+      edge();
+    }
+
     var map = {};
     var targets = [];
     Array.prototype.forEach.call(links, function (a) {
@@ -594,9 +605,10 @@
       // Adjust the TOC's own scrollTop; scrollIntoView could also move the page.
       var r = a.getBoundingClientRect();
       var b = box.getBoundingClientRect();
-      // The bottom padding is the mask fade; an entry parked in it is half hidden.
+      // The bottom padding is the mask fade, and the top edge fades the same
+      // distance once scrolled; an entry parked in either is half hidden.
       var pad = parseFloat(getComputedStyle(box).paddingBottom) || 0;
-      if (r.top < b.top) box.scrollTop -= b.top - r.top;
+      if (r.top < b.top + pad) box.scrollTop -= b.top + pad - r.top;
       else if (r.bottom > b.bottom - pad) box.scrollTop += r.bottom - (b.bottom - pad);
     }
 

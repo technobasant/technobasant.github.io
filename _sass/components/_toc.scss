@@ -25,19 +25,35 @@
 @media (min-width: 68.75rem) {
   .post-shell > .toc,
   .rail > .toc {
-    display: block;
+    display: flex;
+    flex-direction: column;
     max-height: calc(100dvh - var(--header-h) - var(--sp-8));
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .toc > h2 {
+    padding-inline-start: var(--sp-5);
+  }
+
+  // The label stays put and only the list scrolls, so it never slides away under
+  // the entries. The bottom padding is the fade: a cut-off entry thins out
+  // instead of ending mid-line, and the last entry still scrolls clear of it.
+  // Once the list has scrolled (site.js adds .is-scrolled) the top edge fades
+  // the same way. The padding sits on the list, inside the scroll box, so the
+  // active bar that hangs into it is not clipped.
+  .toc > .toc__list {
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-inline-start: var(--sp-5);
-    // A list taller than the viewport scrolls inside its box. The bottom padding
-    // is the fade: a cut-off entry thins out instead of ending mid-line, and the
-    // last entry still scrolls clear of it.
     padding-block-end: var(--sp-5);
     mask-image: linear-gradient(#000 calc(100% - var(--sp-5)), transparent);
-    border-inline-start: 1px solid var(--line);
     scrollbar-width: thin;
     scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .toc > .toc__list.is-scrolled {
+    mask-image: linear-gradient(transparent, #000 var(--sp-5), #000 calc(100% - var(--sp-5)), transparent);
   }
 
   // The prose and its rail, in a box of their own: the rail sticks within it and
