@@ -919,13 +919,13 @@ ddb_colocation_join:
   context: "Citus refuses the repartitioned version until citus.enable_repartition_joins is on. A one-tenant query routed to a single shard ran at a p50 of 3.77 ms."
 
 ddb_skew_spread:
-  value: "2.36× → 1.10×"
+  value: "2.10× → 1.08×"
   label: "spread between the largest and smallest worker"
-  method: "node bytes after the default by_disk_size rebalance, then after isolating the largest tenant to its own shard and rebalancing with citus.rebalancer_by_disk_size_base_cost set to 0"
+  method: "node bytes after the default (by_shard_count) rebalance, then after isolating the largest tenant to its own shard and rebalancing with citus.rebalancer_by_disk_size_base_cost set to 0"
   scope: "independent"
   source: "distributed-db-lab (2026)"
-  window: "measured Oct 2026"
-  context: "The largest tenant's events shard was 7.4× the median. Isolation took 12.8 s and the follow-up rebalance 13.9 s; no move can split a shard, so moving alone could not fix it."
+  window: "measured Dec 2026, from a clean make citus run"
+  context: "The largest tenant's events shard was 7.9× the median. Isolation took 6.4 s and the follow-up rebalance 6.7 s; no move can split a shard, so moving alone could not fix it."
 
 ddb_tsdb_compression:
   value: "17.0×"

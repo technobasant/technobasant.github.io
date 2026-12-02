@@ -351,7 +351,7 @@ distributed-db-lab:
       note: "One co-location group by tenant, so a one-tenant query and its joins hit 1 of 32 shards."
     - name: "Rebalance"
       tech: ["citus_rebalance_start", "tenant isolation"]
-      note: "0 errors as shards moved under load; the whale's shard, 7.4× the median, needed a split."
+      note: "0 errors as shards moved under load; the whale's shard, 7.9× the median, needed a split."
     - name: "Time-series"
       tech: ["TimescaleDB 2.30", "continuous aggregates"]
       note: "Raw chunks age out; daily candles, checked against raw, survive the retention drop."

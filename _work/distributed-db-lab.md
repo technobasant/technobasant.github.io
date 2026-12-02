@@ -1,7 +1,7 @@
 ---
 title: "Sharding Postgres with Citus, measured against TimescaleDB and ClickHouse"
 seo_title: "Distributed DB lab: Citus sharding, TimescaleDB and ClickHouse, measured"
-hook: "A schema that refused to distribute six ways, a tenant whose shard was 7.4× the median, and a rebalance under live writes"
+hook: "A schema that refused to distribute six ways, a tenant whose shard was 7.9× the median, and a rebalance under live writes"
 description: "A Citus migration that failed six ways before it worked, a rebalance under load with zero errors, and TimescaleDB and ClickHouse measured on the same data."
 date: 2026-10-14
 last_modified_at: 2026-10-14
@@ -109,7 +109,7 @@ Two tests pin that order, and the planner, catalog queries included, is in [tool
 
 **A node can join under write load.** With eight client threads running, adding a third worker moved seven shard groups in 37.1 s with {{ site.data.metrics.ddb_rebalance_errors.value }} across 977,368 operations, and all 195,543 acknowledged writes were there afterwards. Write p99 rose from 38.0 ms to 54.7 ms while shards moved.
 
-**Skew needs splitting, not moving.** The largest tenant's shard was 7.4× the median. After the default rebalance the workers were 2.36× apart and the rebalancer declined every further move, because `by_disk_size` adds a fixed 100 MiB to each shard group's cost and shards of tens of megabytes all look alike. Isolating that tenant to its own shard and rebalancing with the base cost at 0 took the spread to 1.10×.
+**Skew needs splitting, not moving.** The largest tenant's shard was 7.9× the median. After the default rebalance the workers were 2.10× apart, and with that tenant isolated to its own shard the size-based rebalancer still declined every move, because `by_disk_size` adds a fixed 100 MiB to each shard group's cost and shards of tens of megabytes all look alike. Rebalancing with the base cost at 0 took the spread to 1.08×.
 
 **TimescaleDB: key order is a trade-off.** An entity-led primary key made entity queries 2.3–3.2× faster, but its index grew to 1.43× the heap against 0.91× for a time-led key, because time-ordered ingest only appends to a time-led B-tree. Columnstore made the data {{ site.data.metrics.ddb_tsdb_compression.value }}, and daily candles came from a continuous aggregate in 0.157 ms instead of 15.3 ms.
 
