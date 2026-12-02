@@ -14,6 +14,8 @@ require "nokogiri"
 #                numeric when most columns after the first hold figures, text
 #                otherwise. Numeric tables keep their grid and scroll when they
 #                must; text tables with three or more columns restack.
+#   num          on body cells after the first that hold a figure, so only
+#                figures get tabular numerals
 #   ARIA roles   the stylesheet changes `display` on these elements, and a
 #                browser that drops table semantics for display: block would
 #                otherwise read the cards out as a run of paragraphs.
@@ -56,7 +58,12 @@ module ProseTables
     rows = table.css("tbody tr").map { |r| r.css("th, td").to_a }
     rows.each do |cells|
       cells.each_with_index do |c, i|
-        c["data-label"] = labels[i] if c.name == "td" && labels[i] && !labels[i].empty?
+        next unless c.name == "td"
+
+        c["data-label"] = labels[i] if labels[i] && !labels[i].empty?
+        # A figure cell gets tabular numerals; a text cell must not, because
+        # Inter's tnum also widens the hyphen.
+        c["class"] = (c["class"].to_s.split << "num").uniq.join(" ") if i.positive? && squish(c).match?(NUMBER)
       end
     end
 

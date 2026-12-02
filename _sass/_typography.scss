@@ -143,10 +143,12 @@ abbr[title] {
   cursor: help;
 }
 
-// Tabular figures wherever numbers are compared vertically.
+// Tabular figures wherever numbers are compared vertically. Only on cells that
+// hold a figure (td.num, set by _plugins/prose_tables.rb): Inter's tnum also
+// widens the hyphen, so a text cell would read "free - form".
 .stats li > strong,
 .portfolio-proof strong,
-.table--numeric :is(th, td):not(:first-child),
+td.num,
 time {
   font-variant-numeric: tabular-nums;
 }
