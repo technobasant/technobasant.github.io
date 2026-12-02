@@ -1,0 +1,86 @@
+# Mechanism stepper for _posts/2026-10-14-json-schema-compatibility-data-contracts.md.
+# Every caption and label is the post's own wording, from the opening two paragraphs
+# (the removed optional status, the added optional channel), the paragraph on
+# additionalProperties under "Compatible with what?", the table "Schema changes commonly
+# treated as safe, and the direction each one breaks" and the paragraph on the default
+# row. No figures: the post's score table and oracle figures are not repeated here.
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Why a change that looks safe breaks one direction"
+caption: "BACKWARD: V(old) ⊆ V(new), which protects readers of history. FORWARD: V(new) ⊆ V(old), which protects consumers."
+nodes:
+  - { id: olddocs, label: "Old documents", sub: "history, already written" }
+  - { id: newcontract, label: "New contract", sub: "the changed version" }
+  - { id: newdocs, label: "New documents", sub: "written from now on" }
+  - { id: consumers, label: "Old contract", sub: "what consumers built against" }
+edges:
+  - { from: olddocs, to: newcontract }
+  - { from: newcontract, to: newdocs }
+  - { from: newdocs, to: consumers }
+counters:
+  - { id: back, label: "Breaks history (BACKWARD)" }
+  - { id: fwd, label: "Breaks consumers (FORWARD)" }
+scenarios:
+  - label: "Optional field removed, open object"
+    tab: "Field removed"
+    tab_short: "Removed"
+    setting: "An orders contract; the optional status field; an open object"
+    steps:
+      - caption: "The producer removes the optional status field. No pipeline fails, nobody required it, and it looks like the safest change there is."
+        active: [newcontract]
+        nodes:
+          newcontract: { state: warn, text: "status removed" }
+      - caption: "A field that is absent from properties takes the schema of additionalProperties. For an open object that schema accepts anything. The name is now unconstrained."
+        active: [newcontract]
+        nodes:
+          newcontract: { state: warn, text: "status unconstrained" }
+      - caption: "The producer is free to write \"status\": 42."
+        active: [newcontract, newdocs]
+        nodes:
+          newdocs: { state: warn, text: "\"status\": 42" }
+      - caption: "Every consumer that built a switch on the old enum receives it with the contract's blessing."
+        active: [newdocs, consumers]
+        nodes:
+          consumers: { state: danger, text: "receives 42" }
+        counters:
+          back: "no"
+          fwd: "yes"
+  - label: "Optional field added, open object"
+    tab: "Field added"
+    tab_short: "Added"
+    setting: "An optional channel field added to an open object"
+    steps:
+      - caption: "Add an optional channel field to an open object."
+        active: [newcontract]
+        nodes:
+          newcontract: { state: warn, text: "channel added" }
+      - caption: "The open object always accepted a field called channel with any value at all."
+        active: [olddocs]
+        nodes:
+          olddocs: { state: warn, text: "any channel value" }
+      - caption: "Nothing says the old documents that carry one carry a string. The history you have already written can fail the new contract."
+        active: [olddocs, newcontract]
+        nodes:
+          olddocs: { state: danger, text: "can fail" }
+        counters:
+          back: "yes"
+          fwd: "no"
+  - label: "Required field added, with a default"
+    tab: "Required with default"
+    tab_short: "Default"
+    setting: "The row that catches anyone who learned schema evolution on Avro"
+    steps:
+      - caption: "A required field is added, with a default."
+        active: [newcontract]
+        nodes:
+          newcontract: { state: warn, text: "required, default" }
+      - caption: "In JSON Schema, default is an annotation. Validators do not fill it in."
+        active: [newcontract]
+        nodes:
+          newcontract: { state: warn, text: "default not filled" }
+      - caption: "Adding a required field with a default still rejects every older document that lacks it."
+        active: [olddocs, newcontract]
+        nodes:
+          olddocs: { state: danger, text: "rejected" }
+        counters:
+          back: "yes"
+          fwd: "no"

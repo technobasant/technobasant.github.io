@@ -1,0 +1,94 @@
+# Mechanism stepper for _posts/2026-10-19-delta-delete-is-not-erasure.md.
+# Every caption, label and figure is the post's own wording or number, from the table
+# "An erased user's rows after each step, in the current table and by time travel", the
+# section "What each step did", and the Boundary callout (the UniForm measurement:
+# "rewrote all 8 files that held them, and time travel still returned all 100 until the
+# retention passed and VACUUM ran").
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Where user 7's rows are after each step"
+caption: "One Delta table of 5,000 events for 50 users on Databricks SQL 2026.39 (Free Edition); user 7 has 100 rows."
+nodes:
+  - { id: current, label: "Current version", sub: "what a query sees" }
+  - { id: files, label: "Data files", sub: "hold user 7's rows" }
+  - { id: history, label: "Earlier versions", sub: "time travel" }
+edges:
+  - { from: current, to: files }
+  - { from: history, to: files }
+counters:
+  - { id: cur, label: "Current table" }
+  - { id: tt, label: "Time travel to before the delete" }
+  - { id: rewritten, label: "Files rewritten by the delete" }
+scenarios:
+  - label: "Deletion vectors: DELETE, purge, VACUUM, then the retention"
+    tab: "Deletion vectors"
+    tab_short: "Vectors"
+    setting: "Tables created without asking for them had deletion vectors switched on"
+    steps:
+      - caption: "Before: the current table returns all 100 of user 7's rows."
+        active: [current, files]
+        nodes:
+          current: { state: ok, text: "100 rows" }
+        counters:
+          cur: "100"
+      - caption: "DELETE FROM t WHERE user_id = 7 wrote 8 deletion vectors and rewrote 0 files. The user's rows were still in the same data files, bit for bit, marked as gone. Every earlier version pointed at those files and returned all 100 rows."
+        active: [current, files, history]
+        nodes:
+          current: { state: ok, text: "0 rows" }
+          files: { state: warn, text: "marked deleted" }
+          history: { state: danger, text: "returns 100" }
+        counters:
+          cur: "0"
+          tt: "100"
+          rewritten: "0, 8 deletion vectors written"
+      - caption: "REORG TABLE t APPLY (PURGE) rewrote 8 files without the rows, and the current version now points at them. The old files were still referenced by the earlier versions, so time travel still returned the rows."
+        active: [current, files, history]
+        nodes:
+          files: { state: warn, text: "old files kept" }
+          history: { state: danger, text: "returns 100" }
+        counters:
+          cur: "0"
+          tt: "100"
+          rewritten: "8, without the rows"
+      - caption: "VACUUM t RETAIN 0 HOURS was refused: DELTA_VACUUM_RETENTION_PERIOD_TOO_SHORT. A shorter retention than the table's setting needs a safety check switched off, which is not something an erasure job should do."
+        active: [files]
+        nodes:
+          files: { state: warn, text: "vacuum refused" }
+      - caption: "VACUUM t at the default retention, 7 days, removed nothing time travel used. The current table returned 0 rows; time travel still returned 100."
+        active: [current, files, history]
+        nodes:
+          files: { state: warn, text: "old files kept" }
+          history: { state: danger, text: "returns 100" }
+        counters:
+          cur: "0"
+          tt: "100"
+      - caption: "After the table's retention (set to 1 hour for the test) had passed, VACUUM removed the old files, and Databricks refused time travel to the version before the delete. That refusal is the proof an erasure needs."
+        active: [current, files, history]
+        nodes:
+          files: { state: ok, text: "old files removed" }
+          history: { state: ok, text: "refused" }
+        counters:
+          cur: "0"
+          tt: "refused"
+  - label: "UniForm table: no deletion vectors"
+    tab: "UniForm"
+    tab_short: "UniForm"
+    setting: "The format the company's design chose so other engines read it as Iceberg"
+    steps:
+      - caption: "On a UniForm table, Databricks refused deletion vectors outright."
+        active: [current, files]
+        nodes:
+          files: { state: warn, text: "no deletion vectors" }
+      - caption: "Deleting the user's rows rewrote all 8 files that held them."
+        active: [current, files]
+        nodes:
+          current: { state: ok, text: "0 rows" }
+          files: { state: warn, text: "all 8 rewritten" }
+        counters:
+          rewritten: "all 8"
+      - caption: "Time travel still returned all 100 until the retention passed and VACUUM ran."
+        active: [files, history]
+        nodes:
+          files: { state: warn, text: "old files kept" }
+          history: { state: danger, text: "returns 100" }
+        counters:
+          tt: "100"

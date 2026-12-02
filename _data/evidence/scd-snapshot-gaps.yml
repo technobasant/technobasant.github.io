@@ -1,0 +1,18 @@
+# Evidence callout for _posts/2026-10-18-type-1-dimension-revenue-wrong-plan.md.
+# Figures and method are the post's, from the section "A snapshot only knows what an
+# extract showed": 570 changes, 533 survived, the other 37 (26 trial upgrades), "0 of
+# 5,048 invoices were affected", "734 of 906,015 events (0.08%)", "Type 1 put 13.65%
+# there". Method from the Boundary callout and the intro paragraph that begins "The
+# code is data-stack-lab" ("CI regenerates the data ... fails if a single number moves").
+label: "What the monthly extracts missed"
+metrics:
+  - value: "37 of 570"
+    label: "changes in the year were replaced before the next month-end extract, 26 of them trial upgrades that started and ended inside a month"
+    tone: warn
+  - value: "0 of 5,048"
+    label: "invoices affected: they are billed at 00:00 on the first, the instant the extract is taken"
+  - value: "0.08%"
+    from: "13.65%"
+    label: "Type 2 against Type 1: 734 of 906,015 usage events on the wrong plan, all inside states no extract saw"
+    tone: warn
+method: "Generated data from one fixed-seed generator, one year, a full extract on the first of each month and a dbt snapshot after each load; CI regenerates the data and fails if a single number moves."

@@ -74,6 +74,9 @@ One user, with 551 events, asks to be erased. Each table gets the same statement
 | The same, plain Delta with deletion vectors | 0, then 3 of 3 at the purge | deferred to the purge | 3.8 s, plus the purge |
 | One user table of 60,000 rows | 1 of 1 | **59,999** | 1.1 s |
 {: aria-label="What erasing one person rewrote, by where the model kept their identity" }
+{: .bars data-bars="Rows rewritten" }
+
+{% include stepper.html id="erasure-cost-model" %}
 
 To change 551 rows, the wide table rewrote all of its data. The user table rewrote one small file.
 

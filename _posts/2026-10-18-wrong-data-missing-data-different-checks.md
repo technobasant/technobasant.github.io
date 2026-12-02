@@ -76,6 +76,8 @@ August was delivered clean and accepted, to give the checks a baseline. Septembe
 
 The checks sit in three layers. The batch model selects its columns by name under an enforced contract, so a renamed column fails the build before anything else runs. Row tests look for wrong values. Batch tests look at the day as a whole: its volume against the median of the last seven accepted days, each platform's share against its recent share, and each file's row count against the manifest the producer sent with it. No check fired on any of the twenty clean days.
 
+{% include stepper.html id="dq-missing-rows" %}
+
 ## A unique test on raw events fails every day
 
 The first version of the checks failed on every single day, clean ones included. Event delivery is at least once: on an ordinary day 0.8% of events arrived twice, some across midnight. A `unique` test on what arrived fired daily, and a check that fires daily is a check nobody reads.
@@ -85,6 +87,8 @@ The model now deduplicates first: the first delivery of each event wins, and eve
 ## Missing rows leave nothing for a row test
 
 The truncated upload delivered 1,145 perfectly valid rows. The silent platform delivered 2,613 perfectly valid rows. On the late day, 2,092 valid rows arrived and 1,040 were still on their way. Not one row test could fail, because every row that arrived was correct.
+
+{% include evidence.html id="dq-silent-platform" %}
 
 Three batch checks saw them, each for a different reason:
 
