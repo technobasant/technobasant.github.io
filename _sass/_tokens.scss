@@ -29,58 +29,38 @@
   --status-ok: #4e9b68;
 
   // ── Type families ─────────────────────────────────────────────────────────
-  // Serif for prose, sans for UI. In a survey of 26 data/infra sites the serif
-  // camp is almost exactly the infrastructure-writing camp — Brooker (Georgia),
-  // Willison (Georgia), Sivers (Georgia), Jepsen (TeX Gyre Schola), Nelhage
-  // (Vollkorn), Eaton (Merriweather), Morling (Lora) — while all-sans marks the
-  // design-engineer sites. This is genre signalling, not taste.
-  //
-  // The stack is deliberately system-only: it costs zero bytes and zero
-  // requests, which matters more than a licensed face on a site whose whole
-  // proposition is that it is fast. brandur.org ships `ui-serif` and nothing
-  // else. Iowan Old Style and Charter are excellent on Apple platforms; Georgia
-  // carries Windows and Android.
+  // Three faces, one job each. Inter sets everything you read and every figure.
+  // Fraunces is for page H1 and section H2 only. JetBrains Mono is for code.
   --font-display: "Fraunces", "Fraunces Fallback", Georgia, "Times New Roman", serif;
-  --font-prose: ui-serif, "Iowan Old Style", Charter, "Bitstream Charter", Georgia, "Times New Roman", serif;
   --font-body: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
-  // ── Fluid type ramp ───────────────────────────────────────────────────────
-  // Utopia-style: min at 320px viewport, max at 1200px. Body is 17px on desktop.
-  // 12→13 · 14→15 · 16→17 · 18→20 · 20→24 · 23→30 · 27→40 · 40→68
-  --step--2: clamp(0.8125rem, 0.79rem + 0.11vw, 0.875rem);
-  --step--1: clamp(0.9375rem, 0.915rem + 0.11vw, 1rem);
-  // Body is 17→19px. Nothing in either survey sets prose below 17px:
-  // justinjaffray and scattered-thoughts 20, maxhalford 19, chrisalbon ~18.8,
-  // jepsen 18.7, aphyr 18, vondra and morling 17.
-  --step-0: clamp(1.0625rem, 1.019rem + 0.188vw, 1.1875rem);
-  --step-1: clamp(1.125rem, 1.08rem + 0.227vw, 1.25rem);
-  --step-2: clamp(1.25rem, 1.159rem + 0.455vw, 1.5rem);
-  --step-3: clamp(1.4375rem, 1.278rem + 0.795vw, 1.875rem);
-  --step-4: clamp(1.6875rem, 1.392rem + 1.477vw, 2.5rem);
-  // Hero display, pulled back from 68px. A 48px+ name-H1 is the Tailwind
-  // Spotlight signature and now reads as template; leerob sets his own name at
-  // 24px and brandur has no H1 at all. This still reads as display type without
-  // wrapping a three-word headline onto three lines.
-  --step-5: clamp(2.125rem, 1.756rem + 1.84vw, 3.25rem);
+  // ── Type scale ────────────────────────────────────────────────────────────
+  // Six steps and no others. Each is one clamp() from the phone value at 320px
+  // to the desktop value at 1280px:
+  //   xs 13→14 · sm 15→16 · md 17→18 · lg 21→24 · xl 28→34 · 2xl 36→52
+  // md is body prose; sm is labels and meta; xs is the floor (12.8px); lg is H3,
+  // lede and card titles; xl is H2; 2xl is every page H1.
+  --fs-xs: clamp(0.8125rem, 0.7917rem + 0.1042vw, 0.875rem);
+  --fs-sm: clamp(0.9375rem, 0.9167rem + 0.1042vw, 1rem);
+  --fs-md: clamp(1.0625rem, 1.0417rem + 0.1042vw, 1.125rem);
+  --fs-lg: clamp(1.3125rem, 1.25rem + 0.3125vw, 1.5rem);
+  --fs-xl: clamp(1.75rem, 1.625rem + 0.625vw, 2.125rem);
+  --fs-2xl: clamp(2.25rem, 1.9167rem + 1.6667vw, 3.25rem);
 
   // ── Line height ───────────────────────────────────────────────────────────
-  --lh-display: 1.03;
-  --lh-heading: 1.18;
+  --lh-display: 1.05;
+  --lh-heading: 1.15;
   --lh-ui: 1.4;
-  --lh-prose: 1.65;
+  --lh-prose: 1.6;
   --lh-code: 1.6;
 
   // ── Tracking ──────────────────────────────────────────────────────────────
-  // Graded to size, following Geist's published ramp: -0.02em to 20px,
-  // -0.04em at 24-32px, -0.06em from 40px up. The hero tops out near 56px.
-  --ls-display: -0.045em;
-  --ls-heading: -0.018em;
-  // Zero, deliberately. Across Geist, iA, Emil Kowalski and Josh Comeau the
-  // negative-tracking ramp is graded to size and body copy always sits at 0;
-  // a global letter-spacing is the tell in the other direction.
-  --ls-body: 0em;
-  --ls-label: 0.1em; // Butterick: 5-12% extra space with caps; 0.14em was over
+  // Only Fraunces display type is tracked, and only lightly. Body, labels and
+  // figures sit at zero. --ls-label survives for the ledger component alone.
+  --ls-display: -0.02em; // H1
+  --ls-heading: -0.01em; // H2
+  --ls-label: 0.1em;
 
   // ── Measure & containers ──────────────────────────────────────────────────
   // Measured from two surveys of sites in this genre. Prose measure clusters at
@@ -92,7 +72,9 @@
   --measure-lede: 38rem;
   --measure-wide: 54rem;
 
-  --w-prose: var(--measure);
+  // --measure is the older 44rem container (the ledger still sizes against it).
+  // --w-prose is the reading measure: 38rem is 69 characters a line of 18px Inter.
+  --w-prose: 38rem;
   --w-wide: 54rem;
   --w-page: 64rem;
   --w-shell: 68rem;

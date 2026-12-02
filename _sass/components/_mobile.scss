@@ -267,7 +267,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
   }
 
   .tabbar__label {
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
     font-weight: 500;
     line-height: 1;
     letter-spacing: 0;
@@ -279,7 +279,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
   }
 
   .tabbar__link[aria-current="page"] .tabbar__label {
-    font-weight: 650;
+    font-weight: 600;
   }
 
   .tabbar__link[aria-current="page"] .tabbar__icon {
@@ -345,13 +345,13 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
   // drawer they replace, still well above 44px.
   .nav-dialog nav {
     padding-block: var(--sp-3);
-    font-size: clamp(1.5rem, 7vw, 2rem);
+    font-size: var(--fs-lg);
   }
 
   .nav-dialog .nav__link {
     min-block-size: 3.5rem;
     padding-block: var(--sp-3);
-    font-size: clamp(1.5rem, 7vw, 2rem);
+    font-size: var(--fs-lg);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -415,11 +415,6 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
 
   .capability:last-child {
     border-block-end: 0;
-  }
-
-  .capability__index {
-    font-weight: 600;
-    letter-spacing: var(--ls-label);
   }
 
   .capability__copy p {

@@ -1,9 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPOGRAPHY
 //
-// Fraunces is a display face and nothing else: page h1, section h2, stat
-// numerals. Its defaults ("SOFT" and "WONK" on) read cute; both are pinned to 0
-// so it reads as a well-cut serif instead of a bakery logo.
+// Fraunces is a display face for page H1 and section H2 only. Everything else,
+// numerals included, is Inter.
 // ─────────────────────────────────────────────────────────────────────────────
 
 h1,
@@ -14,9 +13,32 @@ h5,
 h6 {
   font-weight: 600;
   line-height: var(--lh-heading);
-  letter-spacing: var(--ls-heading);
   color: var(--ink-1);
   text-wrap: balance;
+}
+
+// Fraunces is H1 and H2 and nothing else. Its defaults ("SOFT" and "WONK" on)
+// read cute, but the shipped subset is wght-only, so those axes are not tuned.
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+h1 {
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+}
+
+h2 {
+  font-size: var(--fs-xl);
+  letter-spacing: var(--ls-heading);
+}
+
+h3 {
+  font-size: var(--fs-lg);
+  line-height: 1.25;
 }
 
 p,
@@ -27,40 +49,30 @@ blockquote {
   text-wrap: pretty;
 }
 
-// Display face. Applied deliberately, never inherited into body copy.
-// `:not(.section-label)` — the layouts label a section with <h2 class="section-label">,
-// which must stay a small upright caps label, not a display line.
-.section-head h2:not(.section-label),
-.stats li > strong {
-  // Numerals in Inter, not Fraunces: the Fraunces subset ships only `liga` and
-  // `rvrn`, so `tabular-nums` on it is a silent no-op and stacked figures came
-  // out ragged. The wght-only subset also makes SOFT/WONK dead declarations.
-  font-family: var(--font-body);
+b,
+strong,
+th {
   font-weight: 600;
-  letter-spacing: var(--ls-display);
-  line-height: var(--lh-display);
 }
 
 // ── Eyebrow / section label ──────────────────────────────────────────────────
-// Small caps-ish label. Set in --ink-3, NOT brass: there is one brass element
-// per viewport and it is never a label.
+// The one label style: sentence case, Inter 500, no tracking, --ink-2.
 .eyebrow,
 .section-label {
   display: block;
   margin: 0 0 var(--sp-3);
-  font-size: var(--step--2);
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 500;
   line-height: var(--lh-ui);
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 // ── Lede ─────────────────────────────────────────────────────────────────────
 .lede {
   margin: 0;
   max-width: var(--measure-lede);
-  font-size: var(--step-1);
+  font-size: var(--fs-lg);
   line-height: 1.5;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -81,7 +93,6 @@ blockquote {
 
 .section-head h2:not(.section-label) {
   margin: 0;
-  font-size: var(--step-3);
 }
 
 .section-head .section-label {
@@ -93,7 +104,7 @@ blockquote {
   flex-basis: 100%;
   margin: 0;
   max-width: var(--measure-lede);
-  font-size: var(--step--1);
+  font-size: var(--fs-sm);
   color: var(--ink-2);
 }
 
@@ -105,8 +116,8 @@ blockquote {
   gap: 0.4em;
   min-height: 2.75rem;
   max-width: 100%;
-  font-size: var(--step--1);
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: 500;
   color: var(--ink-2);
   text-decoration: none;
   white-space: normal;
@@ -123,7 +134,7 @@ blockquote {
 
 
 small {
-  font-size: var(--step--1);
+  font-size: var(--fs-sm);
 }
 
 abbr[title] {
@@ -134,6 +145,7 @@ abbr[title] {
 
 // Tabular figures wherever numbers are compared vertically.
 .stats li > strong,
+.portfolio-proof strong,
 .case-glance dd,
 td,
 time {

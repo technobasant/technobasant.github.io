@@ -26,41 +26,16 @@
     minmax(0, calc((var(--w-wide) - var(--w-prose)) / 2)) [wide-end]
     minmax(var(--gutter), 1fr) [full-end];
 
-  // Running text is serif; UI chrome around it stays sans. Elements that are
-  // interface rather than prose — chips, badges, buttons, tables of contents,
-  // code — opt back out below and in their own components.
-  font-family: var(--font-prose);
-  font-size: var(--step-0);
+  // Running text is Inter; Fraunces is for H1/H2 only, mono for code only.
+  font-size: var(--fs-md);
   line-height: var(--lh-prose);
   color: var(--ink-1);
 }
 
-// Serifs carry more visual weight at the same nominal size, so the measure
-// tightens slightly and the tracking relaxes back to normal.
-.prose > p,
-.prose > ul,
-.prose > ol,
-.prose > blockquote,
-.prose > dl {
-  letter-spacing: 0;
-}
-
-// Structural and interface children keep the sans face.
+// Code keeps the mono face.
 .prose :where(code, kbd, samp, pre) { font-family: var(--font-mono); }
-.prose :where(table, .callout__title, figcaption, .chip, .badge) {
-  font-family: var(--font-body);
-}
-
 .template-post .prose {
-  font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.1875rem);
-  line-height: 1.7;
   counter-reset: article-section;
-}
-
-.template-post .prose > p:first-of-type {
-  font-size: var(--step-1);
-  line-height: 1.65;
-  color: var(--ink-1);
 }
 
 .prose > * {
@@ -140,17 +115,14 @@
   padding: var(--sp-3) var(--sp-4);
   border-inline-start: 2px solid var(--accent);
   background: color-mix(in oklab, var(--accent) 5%, transparent);
-  font-size: var(--step--1);
+  font-size: var(--fs-sm);
   color: var(--ink-2);
 }
 
 .prose > .verify > strong:first-child {
   margin-inline-end: 0.35em;
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-weight: 600;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-size: var(--fs-sm);
+  font-weight: 500;
   color: var(--accent);
 }
 .prose > hr {
@@ -169,14 +141,6 @@
   display: none;
 }
 
-.prose h2 {
-  font-family: var(--font-display);
-  font-variation-settings: "SOFT" 0, "WONK" 0;
-  font-size: var(--step-3);
-  letter-spacing: var(--ls-display);
-  line-height: 1.15;
-}
-
 .template-post .prose > h2 {
   counter-increment: article-section;
   display: grid;
@@ -188,8 +152,7 @@
 .template-post .prose > h2::before {
   content: counter(article-section, decimal-leading-zero);
   padding-block-start: 0.22em;
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
+  font-size: var(--fs-xs);
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0;
@@ -204,15 +167,13 @@
 }
 
 .prose h3 {
-  font-size: var(--step-1);
+  font-size: var(--fs-lg);
   line-height: 1.3;
 }
 
 .prose h4 {
-  font-size: var(--step-0);
-  font-weight: 700;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-size: var(--fs-md);
+  font-weight: 600;
   color: var(--ink-2);
 }
 
@@ -241,7 +202,7 @@
 .prose > * strong,
 .prose > strong,
 .prose > * b {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .prose em {
@@ -293,7 +254,7 @@
 }
 
 .prose dl:not([class]) > dt {
-  font-weight: 650;
+  font-weight: 600;
   color: var(--ink-2);
 }
 
@@ -317,7 +278,7 @@
   padding-inline-start: var(--sp-5);
   border-inline-start: 2px solid var(--line-strong);
   color: var(--ink-2);
-  font-size: var(--step-1);
+  font-size: var(--fs-md);
   line-height: 1.5;
 }
 
@@ -328,7 +289,7 @@
 .prose blockquote cite {
   display: block;
   margin-block-start: var(--sp-3);
-  font-size: var(--step--1);
+  font-size: var(--fs-sm);
   font-style: normal;
   color: var(--ink-3);
 }
@@ -342,7 +303,7 @@
 // unpredictably.
 .prose table {
   width: 100%;
-  font-size: var(--step--1);
+  font-size: var(--fs-sm);
   line-height: 1.45;
   border-collapse: collapse;
   border-block: 1.5px solid var(--line-strong); // \toprule + \bottomrule
@@ -355,8 +316,7 @@
   align-items: center;
   min-height: 2rem;
   margin-block-end: calc(var(--sp-3) * -1);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
+  font-size: var(--fs-xs);
   line-height: 1.4;
   color: var(--ink-3);
 }
@@ -366,8 +326,8 @@
 }
 
 .prose th {
-  font-size: var(--step--1);
-  font-weight: 650;
+  font-size: var(--fs-sm);
+  font-weight: 600;
   letter-spacing: 0;
   // Sentence case. Not one of Jepsen, Distill, the FT or latex-css uppercases a
   // table header — that is a dashboard convention. Weight and the midrule do the
@@ -430,7 +390,7 @@
 
 .prose caption::before {
   content: "Table " counter(prose-table) ". ";
-  font-weight: 650;
+  font-weight: 600;
   color: var(--ink-1);
 }
 
@@ -509,7 +469,7 @@
       &::before {
         content: attr(data-label);
         display: block;
-        font-size: var(--step--2);
+        font-size: var(--fs-xs);
         font-weight: 600;
         color: var(--ink-3);
       }
@@ -518,7 +478,7 @@
     td:first-child {
       position: static;
       background: none;
-      font-weight: 650;
+      font-weight: 600;
       color: var(--ink-1);
 
       &::before {
@@ -542,7 +502,7 @@
 
 .prose figcaption {
   margin-block-start: var(--sp-3);
-  font-size: var(--step--1);
+  font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--ink-3);
   text-wrap: pretty;
@@ -575,7 +535,7 @@
   --flow: 3rem;
   padding-block-start: var(--sp-5);
   border-block-start: 1px solid var(--line);
-  font-size: var(--step--1);
+  font-size: var(--fs-sm);
   color: var(--ink-2);
 }
 

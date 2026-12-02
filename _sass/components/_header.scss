@@ -52,10 +52,8 @@
 
 .mark__name {
   font-family: var(--font-display);
-  font-variation-settings: "SOFT" 0, "WONK" 0;
-  font-size: var(--step-0);
+  font-size: var(--fs-md);
   font-weight: 600;
-  letter-spacing: var(--ls-display);
   line-height: 1;
   color: var(--ink-1);
   white-space: nowrap;
@@ -64,7 +62,7 @@
 .mark__name span {
   font-family: inherit;
   font-size: inherit;
-  font-weight: 450;
+  font-weight: 400;
   letter-spacing: inherit;
   color: var(--ink-2);
 }

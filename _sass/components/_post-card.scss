@@ -43,17 +43,15 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2) var(--sp-3);
-  font-size: var(--step--2);
-  letter-spacing: 0.04em;
+  font-size: var(--fs-xs);
   color: var(--ink-3);
 }
 
 .post-card__title {
   min-width: 0;
   margin: 0;
-  font-size: var(--step-1);
+  font-size: var(--fs-lg);
   font-weight: 600;
-  letter-spacing: var(--ls-heading);
   line-height: 1.3;
 }
 
@@ -82,7 +80,7 @@
 
 .post-card__desc {
   margin: 0;
-  font-size: var(--step--1);
+  font-size: var(--fs-sm);
   line-height: 1.55;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -91,7 +89,7 @@
 .post-card__time {
   margin: auto 0 0;
   padding-block-start: var(--sp-3);
-  font-size: var(--step--2);
+  font-size: var(--fs-xs);
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
@@ -102,8 +100,8 @@
   align-self: flex-start;
   gap: var(--sp-2);
   margin-block-start: var(--sp-2);
-  font-size: var(--step--2);
-  font-weight: 650;
+  font-size: var(--fs-xs);
+  font-weight: 500;
   color: var(--ink-3);
   transition: color var(--dur-1) var(--ease-standard),
     transform var(--dur-1) var(--ease-standard);
@@ -198,10 +196,7 @@
   grid-column: 3;
   grid-row: 1;
   max-width: 30ch;
-  font-family: var(--font-display);
-  font-variation-settings: "SOFT" 0, "WONK" 0;
-  font-size: var(--step-2);
-  letter-spacing: var(--ls-display);
+  font-size: var(--fs-lg);
   line-height: 1.12;
 }
 

@@ -14,7 +14,7 @@ $nav-bp: 54rem;
   display: flex;
   align-items: center;
   gap: var(--sp-1);
-  font-size: var(--step--1);
+  font-size: var(--fs-sm);
   font-weight: 500;
 }
 
@@ -213,8 +213,7 @@ $nav-bp: 54rem;
   align-items: stretch;
   justify-content: start;
   padding-block: var(--sp-6);
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 10vw, 3.25rem);
+  font-size: var(--fs-xl);
   line-height: 1.05;
 }
 
@@ -223,8 +222,7 @@ $nav-bp: 54rem;
   padding-block: var(--sp-4);
   padding-inline: 0;
   border-block-end: 1px solid var(--line);
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 10vw, 3.25rem);
+  font-size: var(--fs-xl);
   line-height: 1.05;
   color: var(--ink-1);
 }
@@ -242,7 +240,7 @@ $nav-bp: 54rem;
   margin: 0;
   padding-block-start: var(--sp-5);
   border-block-start: 1px solid var(--line);
-  font-size: var(--step--1);
+  font-size: var(--fs-sm);
   line-height: 1.55;
   color: var(--ink-2);
 }
