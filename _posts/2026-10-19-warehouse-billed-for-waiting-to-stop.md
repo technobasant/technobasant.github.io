@@ -111,6 +111,82 @@ The last row is the one that changed the design. The company's stage-3 assistant
 - Keep anything that must answer at any hour, a product page or an assistant, off the warehouse.
 - Each month, compare `system.billing.usage` with uptime from `system.compute.warehouse_events`; they should agree to the size's rate.
 
+## Check your own system
+
+Look for a warehouse that is billed for being awake rather than for its queries: how often it wakes, how many hours it stays up, what keeps sending it statements, and what auto-stop is set to.
+
+```sql
+-- Hours awake per warehouse per day from its own events, next to what the billing table charged.
+-- dbu_per_hour should equal the size's DBU rate. A wake that crosses midnight counts
+-- on the day it began, so compare totals over several days.
+WITH edges AS (
+  SELECT warehouse_id, event_type, event_time,
+         LEAD(event_type) OVER (PARTITION BY warehouse_id ORDER BY event_time) AS next_type,
+         LEAD(event_time) OVER (PARTITION BY warehouse_id ORDER BY event_time) AS next_time
+  FROM system.compute.warehouse_events
+  WHERE event_type IN ('RUNNING', 'STOPPED')
+    AND event_time >= current_date() - INTERVAL 30 DAYS
+),
+awake AS (
+  SELECT warehouse_id,
+         CAST(event_time AS DATE) AS day,
+         count(*) AS wakes,
+         sum(unix_timestamp(next_time) - unix_timestamp(event_time)) / 3600 AS hours_awake
+  FROM edges
+  WHERE event_type = 'RUNNING' AND next_type = 'STOPPED'
+  GROUP BY 1, 2
+),
+billed AS (
+  SELECT usage_metadata.warehouse_id AS warehouse_id,
+         usage_date AS day,
+         sum(usage_quantity) AS dbu
+  FROM system.billing.usage
+  WHERE billing_origin_product = 'SQL'
+    AND usage_unit = 'DBU'
+    AND usage_metadata.warehouse_id IS NOT NULL
+    AND usage_date >= current_date() - INTERVAL 30 DAYS
+  GROUP BY 1, 2
+)
+SELECT a.warehouse_id, a.day, a.wakes,
+       round(a.hours_awake, 2) AS hours_awake,
+       round(b.dbu, 3) AS dbu_billed,
+       round(b.dbu / a.hours_awake, 2) AS dbu_per_hour
+FROM awake a
+LEFT JOIN billed b USING (warehouse_id, day)
+ORDER BY a.day DESC, a.warehouse_id;
+```
+{: data-file="checks/awake_vs_billed.sql" }
+
+```sql
+-- Who sends statements to each warehouse, and in how many different hours.
+-- A dashboard refresh, a monitoring query or a polling service shows as many hours.
+SELECT compute.warehouse_id AS warehouse_id,
+       client_application,
+       executed_by,
+       count(*) AS statements,
+       count(DISTINCT date_trunc('HOUR', start_time)) AS hours_with_statements
+FROM system.query.history
+WHERE compute.type = 'WAREHOUSE'
+  AND start_time >= current_date() - INTERVAL 30 DAYS
+GROUP BY 1, 2, 3
+ORDER BY hours_with_statements DESC
+LIMIT 20;
+```
+{: data-file="checks/what_keeps_awake.sql" }
+
+```bash
+# Auto-stop in minutes, size and name of every warehouse you can manage.
+databricks warehouses list -o json | jq '.[] | {name, cluster_size, auto_stop_mins}'
+```
+{: data-file="checks/auto_stop.sh" }
+
+- The warehouse is priced by hours awake: wakes a day, times work plus the auto-stop period, times the size's DBU rate and the region's price.
+- Auto-stop is set on purpose, knowing that every separate session pays for one full tail.
+- Scheduled jobs are batched so the warehouse wakes once for them, not once per job.
+- Whatever keeps it awake is found and moved: dashboard auto-refresh, monitoring queries, a service polling it.
+- Anything that must answer at any hour is kept off the warehouse.
+{: .checklist }
+
 ## Frequently asked questions
 
 ### How does a Databricks serverless SQL warehouse bill?
