@@ -59,6 +59,8 @@ The brief sets the constraints every decision answers to: two data people growin
 - **Security, migration, operations, roadmap.** Roles and row filters, erasure; an inventory of every reader with a disposition, migration waves with a parallel run and rollback, the first reader's cutover rehearsed; runbooks; the first 90 days and the year; a risk register.
 - **Eighteen decision records**, each with drivers, an options table, consequences, how reversible it is, when to revisit it, and evidence generated from measured results.
 
+{% include topology.html id="data-platform-architecture" %}
+
 ## In the code
 
 A contract check only means something if it is seen to fail. CI lints every contract, then runs the producer-side check against a copy of the product contract with one column renamed, and requires it to report the change as breaking:

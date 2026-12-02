@@ -1,0 +1,271 @@
+// ── Topology ─────────────────────────────────────────────────────────────────
+// A root, and the lanes that branch from it: the root on top, a trunk down its left
+// side, and from the trunk an elbow into each lane. A lane is a tinted box with its
+// label and a chain of parts, left to right with an arrow between neighbours; on a
+// narrow panel the chain stacks and the arrows point down. Lines and arrows are
+// drawn with borders, so none is in the accessibility tree. Without script the parts
+// are plain boxes and the list under the diagram holds every detail; with it the
+// boxes are buttons and the list is swapped for a panel (explain.js).
+.xp.xp--topology {
+  margin-block: var(--sp-6);
+}
+
+.xp--topology {
+  --xp-gap: var(--sp-4);
+  --xp-trunk: 1.25rem;
+  --xp-tick: 1.4rem;
+
+  .xp__node {
+    display: grid;
+    align-content: start;
+    gap: var(--sp-1);
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: var(--sp-2) var(--sp-3);
+    font: inherit;
+    text-align: start;
+    color: var(--ink-2);
+    background: var(--surface-1);
+    border: 1px solid var(--line-control);
+    border-radius: var(--r-md);
+  }
+
+  button.xp__node {
+    cursor: pointer;
+  }
+
+  .xp__root {
+    inline-size: min(100%, 16rem);
+  }
+
+  .xp__label {
+    font-weight: 600;
+    color: var(--ink-1);
+    overflow-wrap: anywhere;
+  }
+
+  .xp__sub {
+    font-size: var(--fs-xs);
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+
+  // The chosen part: the accent border at double weight and a tinted fill, so it
+  // reads without colour alone.
+  .xp__node[aria-pressed="true"] {
+    background: color-mix(in oklab, var(--accent) 12%, var(--surface-1));
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  @media (hover: hover) {
+    button.xp__node:hover {
+      border-color: var(--accent);
+    }
+  }
+
+  // ── Lanes ──────────────────────────────────────────────────────────────────
+  .xp__lanes {
+    display: grid;
+    gap: var(--xp-gap);
+    margin-block-start: var(--xp-gap);
+    margin-inline-start: calc(var(--xp-trunk) + 0.75rem);
+  }
+
+  .xp__lane {
+    --tone: var(--line-control);
+
+    position: relative;
+    padding: var(--sp-3);
+    background: color-mix(in oklab, var(--tone) 10%, var(--surface-1));
+    border: 1px solid var(--tone);
+    border-radius: var(--r-md);
+  }
+
+  .xp__lane[data-tone="warn"] {
+    --tone: var(--c-warn);
+  }
+
+  .xp__lane[data-tone="accent"] {
+    --tone: var(--accent);
+  }
+
+  .xp__lane-l {
+    display: block;
+    margin-block-end: var(--sp-2);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  // The trunk: each lane draws the elbow from the line above down and across to
+  // itself, and, but for the last, the line that carries on to the next lane.
+  .xp__lane::before,
+  .xp__lane:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--xp-trunk));
+    border-inline-start: 2px solid var(--line-control);
+  }
+
+  .xp__lane::before {
+    inset-block-start: calc(-1 * var(--xp-gap));
+    inline-size: var(--xp-trunk);
+    block-size: calc(var(--xp-gap) + var(--xp-tick));
+    border-block-end: 2px solid var(--line-control);
+    border-end-start-radius: var(--r-md);
+  }
+
+  // The carry-on starts at the lane's top edge, not at the elbow's foot, so the trunk
+  // stays one unbroken line and the elbow's curve branches off it.
+  .xp__lane:not(:last-child)::after {
+    inset-block: 0 calc(-1 * var(--xp-gap));
+  }
+
+  .xp__chain {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .xp__chain > .xp__node {
+    flex: 0 0 calc((100% - (var(--xp-cols) - 1) * var(--xp-edge)) / var(--xp-cols));
+  }
+
+  .xp__edge {
+    position: relative;
+    flex: 0 0 var(--xp-edge);
+    color: var(--line-control);
+  }
+
+  .xp__edge::before,
+  .xp__edge::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+  }
+
+  .xp__edge::before {
+    inset-inline: 0.25rem 0.1rem;
+    height: 2px;
+    background: currentcolor;
+    translate: 0 -50%;
+  }
+
+  .xp__edge::after {
+    inset-inline-end: 0.1rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-block-start: 2px solid currentcolor;
+    border-inline-end: 2px solid currentcolor;
+    rotate: 45deg;
+    translate: 0 -50%;
+  }
+
+  // ── Detail: the list without script, the panel with it ─────────────────────
+  .xp__static,
+  .xp__panel {
+    margin-block-start: var(--sp-5);
+  }
+
+  .xp__panel {
+    padding: var(--sp-4);
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+  }
+
+  .xp__item + .xp__item {
+    margin-block-start: var(--sp-4);
+  }
+
+  .xp__item dt {
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .xp__role {
+    margin-block-start: var(--sp-1);
+    color: var(--ink-1);
+  }
+
+  .xp__fig,
+  .xp__adr {
+    margin-block-start: var(--sp-2);
+    color: var(--ink-2);
+  }
+
+  .xp__fig b,
+  .xp__adr b {
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .xp__d-lane {
+    margin-block-end: var(--sp-1);
+    font-size: var(--fs-xs);
+    color: var(--ink-2);
+  }
+
+  .xp__hint {
+    margin-block: calc(-1 * var(--sp-2)) var(--sp-4);
+    font-size: var(--fs-xs);
+    color: var(--ink-2);
+  }
+
+  // The panel keeps the height of the tallest part (set by the script), so choosing
+  // another part never moves what is under it.
+  .xp__ui {
+    position: relative;
+  }
+
+  .xp__probe {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+// ── A narrow panel: the chain becomes a stack ────────────────────────────────
+@container xp (max-width: 38rem) {
+  .xp--topology {
+    --xp-trunk: 0.75rem;
+
+    .xp__lanes {
+      margin-inline-start: calc(var(--xp-trunk) + 0.5rem);
+    }
+
+    .xp__lane {
+      padding: var(--sp-2);
+    }
+
+    .xp__chain {
+      flex-direction: column;
+    }
+
+    .xp__chain > .xp__node {
+      flex: none;
+    }
+
+    .xp__edge {
+      flex: 0 0 var(--xp-edge);
+      min-height: var(--xp-edge);
+    }
+
+    .xp__edge::before {
+      inset-block: 0.25rem 0.1rem;
+      inset-inline: 50% auto;
+      width: 2px;
+      height: auto;
+      translate: -50% 0;
+    }
+
+    .xp__edge::after {
+      inset-block: auto 0.1rem;
+      inset-inline: 50% auto;
+      rotate: 135deg;
+      translate: -50% 0;
+    }
+  }
+}

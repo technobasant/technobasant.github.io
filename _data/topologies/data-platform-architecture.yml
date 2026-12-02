@@ -1,0 +1,82 @@
+# Topology for _work/data-platform-architecture.md, under "Architecture".
+# Every label, role, figure and decision number is the page's own wording or number.
+# Where each comes from is in the report that accompanied this file, not here, because
+# a data file that outlives the page should not point at line numbers. The decision
+# numbers (0001, 0002, ...) are the ones the page's system flow cites (_data/architectures.yml,
+# data-platform-architecture); the page's text names only 0005.
+#
+# Authoring rules (see _includes/topology.html):
+#   root      the node the lanes branch from: id, label, role and, if the page states
+#             them, sub, figure and adr
+#   lanes     2-4, drawn one under another and joined to the root by a trunk. Each has a
+#             label (the page's name for the stage), an optional tone (warn, accent;
+#             anything else is neutral) and 1-4 nodes, drawn left to right and joined
+#             by arrows in order
+#   node      id (unique in this file), label (a few words, it is the button's name),
+#             sub (optional, one short line under it), role (one sentence or two from the
+#             page), figure (optional: the figure the page states for this part, as
+#             the page states it, never rounded or recomputed) and adr (optional: the
+#             decision number the page cites for it, as written, "0002" or "0011, 0012").
+#             Leave figure and adr out rather than fill them: a part the page gives no
+#             figure or no decision shows neither.
+#   caption   optional, one line under the figure
+#   in a double-quoted string, \u00A0 joins a number to its unit so a line never breaks
+#             between them
+title: "Target, in stages"
+caption: "Decision numbers are the architecture decision records the system flow above cites."
+root:
+  id: primary
+  label: "Product's Postgres"
+  sub: "on RDS"
+  role: "Everything the business knows about itself is read from the product's Postgres on RDS and its one read replica."
+  figure: "40 → 525 ms: the product's 95th-percentile request latency, without and with two analysts' reports running on the primary, at the product's peak rate of 12 requests a second."
+lanes:
+  - label: "Stage 0, the stopgap"
+    tone: warn
+    nodes:
+      - id: replica
+        label: "Replica for reports alone"
+        sub: "15-minute replay delay"
+        role: "A replica for reports alone, with a 15-minute replay delay: reports need yesterday, not this minute."
+        figure: "All 7 reports finished and the replica fell up to 4.7 minutes behind, which no report minds."
+        adr: "0001"
+      - id: reports
+        label: "BI reports"
+        role: "Stage 0 moves every report off the primary now."
+  - label: "Stage 1, the managed platform"
+    tone: accent
+    nodes:
+      - id: cdc
+        label: "Change data capture"
+        sub: "every change from the log"
+        role: "Every change from the log, delivered to the platform's raw layer."
+        figure: "1.1 s at the 95th percentile at the product's peak, against a 15-minute contract, and none of 10,579 changes lost when capture was killed mid-batch. One reader cut over in 23 s and rolled back in 5.8 s."
+        adr: "0002"
+      - id: raw
+        label: "Raw files"
+        sub: "S3, immutable"
+        role: "Files are immutable and load by key."
+        figure: "The raw file kept the deleted rows' bytes through delete, checkpoint and vacuum, so the erasure job now ends by rewriting it (4.1 GB in 10 s)."
+        adr: "0003"
+      - id: star
+        label: "Type 2 star schema"
+        sub: "with contracts"
+        role: "A Type 2 star reconciled to Stripe, with contracts in producers' CI."
+        figure: "A Type 1 dimension misplaces 15.1% of a year's revenue."
+        adr: "0007, 0013"
+      - id: govern
+        label: "Governance"
+        sub: "masking and erasure"
+        role: "Masking follows the classification tag, owned by Terraform."
+        figure: "An erased row is beyond the customer's recovery in 14 days and anyone's in 21; the erasure drill on the lab copy left 0 rows holding three erased users' e-mail or name."
+        adr: "0011, 0012"
+  - label: "Stages 2 and 3"
+    nodes:
+      - id: usage
+        label: "Stream-fed store"
+        sub: "customers' usage"
+        role: "Stage 2 serves customers' usage from a stream-fed store; the usage page stays on the primary until then."
+      - id: assistant
+        label: "The assistant"
+        sub: "stage 3"
+        role: "Stage 3 is the assistant. It was priced and decided on Databricks, so three of its decisions are made again on Snowflake before stage 3."

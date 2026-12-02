@@ -1,0 +1,51 @@
+{%- comment -%}
+  Topology. {% include topology.html id="data-platform-architecture" %} reads
+  _data/topologies/<id>.yml (see that file for the fields). A branching architecture:
+  one root, and the lanes that fan out of it, each lane a short chain of parts. The
+  stepper's path is one line; use this where the architecture forks.
+
+  It renders a complete static page on its own: the diagram (boxes, arrows and the
+  stage labels, in CSS) and, under it, a plain description list with every part's
+  role, its measured figure and its decision, so no part's detail depends on script.
+  explain.js reads that same markup: it turns each box into a button, hides the list,
+  and shows one part's entry in a panel under the diagram, one selected at a time.
+
+  Authoring rules
+  - Take every label, role, figure and decision number from the page, word for word.
+    A part the page gives no figure, or no decision for, gets neither (leave the field
+    out); a figure is never rounded or recomputed.
+  - 2 to 4 lanes, 1 to 4 parts in a lane. A lane is one stage or one path; keep a part's
+    label to a few words (it is the button's name) and put anything longer in `role`.
+  - Do not repeat the case page's linear system flow: this is for the forks.
+  - `tone` colours a lane (warn, accent, or none for neutral); it is never the only
+    carrier of meaning, since every lane has its label.
+{%- endcomment -%}
+{%- assign d = site.data.topologies[include.id] -%}
+{%- assign cols = 1 -%}
+{%- for l in d.lanes -%}{%- if l.nodes.size > cols -%}{%- assign cols = l.nodes.size -%}{%- endif -%}{%- endfor -%}
+<figure class="xp xp--topology" id="xp-{{ include.id }}" data-explain="topology" aria-labelledby="xp-{{ include.id }}-t" style="--xp-cols: {{ cols }}">
+<p class="xp__title" id="xp-{{ include.id }}-t">{{ d.title | escape }}</p>
+<div class="xp__tree">
+<div class="xp__node xp__root" data-node="{{ d.root.id }}"><span class="xp__label">{{ d.root.label | escape }}</span>{% if d.root.sub %} <span class="xp__sub">{{ d.root.sub | escape }}</span>{% endif %}</div>
+<ul class="xp__lanes">
+{%- for l in d.lanes %}
+<li class="xp__lane"{% if l.tone %} data-tone="{{ l.tone | escape }}"{% endif %}><span class="xp__lane-l">{{ l.label | escape }}</span>
+<div class="xp__chain">
+{%- for n in l.nodes -%}
+{%- unless forloop.first -%}<span class="xp__edge" aria-hidden="true"></span>{%- endunless -%}
+<div class="xp__node" data-node="{{ n.id }}"><span class="xp__label">{{ n.label | escape }}</span>{% if n.sub %} <span class="xp__sub">{{ n.sub | escape }}</span>{% endif %}</div>
+{%- endfor -%}
+</div></li>
+{%- endfor %}
+</ul>
+</div>
+<dl class="xp__static">
+<div class="xp__item" data-node="{{ d.root.id }}"><dt>{{ d.root.label | escape }}</dt><dd class="xp__role">{{ d.root.role | escape }}</dd>{% if d.root.figure %}<dd class="xp__fig"><b>Measured:</b> {{ d.root.figure | escape }}</dd>{% endif %}{% if d.root.adr %}<dd class="xp__adr"><b>Decision:</b> {{ d.root.adr | escape }}</dd>{% endif %}</div>
+{%- for l in d.lanes -%}{%- for n in l.nodes %}
+<div class="xp__item" data-node="{{ n.id }}"><dt>{{ n.label | escape }}</dt><dd class="xp__role">{{ n.role | escape }}</dd>{% if n.figure %}<dd class="xp__fig"><b>Measured:</b> {{ n.figure | escape }}</dd>{% endif %}{% if n.adr %}<dd class="xp__adr"><b>Decision:</b> {{ n.adr | escape }}</dd>{% endif %}</div>
+{%- endfor -%}{%- endfor %}
+</dl>
+{%- if d.caption %}
+<figcaption class="xp__figcap">{{ d.caption | escape }}</figcaption>
+{%- endif %}
+</figure>

@@ -1,4 +1,4 @@
-/* Explainer components: the stepper and the trade-off explorer.
+/* Explainer components: the stepper, the trade-off explorer and the topology.
 
    Loaded only on pages that hold one (_plugins/explain.rb). Both components ship a
    complete static render, so this file adds to it and the page never depends on
@@ -378,10 +378,70 @@
     render();
   }
 
+  /* ── Topology ─────────────────────────────────────────────────────────────
+     Reads the static render: each part is a box, and its detail is one entry of the
+     plain list under the diagram. The boxes become buttons (one is chosen at a time),
+     the list is hidden, and the chosen part's entry is shown in a panel in its place. */
+  function topology(root) {
+    var items = {}, btns = [];
+    root.querySelectorAll(".xp__item").forEach(function (i) { items[i.dataset.node] = i; });
+    var panel = el("div", { "class": "xp__panel", id: root.id + "-panel", "aria-live": "polite" });
+    var probe = el("div", { "class": "xp__panel xp__probe", "aria-hidden": "true" });
+    var ui = el("div", { "class": "xp__ui" });
+    ui.append(panel, probe);
+
+    /* A part's entry, under the name of its lane, into the panel (or the probe). */
+    function fill(box, b) {
+      var lane = b.closest(".xp__lane"), dl = el("dl");
+      box.textContent = "";
+      if (lane) box.appendChild(el("p", { "class": "xp__d-lane" }, lane.querySelector(".xp__lane-l").textContent));
+      dl.appendChild(items[b.dataset.node].cloneNode(true));
+      box.appendChild(dl);
+    }
+
+    function pick(b, scroll) {
+      btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      fill(panel, b);
+      /* On a phone the panel is far below the part that was pressed. */
+      var r = panel.getBoundingClientRect();
+      if (scroll && (r.top < 0 || r.bottom > innerHeight)) {
+        panel.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }
+    }
+
+    root.querySelectorAll(".xp__node").forEach(function (d) {
+      var b = el("button", { type: "button", "class": d.className, "data-node": d.dataset.node, "aria-pressed": "false", "aria-controls": panel.id });
+      while (d.firstChild) b.appendChild(d.firstChild);
+      d.replaceWith(b);
+      b.addEventListener("click", function () { pick(b, true); });
+      btns.push(b);
+    });
+
+    /* Reserve the tallest entry's height above the phone breakpoint, where the panel
+       sits right under the diagram and a shorter entry would only leave a gap. */
+    function fit() {
+      var h = 0;
+      panel.style.minHeight = "";
+      if (matchMedia("(max-width: 48rem)").matches) return;
+      btns.forEach(function (b) { fill(probe, b); h = Math.max(h, probe.offsetHeight); });
+      panel.style.minHeight = h + "px";
+    }
+
+    root.querySelector(".xp__title").after(el("p", { "class": "xp__hint" }, "Select a part for its role, its figure and its decision."));
+    root.querySelector(".xp__static").before(ui);
+    root.classList.add("xp--live");
+    pick(btns[0]);
+    fit();
+    var raf;
+    addEventListener("resize", function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); });
+    if (document.fonts) document.fonts.ready.then(fit);
+  }
+
   if (typeof document !== "undefined") {
     var run = function () {
       document.querySelectorAll(".xp--stepper").forEach(stepper);
       document.querySelectorAll(".xp--explorer").forEach(explorer);
+      document.querySelectorAll(".xp--topology").forEach(topology);
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   }

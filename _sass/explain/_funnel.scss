@@ -95,13 +95,15 @@
     gap: var(--sp-2);
   }
 
+  // A solid dot in the segment's tone: a bordered square would read as an unchecked
+  // box. The tone is the segment's border colour, so ok (the neutral grey) still shows
+  // against the panel in both themes, as the segment's own edge does.
   .xp__key::before {
     content: "";
     flex: none;
     inline-size: 0.75rem;
     block-size: 0.75rem;
-    background: color-mix(in oklab, var(--tone) 12%, var(--surface-1));
-    border: 1px solid var(--tone);
-    border-radius: var(--r-sm);
+    background: var(--tone);
+    border-radius: 50%;
   }
 }

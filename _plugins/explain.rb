@@ -2,13 +2,13 @@
 
 # Explainer assets, loaded only where they are used
 #
-# The explainer components (_includes/stepper.html, explorer.html, evidence.html
-# and the bar tables from prose_tables.rb) each carry a `data-explain="<kind>"`
-# attribute. After a page is rendered this looks for that marker and, when it is
-# there, adds the stylesheet to the head and, for the two components that need
-# script, a deferred script before the end of the body. A page without a
-# component gets nothing, so authors set no front-matter flag and every other
-# page pays nothing.
+# The explainer components (_includes/stepper.html, explorer.html, funnel.html,
+# topology.html, evidence.html and the bar tables from prose_tables.rb) each
+# carry a `data-explain="<kind>"` attribute. After a page is rendered this looks
+# for that marker and, when it is there, adds the stylesheet to the head and, for
+# the components that need script (the stepper, the explorer and the topology),
+# a deferred script before the end of the body. A page without a component gets
+# nothing, so authors set no front-matter flag and every other page pays nothing.
 #
 # The page is edited as text, like prose_tables.rb and glossary.rb, and for the
 # same reason: two string insertions leave every other byte as the layout wrote
@@ -22,7 +22,7 @@
 # prose_tables.rb adds the marker to bar tables.
 module Explain
   MARKER = /<[a-z][^>]*\sdata-explain="([a-z]+)"/i.freeze
-  NEEDS_SCRIPT = %w[stepper explorer].freeze
+  NEEDS_SCRIPT = %w[stepper explorer topology].freeze
 
   module_function
 

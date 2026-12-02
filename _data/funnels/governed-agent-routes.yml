@@ -1,16 +1,14 @@
-# Funnel with a split last stage, for _posts/2026-10-14-agent-measured-by-what-it-publishes.md.
-# Not placed in the post: the route table under "Where the 54 answers went" already
-# shows these three counts, so a funnel there would repeat it. Kept so the split
-# stage is ready to use and has been rendered; add
-#   {% include funnel.html id="governed-agent-routes" %}
-# where it is wanted. Wording and figures are the post's route table; see
+# Funnel with a split last stage, placed in _work/governed-agent.md under "Results",
+# after the paragraph that gives the 37, 8 and 9. Every label and figure is that
+# page's own wording or number (the paragraph, and the schematic's description at the
+# top of the page: "54 questions ... three routes ... 9 honest fallbacks"); see
 # short-text-calls.yml for the authoring rules.
-title: "Where the 54 answers went"
-caption: "Three of the 37 published answers were wrong, and three of the 8 held."
+title: "One live run of 54 questions"
+caption: "Three of the 37 published automatically were wrong, and three of the eight held for review."
 stages:
   - { label: "Questions", count: "54" }
   - label: "Findings by route"
     split:
       - { label: "Published automatically", count: "37", tone: ok }
       - { label: "Held for review", count: "8", tone: warn }
-      - { label: "Honest fallback", count: "9", tone: ok }
+      - { label: "Honest fallbacks", count: "9", tone: ok }

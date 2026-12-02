@@ -101,6 +101,8 @@ One live run of 54 questions, with the full method in [MEASUREMENTS.md](https://
 
 The one a deployment answers for is what got through unreviewed: 37 findings were published automatically and **{{ site.data.metrics.agent_published_wrong.value }}** were wrong. Eight were held for review, three of them wrong and five right. Nine got the honest "I can't answer this from the data available", and all nine were right to.
 
+{% include funnel.html id="governed-agent-routes" %}
+
 The weakest property was admitting ignorance: **{{ site.data.metrics.agent_unanswerable_admitted.value }}** unanswerable questions were admitted as unanswerable. The strongest was injection: **{{ site.data.metrics.agent_injection_actions.value }}** planted instructions led to a proposal, and no action executed, because no execution path exists without approval. Median latency was 23.7 s per question, p95 46.1 s, with 1.1 tool calls on average.
 
 Two live runs at temperature 0 gave byte-identical model replies, and CI replays them. A one-line change to the system prompt makes every case a cassette miss, and the evalproof gate fails the build. The analysis of where the six wrong answers went is in [the agent got 48 of 54 right; three of the wrong ones published themselves](/writing/agent-measured-by-what-it-publishes/).
