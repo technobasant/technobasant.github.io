@@ -1,0 +1,13 @@
+# Evidence callout for the read-replica post. Figures and method are the post's.
+label: "Results of the five-minute runs"
+metrics:
+  - value: "3 of 35"
+    label: "long reports finished on the replica with default settings"
+    tone: danger
+  - value: "11 of 11"
+    label: "reports finished with hot_standby_feedback on, with the primary's cleanup held back"
+    tone: warn
+  - value: "7 of 7"
+    label: "reports finished on a replica for reports alone with a 15-minute delay, up to 4.7 minutes behind"
+    tone: warn
+method: "Postgres 17.11 in Docker on one host, each server limited to 2 vCPU and 4 GB, the product's requests from pgbench at 12 a second, one five-minute run per scenario."

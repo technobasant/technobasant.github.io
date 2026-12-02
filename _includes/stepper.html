@@ -1,0 +1,45 @@
+{%- comment -%}
+  Mechanism stepper. {% include stepper.html id="replica-conflict" %} reads
+  _data/steppers/<id>.yml (see that file for the fields). It renders a complete
+  static page on its own: the topology, then every scenario as a heading and an
+  ordered list of steps, with counter values. explain.js reads that same markup
+  (data-active, data-nodes, data-counters on each step) and swaps it for scenario
+  tabs, Back and Next, a counters panel and a live caption. One source, so the
+  two renders cannot disagree. Edges join neighbouring nodes in order.
+{%- endcomment -%}
+{%- assign d = site.data.steppers[include.id] -%}
+<figure class="xp xp--stepper" id="xp-{{ include.id }}" data-explain="stepper" aria-labelledby="xp-{{ include.id }}-t" style="--xp-n: {{ d.nodes.size }}">
+<p class="xp__title" id="xp-{{ include.id }}-t">{{ d.title | escape }}</p>
+<div class="xp__topo">
+{%- for n in d.nodes -%}
+{%- unless forloop.first -%}
+{%- assign pi = forloop.index0 | minus: 1 -%}
+{%- assign prev = d.nodes[pi] -%}
+{%- assign dir = "none" -%}
+{%- for e in d.edges -%}
+{%- if e.from == prev.id and e.to == n.id -%}{%- assign dir = "fwd" -%}{%- elsif e.from == n.id and e.to == prev.id -%}{%- assign dir = "back" -%}{%- endif -%}
+{%- endfor -%}
+<span class="xp__edge xp__edge--{{ dir }}" data-from="{{ prev.id }}" data-to="{{ n.id }}" aria-hidden="true"></span>
+{%- endunless -%}
+<div class="xp__node" data-node="{{ n.id }}"><span class="xp__label">{{ n.label | escape }}</span>{% if n.sub %}<span class="xp__sub">{{ n.sub | escape }}</span>{% endif %}<span class="xp__state"></span></div>
+{%- endfor -%}
+</div>
+<div class="xp__static">
+{%- for sc in d.scenarios %}
+<section class="xp__sc" data-label="{{ sc.label | escape }}">
+<h3 class="xp__sc-h">{{ sc.label | escape }}</h3>
+<ol class="xp__steps">
+{%- for st in sc.steps %}
+<li data-active="{{ st.active | join: ' ' }}" data-nodes="{{ st.nodes | jsonify | escape }}" data-counters="{{ st.counters | jsonify | escape }}"><span class="xp__cap">{{ st.caption | escape }}</span>
+{%- if st.counters -%}
+{%- for c in d.counters -%}{%- assign v = st.counters[c.id] -%}{%- if v %} <span class="xp__val"><b>{{ c.label | escape }}:</b> {{ v | escape }}.</span>{%- endif -%}{%- endfor -%}
+{%- endif -%}
+</li>
+{%- endfor %}
+</ol>
+</section>
+{%- endfor %}
+</div>
+<script type="application/json" class="xp__counters">{{ d.counters | jsonify }}</script>
+<figcaption class="xp__figcap">{{ d.caption | escape }}</figcaption>
+</figure>

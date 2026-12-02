@@ -1,0 +1,107 @@
+# Mechanism stepper for _posts/2026-10-19-read-replica-cancelled-the-reports.md.
+# Every caption, label and figure is the post's own wording or number; the line
+# it comes from is in the report that accompanied this file, not here, because a
+# data file that outlives the post should not point at line numbers.
+#
+# Authoring rules (see _includes/stepper.html):
+#   nodes     2-5, laid out in order; edges join neighbours (dir: back flips the arrow)
+#   active    node ids lit at that step; an edge lights when both its ends are lit
+#   nodes     optional per-step map  id: { state: ok|warn|danger, text: "word" }
+#   counters  optional per-step map  id: "value"; a value stays until a later step sets it
+title: "Reports on the replica"
+caption: "Two analysts, four reports, five minutes per scenario, on a lab copy of the database."
+nodes:
+  - { id: primary, label: "Primary", sub: "Postgres 17, 2 vCPU, 4 GB" }
+  - { id: wal, label: "WAL stream", sub: "cleanup records" }
+  - { id: replica, label: "Replica", sub: "streaming replica, 2 vCPU, 4 GB" }
+  - { id: report, label: "BI report", sub: "two analysts, four reports" }
+edges:
+  - { from: primary, to: wal }
+  - { from: wal, to: replica }
+  - { from: report, to: replica }
+counters:
+  - { id: finished, label: "Finished" }
+  - { id: cancelled, label: "Cancelled" }
+  - { id: behind, label: "Replica behind" }
+  - { id: dead, label: "Primary's dead rows, users table" }
+scenarios:
+  - label: "Default settings"
+    steps:
+      - caption: "Every update on the primary leaves an old row version behind. The product updates its users table on every request, even at 12 a second."
+        active: [primary]
+        nodes:
+          primary: { state: ok, text: "updating" }
+      - caption: "The primary's cleanup removes old versions once no transaction on the primary needs them. The replica replays that cleanup."
+        active: [primary, wal, replica]
+        nodes:
+          primary: { state: ok, text: "cleanup" }
+          replica: { state: ok, text: "replaying" }
+      - caption: "A report on the replica is still reading a version the cleanup removes. The replay has to wait for the report or cancel it."
+        active: [replica, report]
+        nodes:
+          replica: { state: warn, text: "waiting" }
+          report: { state: ok, text: "running" }
+      - caption: "After max_standby_streaming_delay, 30 seconds by default, it cancels: canceling statement due to conflict with recovery, SQLSTATE 40001."
+        active: [replica, report]
+        nodes:
+          replica: { state: danger, text: "conflict" }
+          report: { state: danger, text: "cancelled" }
+      - caption: "One long report held replay back until the budget was spent. From then on, queries that conflicted with the next cleanup record were cancelled almost at once, until replay caught up. In five minutes, three long reports finished."
+        active: [replica, report]
+        nodes:
+          replica: { state: warn, text: "behind" }
+          report: { state: danger, text: "cancelled" }
+        counters:
+          finished: "3 of 35 long runs"
+          cancelled: "36 of 47 runs"
+          behind: "13 s median, 59 s worst"
+  - label: "hot_standby_feedback = on"
+    steps:
+      - caption: "The replica tells the primary which row versions its queries still need."
+        active: [primary, wal, replica]
+        nodes:
+          replica: { state: ok, text: "feedback" }
+      - caption: "The primary keeps them. The cost moves to the primary: cleanup of the product's busiest tables waits for the longest report."
+        active: [primary]
+        nodes:
+          primary: { state: warn, text: "cleanup held back" }
+      - caption: "Every report finished."
+        active: [replica, report]
+        nodes:
+          replica: { state: ok, text: "no conflict" }
+          report: { state: ok, text: "finished" }
+        counters:
+          finished: "11 of 11"
+          cancelled: "0 of 11"
+      - caption: "In five minutes the users table's dead rows rose from 3,111 to 3,630; with hour-long reports it is an hour of the product's cleanup held back, every time one runs."
+        active: [primary]
+        nodes:
+          primary: { state: warn, text: "dead rows rising" }
+        counters:
+          dead: "3,111 to 3,630"
+  - label: "A replica for reports alone, 15-minute delay"
+    steps:
+      - caption: "With max_standby_streaming_delay at 15 minutes and feedback off, replay waits for a report instead of cancelling it."
+        active: [replica, report]
+        nodes:
+          replica: { state: warn, text: "replay waits" }
+          report: { state: ok, text: "running" }
+      - caption: "Every report finished."
+        active: [replica, report]
+        nodes:
+          report: { state: ok, text: "finished" }
+        counters:
+          finished: "7 of 7"
+          cancelled: "0 of 7"
+      - caption: "The primary's cleanup was not held back: its dead rows fell from 3,630 to 3,206 as autovacuum ran."
+        active: [primary]
+        nodes:
+          primary: { state: ok, text: "cleanup runs" }
+        counters:
+          dead: "3,630 to 3,206"
+      - caption: "The cost is lag: the replica fell up to 4.7 minutes behind, 2.4 at the median, while reports ran. That is harmless only if nothing else reads that replica."
+        active: [replica]
+        nodes:
+          replica: { state: warn, text: "behind" }
+        counters:
+          behind: "4.7 min worst, 2.4 median"

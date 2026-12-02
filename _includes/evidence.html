@@ -1,0 +1,15 @@
+{%- comment -%}
+  Evidence callout. {% include evidence.html id="replica-reports" %} reads
+  _data/evidence/<id>.yml: two or three metrics (value, label, optional from,
+  optional tone of warn or danger) and one method line. The same family as the
+  stats on a case page, sized for the middle of an article. Needs no script.
+{%- endcomment -%}
+{%- assign d = site.data.evidence[include.id] -%}
+<div class="xp xp--evidence" id="xp-{{ include.id }}" data-explain="evidence" role="group" aria-label="{{ d.label | escape }}">
+<ul class="xp__metrics" style="--xp-n: {{ d.metrics.size }}">
+{%- for m in d.metrics %}
+<li class="xp__metric{% if m.tone %} xp__metric--{{ m.tone }}{% endif %}"><strong>{{ m.value | escape }}</strong>{% if m.from %}<span class="xp__from">from <span>{{ m.from | escape }}</span></span>{% endif %}<span class="xp__metric-l">{{ m.label | escape }}</span></li>
+{%- endfor %}
+</ul>
+<p class="xp__method">{{ d.method | escape }}</p>
+</div>

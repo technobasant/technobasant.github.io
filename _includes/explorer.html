@@ -1,0 +1,47 @@
+{%- comment -%}
+  Trade-off explorer. {% include explorer.html id="self-host-break-even" %} reads
+  _data/explorers/<id>.yml. explain.js builds the controls and the bar chart from
+  the config in data-config, using the named function in its formula registry.
+  The markup below is the complete page without script: a table of the defaults'
+  results, the verdict at those defaults, and the notes. The static results are
+  computed here in Liquid for the `break_even` formula, in the same operation
+  order as the script's, and scripts/test-explain.mjs checks the two agree. A new
+  formula needs a registry entry in explain.js and a branch here.
+{%- endcomment -%}
+{%- assign d = site.data.explorers[include.id] -%}
+{%- for i in d.inputs -%}
+{%- case i.id -%}
+{%- when "price" -%}{%- assign v_price = i.default -%}
+{%- when "rate" -%}{%- assign v_rate = i.default -%}
+{%- when "tokens_in" -%}{%- assign v_in = i.default -%}
+{%- when "tokens_out" -%}{%- assign v_out = i.default -%}
+{%- endcase -%}
+{%- endfor -%}
+{%- capture rate_s -%}{%- if v_rate >= 1000 -%}{{ v_rate | divided_by: 1000 }},{{ v_rate | modulo: 1000 | prepend: "000" | slice: -3, 3 }}{%- else -%}{{ v_rate }}{%- endif -%}{%- endcapture -%}
+{%- assign less = "" | split: "," -%}
+{%- assign more = "" | split: "," -%}
+<figure class="xp xp--explorer" id="xp-{{ include.id }}" data-explain="explorer" aria-labelledby="xp-{{ include.id }}-t" data-config="{{ d | jsonify | escape }}">
+<p class="xp__title" id="xp-{{ include.id }}-t">{{ d.title | escape }}</p>
+<div class="xp__static">
+<table class="xp__table" aria-label="{{ d.title | escape }}: {{ d.unit | escape }} for each hosted model, at the defaults">
+<thead><tr><th scope="col">Hosted model replaced</th><th scope="col">One answer costs</th><th scope="col">Break-even, {{ d.unit | escape }}</th></tr></thead>
+<tbody>
+{%- for r in d.rows -%}
+{%- assign a = v_in | times: r.in -%}
+{%- assign b = v_out | times: r.out -%}
+{%- assign cost = a | plus: b | divided_by: 1000000.0 -%}
+{%- assign be = v_price | divided_by: cost -%}
+{%- assign ber = be | round -%}
+{%- if v_rate > be -%}{%- assign less = less | concat: r.names -%}{%- else -%}{%- assign more = more | concat: r.names -%}{%- endif -%}
+<tr><th scope="row">{{ r.label | escape }}</th><td>${{ cost | round: 4 }}</td><td>{% if ber >= 1000 %}{{ ber | divided_by: 1000 }},{{ ber | modulo: 1000 | prepend: "000" | slice: -3, 3 }}{% else %}{{ ber }}{% endif %}</td></tr>
+{%- endfor -%}
+</tbody>
+</table>
+<p class="xp__verdict">At {{ rate_s }} {{ d.unit | escape }}, an instance at ${{ v_price }} an hour costs {% if less.size > 0 %}less than {{ less | array_to_sentence_string }}{% endif %}{% if less.size > 0 and more.size > 0 %}, but {% endif %}{% if more.size > 0 %}more than {{ more | array_to_sentence_string }}{% endif %}.</p>
+</div>
+<ul class="xp__notes">
+{%- for n in d.notes %}
+<li>{{ n | escape }}</li>
+{%- endfor %}
+</ul>
+</figure>

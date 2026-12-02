@@ -1,0 +1,56 @@
+# Trade-off explorer for _posts/2026-10-18-ai-answer-cost-and-self-hosting.md.
+#
+# Formula `break_even` (explain.js registry): an instance's hourly price divided by
+# the hosted model's price per answer, where the price per answer is
+#   tokens_in x in / 1,000,000 + tokens_out x out / 1,000,000.
+# The per-million-token prices are the ones in the post's cost/prices.yml
+# (read 18 October 2026), unrounded, which the post's table is computed from:
+# dividing by the table's four-decimal costs would give 388 where the post has 392.
+title: "When a GPU of your own pays for itself"
+formula: break_even
+unit: "answers an hour"
+inputs:
+  - id: price
+    label: "Instance price"
+    unit: "$ an hour"
+    min: 0.5
+    max: 5
+    step: 0.01
+    default: 1.861
+    presets:
+      - { label: "g6.xlarge, 1× L4", value: 0.8048 }
+      - { label: "g6e.xlarge, 1× L40S", value: 1.861 }
+  - id: rate
+    label: "Your help-centre answers an hour"
+    unit: "answers an hour"
+    min: 0
+    max: 5000
+    step: 1
+    default: 1370
+    presets:
+      - { label: "100,000 a month", value: 137 }
+      - { label: "1,000,000 a month", value: 1370 }
+  - id: tokens_in
+    label: "Input tokens per answer"
+    unit: "tokens"
+    min: 500
+    max: 8000
+    step: 50
+    default: 3500
+  - id: tokens_out
+    label: "Output tokens per answer"
+    unit: "tokens"
+    min: 50
+    max: 2000
+    step: 10
+    default: 250
+rows:
+  - { label: "Claude Sonnet 5, GPT-6.1 Sol", names: ["Claude Sonnet 5", "GPT-6.1 Sol"], in: 2.0, out: 10.0 }
+  - { label: "Claude Haiku 4.5", names: ["Claude Haiku 4.5"], in: 1.0, out: 5.0 }
+  - { label: "Gemini 3.8 Flash", names: ["Gemini 3.8 Flash"], in: 0.75, out: 3.75 }
+  - { label: "GPT-6 Luna", names: ["GPT-6 Luna"], in: 0.1, out: 0.5 }
+notes:
+  - "Whether one instance can serve that rate, with batching and the context sizes above: that is a measurement."
+  - "Whether an open model you can run on it passes the feature's gate: also a measurement."
+  - "An L4 (24 GB) or L40S (48 GB) is far too small to hold a 120-billion-parameter model at all."
+  - "Standard API list prices and on-demand GPU prices in us-east-1, read on 18 October 2026, with no caching, batch or committed-use discounts. Token counts per call are assumptions."
