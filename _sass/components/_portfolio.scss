@@ -130,24 +130,35 @@
 }
 
 //
-// A page with no rail centres that column: the slack before it (--lead) and the
-// slack after it are equal. A page with a rail (and an article from 68.75rem)
-// sets --lead to 0 so the column sits against the rail instead. Either way the
-// left edge is one line, and wide blocks bleed to the right only.
+// The prose grid has one measure and two shapes. Anchored, the default: the
+// column sits against the left edge and `wide` bleeds to the right only. That is
+// a page with a rail, an index intro and an article, each under a left-anchored
+// masthead. Centred, a page with no rail: the slack either side of the column is
+// equal (--lead) and `wide` is a symmetric 52rem on the column's own axis
+// (--sl and --sr are the 7rem of slack each side of the 38rem measure).
 @mixin prose-edge {
   grid-template-columns:
-    [full-start] minmax(0, var(--lead, 1fr)) [wide-start content-start]
-    min(var(--w-prose), 100%) [content-end] minmax(0, 1fr) [wide-end full-end];
+    [full-start] minmax(0, var(--lead, 0px))
+    [wide-start] minmax(0, var(--sl, 0px))
+    [content-start] min(var(--w-prose), 100%) [content-end]
+    minmax(0, var(--sr, 100vw)) [wide-end]
+    minmax(0, 1fr) [full-end];
+}
+
+.page--body > .prose {
+  --lead: 1fr;
+  --sl: 7rem;
+  --sr: 7rem;
 }
 
 .page--body > .prose,
-.page--case > .prose {
+.rail-row > .prose,
+.index-intro {
   @include prose-edge;
 }
 
 @media (min-width: 68.75rem) {
   .post-shell > article > .prose {
-    --lead: 0px;
     @include prose-edge;
   }
 }
@@ -463,16 +474,17 @@
   grid-template-columns: minmax(12rem, 1fr) minmax(16rem, 1fr) auto;
   gap: var(--sp-5) var(--sp-6);
   align-items: start;
-  margin-inline: calc(0rem - var(--sp-3));
-  padding: var(--sp-6) var(--sp-3);
+  padding: var(--sp-6) 0;
   background: transparent;
   border: 0;
   border-block-end: 1px solid var(--line-strong);
   border-radius: 0;
 }
 
+// The rule at rest ends on the content edge; the hover tint bleeds sideways only.
 .case-card--portfolio:hover {
   background: var(--surface-2);
+  box-shadow: calc(0rem - var(--sp-3)) 0 0 var(--surface-2), var(--sp-3) 0 0 var(--surface-2);
   border-color: var(--line-strong);
   transform: none;
   translate: none;
@@ -753,8 +765,8 @@
 
 .about-profile__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 19rem;
-  gap: clamp(2.5rem, 8vw, 7rem);
+  grid-template-columns: minmax(0, 1fr) 14rem;
+  gap: clamp(3rem, 6vw, 4rem);
   align-items: end;
   padding-block: clamp(2.5rem, 5vw, 4rem);
 }
@@ -775,19 +787,25 @@
 }
 
 // The reading column is centred from 64rem; the masthead copy starts on the same
-// line and the portrait takes the slack to its right. Below 64rem the prose is
-// left-anchored with the masthead instead.
+// line and the portrait takes a fixed 14rem track to its right, 3rem clear of the
+// copy. Below 64rem the prose is left-anchored with the masthead instead.
 .page-about .page--body > .prose {
   --lead: 0px;
+  --sl: 0px;
+  --sr: 100vw;
 }
 
 @media (min-width: 64rem) {
   .page-about .page--body > .prose {
     --lead: 1fr;
+    --sl: 7rem;
+    --sr: 7rem;
   }
 
   .about-profile__inner {
-    grid-template-columns: minmax(0, 1fr) min(var(--w-prose), 100%) minmax(0, 1fr);
+    grid-template-columns:
+      minmax(0, calc((100% - var(--w-prose)) / 2)) minmax(0, 33.5rem)
+      minmax(0, 17rem);
     column-gap: 0;
   }
 
@@ -796,7 +814,7 @@
   }
 
   .about-profile__portrait {
-    padding-inline-start: var(--sp-5);
+    padding-inline-start: var(--sp-7);
   }
 }
 
@@ -1011,8 +1029,7 @@
   grid-template-columns: minmax(15rem, 0.85fr) minmax(18rem, 1.15fr) auto;
   gap: var(--sp-3) var(--sp-6);
   min-height: 0;
-  margin-inline: calc(0rem - var(--sp-3));
-  padding: var(--sp-5) var(--sp-3);
+  padding: var(--sp-5) 0;
   background: transparent;
   border: 0;
   border-block-end: 1px solid var(--line-strong);
@@ -1021,6 +1038,7 @@
 
 .writing-feed .post-card:hover {
   background: var(--surface-2);
+  box-shadow: calc(0rem - var(--sp-3)) 0 0 var(--surface-2), var(--sp-3) 0 0 var(--surface-2);
   transform: none;
   translate: none;
 }
@@ -1052,9 +1070,11 @@
   display: none;
 }
 
+// Row 1, level with the date and the description: the link no longer drops a
+// meta row and a grid gap below the card's top padding.
 .writing-feed .post-card__open {
   grid-column: 3;
-  grid-row: 2;
+  grid-row: 1;
   align-self: start;
   white-space: nowrap;
 }
@@ -1112,6 +1132,8 @@
 }
 
 .writing-subscribe {
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(var(--w-shell) - 2 * var(--gutter));
   margin-block-start: var(--sp-8);
   padding: var(--card-pad);
   background: var(--surface-1);

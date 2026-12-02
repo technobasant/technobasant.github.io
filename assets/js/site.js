@@ -1033,7 +1033,7 @@
       if (status) {
         status.textContent = live
           ? n + (n === 1 ? " result" : " results") + (state.q ? " for “" + state.q + "”" : "") + "."
-          : total + " pieces.";
+          : "";
       }
       if (title) title.textContent = live ? (n === 1 ? "1 result" : n + " results") : "Index";
       if (note) {

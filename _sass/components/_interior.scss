@@ -108,8 +108,15 @@
 
 .interior-hero--index .interior-hero__content,
 .interior-hero--page .interior-hero__content,
-.interior-hero--tag .interior-hero__content {
+.interior-hero--tag .interior-hero__content,
+.interior-hero--case .interior-hero__content {
   align-self: start;
+}
+
+// 48px between the meta column's rule and the headline; the 0.75rem grid gap is
+// only the row gap once the hero stacks.
+.interior-hero--case .interior-hero__inner {
+  column-gap: var(--sp-7);
 }
 
 .interior-hero--index .interior-hero__rail,
@@ -247,8 +254,12 @@
   color: var(--ink-1);
 }
 
+// The rule is the section's own top border, so the section is sized to the shell's
+// content box (not `wrap--shell`'s padding box) to end it on the content edge.
 .index-section {
-  padding-block: var(--sp-section);
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(var(--w-shell) - 2 * var(--gutter));
+  padding: var(--sp-section) 0;
   border-block-start: 1px solid var(--line-strong);
   scroll-margin-block-start: 5.5rem;
 }
