@@ -1,0 +1,14 @@
+# Evidence callout for _posts/2026-10-14-canary-analysis-aborted-good-promoted-bad.md, after
+# the opening paragraphs. Figures and method are the post's: "Six bad releases, six aborts,
+# a median of 30-31 s after the bad pod became Ready. Three good releases promoted under
+# load with no failed request among 18,003" (the cover alt gives 6 of 6 and 0 of 18,003),
+# and "The rig" for the cluster and the load.
+label: "Results after the two changes to the analysis"
+metrics:
+  - value: "6 of 6"
+    label: "bad releases aborted"
+  - value: "30–31 s"
+    label: "median abort after the bad pod became Ready"
+  - value: "0 of 18,003"
+    label: "requests failed across three good releases promoted under load"
+method: "A kind cluster of one control plane and two workers on one Docker VM (8 vCPU, 11.7 GiB), a Rollout of five replicas, k6 at a constant 20 requests per second."

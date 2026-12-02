@@ -216,6 +216,8 @@ That fixed the scrape. It fixed nothing downstream.
 | gold — Delta, overwrite | 323 | derived from a silver that was already wrong |
 | Chroma — upsert | **323** | same shape, same outcome |
 
+{% include stepper.html id="rag-lakehouse-orphaned-rows" %}
+
 Then the retriever answered a question with both copies:
 
 ```text

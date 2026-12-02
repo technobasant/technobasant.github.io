@@ -71,13 +71,15 @@ Seventy-one of the 83 questions got the same verdict from the judge in both runs
 
 If the prompt change made no difference, each of those 12 discordant questions is equally likely to have gone either way, like a coin. The exact McNemar test asks how often 12 fair coins land at least as lopsided as 8 to 4. The answer is p = 0.388. Nearly two times in five, chance alone does that.
 
+{% include stepper.html id="eval-score-drop-mcnemar" %}
+
 | Split of the 12 changed cases | Net drop | Exact McNemar p |
 |---|---:|---:|
 | 8 worse, 4 better (what happened) | 4.8 pts | 0.388 |
 | 9 worse, 3 better | 7.2 pts | 0.146 |
 | 10 worse, 2 better | 9.6 pts | 0.039 |
 | 11 worse, 1 better | 12.0 pts | 0.006 |
-{: aria-label="Exact McNemar p-values for possible splits of 12 discordant cases out of 83" }
+{: .bars data-bars="Exact McNemar p" aria-label="Exact McNemar p-values for possible splits of 12 discordant cases out of 83" }
 
 The first row is the measurement. The rest is arithmetic with the same test, and it shows how little room 83 cases leave. The most favourable case for detection is a change where nothing improved, and even then five cases worse and none better gives p = 0.063. On 83 cases no drop smaller than six net cases — 7.2 points — can reach p below 0.05, whatever the split. A three-point tolerance on this suite promises a sensitivity the data cannot deliver.
 
@@ -90,6 +92,8 @@ The repository's continuous integration holds the gate to this on every commit, 
 The rule evalproof applies is narrow on purpose. It fails on a quality regression only when the drop is at least `max_drop` **and** p is below `alpha`. A large drop that is not significant passes with a warning naming the sample size. A significant drop smaller than the tolerance passes with a warning. Fewer paired cases than `min_cases` mean it refuses to gate at all, with its own exit code. When this was written, so did two runs over different datasets, because the run file recorded only a dataset hash. Since 0.5 it records a hash per case too, so a case added or edited between the runs is listed and left out, and the gate decides on the cases both runs share.
 
 That rule has an honest cost, and it is better to state it than to tune it away. If the prompt change really is 4.8 points worse, this suite will usually miss it. Taking the observed rates as the truth — 8 of every 83 cases worse, 4 better — I simulated the gate with a fixed seed. At 83 cases it caught the regression 13% of the time. It needed about 520 cases for an 80% chance. The fix for a gate that cannot see a regression is more cases, not a looser threshold. The warning says exactly that, because "add cases before trusting either direction" is the only true statement available.
+
+{% include evidence.html id="eval-score-drop-sensitivity" %}
 
 I chose to accept that rather than lower the bar, for the reason recorded in the repo's decision log: on a few dozen cases most few-point drops are noise, and a gate that fails on noise gets switched off. Once it is off it catches nothing, including the 18-point regression. For the same reason the gate tested one metric. Testing five independent metrics at α = 0.05 each fails a harmless change close to one time in four, so the others were reported but not gated. Since 0.3 it can gate several, with Holm-adjusted p-values, so adding a metric to the gate cannot make a false failure likelier.
 
@@ -118,6 +122,8 @@ Without the order swap, an 8B pairwise judge would have reported a decisive win 
 ## The regression the data could see
 
 The friendly prompt made the answers longer: 19 tokens on average became 77. Longer answers take longer to generate, and every one of the 83 cases records its latency, so this did not depend on a dozen verdict flips. The p50 went from 624 ms to 2,243 ms, the p95 from 1,469 ms to 4,422 ms, and the sequential run time from 363 s to 588 s.
+
+{% include evidence.html id="eval-score-drop-latency" %}
 
 With a 2,500 ms p95 budget, the same comparison exits 3 — budget breach — and still prints the quality warning. Budgets carry their own exit code so a pipeline can treat "slower" differently from "worse". Here "slower" was the finding: the change tripled tail latency, and a gate that only watched the quality score would have waved it through or failed it for the wrong reason.
 

@@ -83,6 +83,8 @@ Timing is client-observed, after a full warm-up pass, as the median of five pass
 
 ## Post-filtering returns what the arithmetic allows
 
+{% include evidence.html id="filtered-vector-search-headline" %}
+
 | Engine and strategy | 50%: recall · rows · p50 | 10%: recall · rows · p50 | 1%: recall · rows · p50 |
 |---|---|---|---|
 | pgvector HNSW, iterative scan off | 0.966 · 10.0 · 0.69 ms | 0.391 · **3.91** · 0.63 ms | 0.038 · **0.38** · 0.65 ms |
@@ -134,6 +136,8 @@ LIMIT 10;
 (The vector is shortened here; the real one has 384 values.)
 
 **Give up on the graph.** At 1%, about 3,800 rows pass. Scoring all of them exactly is cheap, and both Qdrant and OpenSearch decided so: recall 1.000, in 0.82 and 1.01 ms. That is why the most selective filter turned out to be the easy case. It is also the case most teams test, because "a small tenant" is the obvious filter to try.
+
+{% include stepper.html id="filtered-vector-search-three-answers" %}
 
 ## Why 10% is the risk
 

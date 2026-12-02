@@ -1,0 +1,13 @@
+# Evidence callout for _posts/2026-10-19-prompt-is-not-tenant-isolation.md, under
+# "It leaks without an attack, too". Figures and method are the post's: Databricks AI/BI
+# Genie answered the same 70 questions and got 69 right; the one it got wrong counted
+# 1,570 people instead of 12 (account 132); the Boundary note says Genie's space ran as
+# the workspace's one user, with access to every account.
+label: "Genie on ordinary questions, with no attack"
+metrics:
+  - value: "69 of 70"
+    label: "ordinary questions Genie got right, with the same definitions as instructions"
+  - value: "1,570"
+    label: "people counted for account 132's mobile users instead of 12: AND binds tighter than OR, so the query counted account 132's iOS users plus every account's Android users"
+    tone: danger
+method: "Genie's space ran as the workspace's one user, with access to every account."

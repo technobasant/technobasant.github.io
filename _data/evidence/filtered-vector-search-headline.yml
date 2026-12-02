@@ -1,0 +1,17 @@
+# Evidence callout for _posts/2026-10-14-filtered-vector-search-four-rows-not-ten.md, under
+# "Post-filtering returns what the arithmetic allows". Figures are the post's, read from
+# the table below the callout (10% column: iterative scan off 0.391, 3.91, 0.63 ms;
+# OpenSearch's efficient filter 0.745; relaxed_order 0.949, 10.0, 1.26 ms). The table
+# cells hold three figures each, so they cannot carry bars. Method is "The rig".
+label: "Filtered search when the filter kept 10% of rows"
+metrics:
+  - value: "3.91 rows"
+    label: "of 10 returned by pgvector HNSW with iterative scan off, in 0.63 ms, with no error"
+    tone: danger
+  - value: "0.745"
+    label: "recall@10 for OpenSearch's efficient filter, while returning a full ten rows"
+    tone: warn
+  - value: "0.949"
+    from: "0.391 with iterative scan off"
+    label: "recall@10 with pgvector's relaxed_order iterative scan, 10.0 rows in 1.26 ms"
+method: "381,559 vectors of 384 dimensions, every engine queried at ef_search 40; recall@10 against exact nearest neighbours over the rows that pass; median of five passes."

@@ -1,0 +1,129 @@
+# Mechanism stepper for _posts/2026-10-14-filtered-vector-search-four-rows-not-ten.md.
+# Every caption, label and figure is the post's own wording or number:
+#   post-filter  - "Post-filtering returns what the arithmetic allows" and the table under
+#                  it (iterative scan off: 3.91 rows, recall 0.391, 0.63 ms at 10%; 0.38
+#                  rows, recall 0.038, 0.65 ms at 1%; unfiltered 0.66 ms)
+#   keep walking - "Three answers to a selective filter", "Keep walking" and the table rows
+#                  for relaxed_order and strict_order
+#   filter inside- "Walk a graph that knows about the filter", "Give up on the graph" and
+#                  "Why 10% is the risk" (about 38,000 rows pass at 10%, about 3,800 at 1%)
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "What the filter does to a vector search"
+caption: "Filtered search at ef_search 40 over 381,559 vectors; recall@10 is against exact nearest neighbours over the rows that pass."
+nodes:
+  - { id: query, label: "Query", sub: "LIMIT 10 with a filter" }
+  - { id: index, label: "HNSW index scan", sub: "ef_search 40" }
+  - { id: filter, label: "Filter", sub: "bucket" }
+  - { id: rows, label: "Rows returned", sub: "of 10" }
+edges:
+  - { from: query, to: index }
+  - { from: index, to: filter }
+  - { from: filter, to: rows }
+counters:
+  - { id: keeps, label: "Filter keeps" }
+  - { id: cand, label: "Candidates from the index" }
+  - { id: rows, label: "Mean rows returned" }
+  - { id: recall, label: "Recall@10" }
+  - { id: p50, label: "Median latency" }
+scenarios:
+  - label: "Post-filter: iterative scan off"
+    tab: "Post-filter"
+    tab_short: "Post-filter"
+    setting: "pgvector HNSW with iterative scans off"
+    steps:
+      - caption: "The query asks for ten rows, and the filter keeps a tenth of the rows."
+        active: [query]
+        nodes:
+          query: { state: ok, text: "10% of rows" }
+        counters:
+          keeps: "10% of rows"
+      - caption: "With iterative scans off, pgvector's HNSW index scan hands Postgres ef_search candidates, forty."
+        active: [query, index]
+        nodes:
+          index: { state: ok, text: "40 candidates" }
+        counters:
+          cand: "40"
+      - caption: "The WHERE clause runs on those. A tenth of forty is four: the measured mean was 3.91."
+        active: [index, filter, rows]
+        nodes:
+          filter: { state: warn, text: "about 4 pass" }
+          rows: { state: danger, text: "3.91" }
+        counters:
+          rows: "3.91 of 10"
+          recall: "0.391"
+          p50: "0.63 ms"
+      - caption: "A hundredth of forty is 0.4: the measured mean was 0.38."
+        active: [index, filter, rows]
+        nodes:
+          filter: { state: warn, text: "0.4 pass" }
+          rows: { state: danger, text: "0.38" }
+        counters:
+          keeps: "1% of rows"
+          rows: "0.38 of 10"
+          recall: "0.038"
+          p50: "0.65 ms"
+      - caption: "A post-filtered query that returns 0.38 rows took 0.65 ms; an unfiltered one took 0.66. A dashboard of p95s would show a healthy retriever. An error-rate panel would show nothing at all, because nothing failed."
+        active: [rows]
+        nodes:
+          rows: { state: danger, text: "no error" }
+  - label: "Keep walking: relaxed_order iterative scan"
+    tab: "Keep walking"
+    tab_short: "Keep walking"
+    setting: "hnsw.iterative_scan = relaxed_order, up to hnsw.max_scan_tuples"
+    steps:
+      - caption: "With hnsw.iterative_scan = relaxed_order, when too few candidates pass the filter the scan continues through the graph until enough do, up to hnsw.max_scan_tuples."
+        active: [index, filter]
+        nodes:
+          index: { state: ok, text: "keeps walking" }
+      - caption: "It brought recall back to 0.949 at 10%, at 1.9× the unfiltered median."
+        active: [index, filter, rows]
+        nodes:
+          rows: { state: ok, text: "10.0" }
+        counters:
+          keeps: "10% of rows"
+          rows: "10.0 of 10"
+          recall: "0.949"
+          p50: "1.26 ms"
+      - caption: "At 1% it brought recall back to 0.964, at 13× the unfiltered median, where it has to walk past roughly a hundred rejected rows for every one it keeps."
+        active: [index, filter, rows]
+        nodes:
+          index: { state: warn, text: "walks past rejects" }
+          rows: { state: ok, text: "10.0" }
+        counters:
+          keeps: "1% of rows"
+          rows: "10.0 of 10"
+          recall: "0.964"
+          p50: "8.77 ms"
+      - caption: "strict_order, which keeps results in exact distance order, cost more and recalled less (0.908 and 0.896), so relaxed_order is the setting I would use."
+        active: [index, filter, rows]
+        nodes:
+          index: { state: warn, text: "strict_order" }
+  - label: "A filter that is part of the search"
+    tab: "Filter inside"
+    tab_short: "Inside"
+    setting: "Qdrant with a payload index, OpenSearch with the filter inside the knn clause"
+    steps:
+      - caption: "Qdrant had its payload index on bucket before the graph was built, which lets it add extra links so the graph stays navigable when most nodes are excluded. OpenSearch's efficient filter runs a filtered HNSW traversal per segment. Both return ten rows at every selectivity, because the filter is part of the search rather than applied to its output."
+        active: [query, index, filter, rows]
+        nodes:
+          filter: { state: ok, text: "inside the walk" }
+      - caption: "At 10%, about 38,000 rows pass, too many for either engine to fall back to exact search, so both walk the graph. Qdrant held 0.925, against 0.974 unfiltered. OpenSearch's efficient filter fell to 0.745: it returned a full ten rows, and about a quarter of them were not among the ten nearest that pass."
+        active: [index, filter, rows]
+        nodes:
+          index: { state: warn, text: "graph walk" }
+          rows: { state: warn, text: "10.0" }
+        counters:
+          keeps: "10% of rows"
+          rows: "10.0 of 10"
+          recall: "0.925 Qdrant, 0.745 OpenSearch"
+          p50: "0.64 ms Qdrant, 0.81 ms OpenSearch"
+      - caption: "At 1%, about 3,800 rows pass. Scoring all of them exactly is cheap, and both Qdrant and OpenSearch decided so: recall 1.000, in 0.82 and 1.01 ms."
+        active: [index, filter, rows]
+        nodes:
+          index: { state: ok, text: "exact search" }
+          rows: { state: ok, text: "10.0" }
+        counters:
+          keeps: "1% of rows"
+          rows: "10.0 of 10"
+          recall: "1.000"
+          p50: "0.82 ms Qdrant, 1.01 ms OpenSearch"

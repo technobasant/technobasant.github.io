@@ -1,0 +1,90 @@
+# Mechanism stepper for _posts/2026-08-16-rag-lakehouse-delta-spark-chroma.md.
+# Every caption, label and figure is the post's own wording or number:
+#   first run   - "Step 3" table (bronze 187, silver 170, gold 170), the "Measured" table
+#                 (187 sections, 10 pages, 883 KB; 187 -> 170, 17 duplicates removed) and
+#                 "Step 4" (chunk_id is sha256(url :: section) truncated to 16 characters;
+#                 170 vectors upserted)
+#   after fix   - "Step 6" (the r.content fix, the changed chunk_id) and its table of rows
+#                 after the "fix" (bronze 187 correct, silver 323, gold 323, Chroma 323)
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Why fixing the title orphaned rows in three stores"
+caption: "Spark 4.0.4, Delta 4.0.0 and Chroma 1.5.9; the row counts are the post's, in the first run and after the encoding fix."
+nodes:
+  - { id: scrape, label: "Scrape", sub: "section titles" }
+  - { id: bronze, label: "Bronze", sub: "Delta, overwrite" }
+  - { id: silver, label: "Silver", sub: "Delta, MERGE" }
+  - { id: gold, label: "Gold", sub: "Delta, overwrite" }
+  - { id: chroma, label: "Chroma", sub: "upsert" }
+edges:
+  - { from: scrape, to: bronze }
+  - { from: bronze, to: silver }
+  - { from: silver, to: gold }
+  - { from: gold, to: chroma }
+counters:
+  - { id: bronze, label: "Bronze rows" }
+  - { id: silver, label: "Silver rows" }
+  - { id: gold, label: "Gold rows" }
+  - { id: chroma, label: "Chroma rows" }
+scenarios:
+  - label: "First run: the rows in each layer"
+    tab: "First run"
+    tab_short: "First run"
+    setting: "chunk_id is sha256(url :: section) truncated to 16 characters"
+    steps:
+      - caption: "The scrape lands 187 sections from 10 pages. Bronze is a pure function of the raw prefix, overwritten each run: every raw record, typed and stamped, nothing dropped."
+        active: [scrape, bronze]
+        nodes:
+          scrape: { state: ok, text: "187 sections" }
+        counters:
+          bronze: "187"
+      - caption: "Silver is cleaned and deduplicated on (url, section): 187 to 170, 17 duplicates removed."
+        active: [bronze, silver]
+        nodes:
+          silver: { state: ok, text: "170" }
+        counters:
+          silver: "170"
+      - caption: "Gold keeps a deterministic chunk_id, the text, and enough provenance to cite."
+        active: [silver, gold]
+        nodes:
+          gold: { state: ok, text: "170" }
+        counters:
+          gold: "170"
+      - caption: "Embed and upsert 170 vectors. The id is stable across runs, so re-running the pipeline updates a vector instead of inserting a second copy beside it."
+        active: [gold, chroma]
+        nodes:
+          chroma: { state: ok, text: "170" }
+        counters:
+          chroma: "170"
+  - label: "After the fix: a re-run"
+    tab: "After the fix"
+    tab_short: "After the fix"
+    setting: "hand BeautifulSoup r.content instead of r.text"
+    steps:
+      - caption: "Every section title came back with a stray Â welded to the pilcrow. The fix is one line: hand BeautifulSoup r.content instead of r.text and let it sniff the meta charset."
+        active: [scrape]
+        nodes:
+          scrape: { state: ok, text: "titles fixed" }
+      - caption: "That fixed the scrape. chunk_id is a hash of (url, section), so changing the title changed the identity of every chunk. Bronze is rewritten from raw every run."
+        active: [scrape, bronze]
+        nodes:
+          bronze: { state: ok, text: "187, correct" }
+        counters:
+          bronze: "187, correct"
+      - caption: "Silver is a MERGE. MERGE inserts and updates. It never deletes a row the source stopped producing."
+        active: [bronze, silver]
+        nodes:
+          silver: { state: danger, text: "323" }
+        counters:
+          silver: "323"
+      - caption: "Gold is overwritten, but it is derived from a silver that was already wrong."
+        active: [silver, gold]
+        nodes:
+          gold: { state: danger, text: "323" }
+        counters:
+          gold: "323"
+      - caption: "Chroma is an upsert: same shape, same outcome. Every store in the chain is upsert-only; bronze could forget, nothing else could."
+        active: [gold, chroma]
+        nodes:
+          chroma: { state: danger, text: "323" }
+        counters:
+          chroma: "323"

@@ -1,0 +1,104 @@
+# Mechanism stepper for _posts/2026-10-14-canary-analysis-aborted-good-promoted-bad.md.
+# Every caption, label and figure is the post's own wording or number:
+#   absolute p95 - "The rig" (the canary steps, the two questions every 15 s over a 30 s
+#                  window, failureLimit 0) and "The good release it aborted" (2.26 s,
+#                  2.52 s, the 500 ms threshold)
+#   empty window - "The rig" (30% of requests get a 500) and "The bad release it promoted"
+#                  (the 226 s delay, every measurement returned [0], promoted)
+#   both fixes   - "The good release it aborted" (more than twice stable's), "The bad
+#                  release it promoted" (at least 30 requests in the past three minutes)
+#                  and the opening (6 bad releases aborted, a median of 30-31 s, 3 good
+#                  releases, 18,003 requests; the cover alt gives 3 of 3 and 0 of 18,003)
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "What each version of the analysis saw"
+caption: "Five replicas of a Rollout on a kind cluster, k6 at a constant 20 requests per second, Prometheus queries over a 30 s window."
+nodes:
+  - { id: load, label: "Load", sub: "k6, 20 requests per second" }
+  - { id: canary, label: "Canary pod", sub: "20%: one of five replicas" }
+  - { id: analysis, label: "Analysis", sub: "every 15 s, 30 s window" }
+  - { id: rollout, label: "Rollout", sub: "20%, 50%, 100%" }
+edges:
+  - { from: load, to: canary }
+  - { from: canary, to: analysis }
+  - { from: analysis, to: rollout }
+counters:
+  - { id: cp95, label: "Canary p95" }
+  - { id: sp95, label: "Stable p95" }
+  - { id: served, label: "Requests the canary served" }
+  - { id: bad, label: "Bad releases aborted" }
+  - { id: good, label: "Good releases promoted" }
+  - { id: failed, label: "Requests failed" }
+scenarios:
+  - label: "First version: p95 against an absolute 500 ms"
+    tab: "Absolute p95"
+    tab_short: "Absolute"
+    setting: "A good release; the p95 check is at or under 500 ms and one failed measurement aborts"
+    steps:
+      - caption: "The canary goes 20%, pause 60 s, 50%, pause 60 s, then 100%. Every 15 s the analysis asks Prometheus two questions about the canary's own pods over a 30 s window: is the 5xx rate at or under 5%, and is the p95 at or under 500 ms."
+        active: [canary, analysis]
+        nodes:
+          analysis: { state: ok, text: "5xx and p95" }
+      - caption: "A stall on the host slowed every pod on the cluster at the same moment."
+        active: [load, canary]
+        nodes:
+          canary: { state: warn, text: "slowed" }
+      - caption: "At the abort, Prometheus had the canary's p95 at 2.26 s over the 30 s window. Stable's, over the same window, was 2.52 s."
+        active: [canary, analysis]
+        nodes:
+          analysis: { state: danger, text: "p95 over 500 ms" }
+        counters:
+          cp95: "2.26 s"
+          sp95: "2.52 s"
+      - caption: "The canary was faster than the version it was replacing, and it was rolled back for being slow."
+        active: [analysis, rollout]
+        nodes:
+          rollout: { state: danger, text: "aborted" }
+  - label: "An empty window: a bad release promoted"
+    tab: "Empty window"
+    tab_short: "Empty"
+    setting: "A bad release: 30% of requests get a 500"
+    steps:
+      - caption: "A bad release switches on Envoy's HTTP fault filter for the new pods only: 30% of requests get a 500."
+        active: [canary]
+        nodes:
+          canary: { state: danger, text: "30% get a 500" }
+      - caption: "A host stall delayed Argo CD's sync of the release commit by 226 s. By the time the bad pod was Ready, k6 had finished."
+        active: [load, canary]
+        nodes:
+          load: { state: warn, text: "finished" }
+        counters:
+          served: "zero"
+      - caption: "The analysis ran its measurements on schedule, and every one returned [0]: no requests, so no errors and no latency. Every check passed."
+        active: [canary, analysis]
+        nodes:
+          analysis: { state: ok, text: "[0], passes" }
+      - caption: "The rollout reached 100% and the bad release was promoted."
+        active: [analysis, rollout]
+        nodes:
+          rollout: { state: danger, text: "promoted" }
+  - label: "Both fixes: judge against stable, refuse empty windows"
+    tab: "Both fixes"
+    tab_short: "Both fixes"
+    setting: "The p95 is compared with stable's, and promotion needs 30 requests on the canary"
+    steps:
+      - caption: "The p95 query returns the canary's p95 only when it is also more than twice stable's; otherwise it returns 0 and the 500 ms condition passes."
+        active: [canary, analysis]
+        nodes:
+          analysis: { state: ok, text: "against stable" }
+      - caption: "One more step, the last before 100%: did the canary serve at least 30 requests in the past three minutes? If not, abort."
+        active: [canary, analysis, rollout]
+        nodes:
+          analysis: { state: ok, text: "30 requests or abort" }
+      - caption: "Six bad releases, six aborts, a median of 30–31 s after the bad pod became Ready."
+        active: [canary, analysis, rollout]
+        nodes:
+          rollout: { state: ok, text: "aborted" }
+        counters:
+          bad: "6 of 6"
+      - caption: "Three good releases promoted under load with no failed request among 18,003."
+        active: [load, canary, analysis, rollout]
+        nodes:
+          rollout: { state: ok, text: "promoted" }
+        counters:
+          good: "3 of 3"
+          failed: "0 of 18,003"

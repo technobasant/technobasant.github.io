@@ -1,0 +1,115 @@
+# Mechanism stepper for _posts/2026-10-14-eval-score-drop-twelve-answers.md.
+# Every caption, label and figure is the post's own wording or number, from
+# "Two pass rates over the same cases are one sample, not two": 77.1% to 72.3%,
+# 83 paired questions, 71 with the same verdict, 8 worse and 4 better, p = 0.388,
+# and the rows of the "Split of the 12 changed cases" table (net drop 4.8, 7.2, 9.6
+# and 12.0 pts; exact McNemar p 0.388, 0.146, 0.039 and 0.006). Only the first split
+# is a measurement; the post calls the others exact arithmetic on the same test.
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Which twelve answers carry the evidence"
+caption: "83 paired questions: qwen3:1.7b answers and qwen3:8b judges. The first split is the measurement; the other three are arithmetic with the same test."
+nodes:
+  - { id: baseline, label: "Baseline run", sub: "77.1% pass rate" }
+  - { id: candidate, label: "Candidate run", sub: "72.3% pass rate" }
+  - { id: pairs, label: "Paired cases", sub: "83 questions" }
+  - { id: test, label: "Exact McNemar", sub: "the changed cases" }
+edges:
+  - { from: baseline, to: candidate }
+  - { from: candidate, to: pairs }
+  - { from: pairs, to: test }
+counters:
+  - { id: same, label: "Same verdict in both runs" }
+  - { id: worse, label: "Candidate worse" }
+  - { id: better, label: "Candidate better" }
+  - { id: drop, label: "Net drop" }
+  - { id: p, label: "Exact McNemar p" }
+scenarios:
+  - label: "8 worse, 4 better (what happened)"
+    tab: "8 worse, 4 better"
+    tab_short: "8 worse"
+    setting: "The measurement: the judge's pass rate went from 77.1% to 72.3%"
+    steps:
+      - caption: "The baseline and the candidate answered the same 83 questions. That makes the comparison paired: each question is its own control, and the only thing that varies within a pair is the prompt."
+        active: [baseline, candidate, pairs]
+        nodes:
+          pairs: { state: ok, text: "83 questions" }
+      - caption: "Seventy-one of the 83 questions got the same verdict from the judge in both runs. Those 71 say nothing about which prompt is better."
+        active: [pairs]
+        nodes:
+          pairs: { state: ok, text: "71 tie" }
+        counters:
+          same: "71 of 83"
+      - caption: "All of the evidence sits in the other 12: 8 questions the candidate got worse on, and 4 it got better on."
+        active: [pairs, test]
+        nodes:
+          test: { state: warn, text: "12 changed" }
+        counters:
+          worse: "8"
+          better: "4"
+      - caption: "The 4.8-point drop is those 12 cases netted out: 8 − 4 = 4 questions, and 4 / 83 = 4.8 points. The exact McNemar test asks how often 12 fair coins land at least as lopsided as 8 to 4. The answer is p = 0.388: nearly two times in five, chance alone does that."
+        active: [test]
+        nodes:
+          test: { state: warn, text: "p = 0.388" }
+        counters:
+          drop: "4.8 pts"
+          p: "0.388"
+  - label: "9 worse, 3 better"
+    tab: "9 worse, 3 better"
+    tab_short: "9 worse"
+    setting: "Arithmetic with the same test, not a further measurement"
+    steps:
+      - caption: "Of the 12 changed cases, 9 worse and 3 better. The 71 questions that did not change still say nothing."
+        active: [pairs, test]
+        nodes:
+          test: { state: warn, text: "12 changed" }
+        counters:
+          same: "71 of 83"
+          worse: "9"
+          better: "3"
+      - caption: "The net drop is 7.2 pts and the exact McNemar p is 0.146."
+        active: [test]
+        nodes:
+          test: { state: warn, text: "p = 0.146" }
+        counters:
+          drop: "7.2 pts"
+          p: "0.146"
+  - label: "10 worse, 2 better"
+    tab: "10 worse, 2 better"
+    tab_short: "10 worse"
+    setting: "Arithmetic with the same test, not a further measurement"
+    steps:
+      - caption: "Of the 12 changed cases, 10 worse and 2 better. The 71 questions that did not change still say nothing."
+        active: [pairs, test]
+        nodes:
+          test: { state: warn, text: "12 changed" }
+        counters:
+          same: "71 of 83"
+          worse: "10"
+          better: "2"
+      - caption: "The net drop is 9.6 pts and the exact McNemar p is 0.039, below 0.05."
+        active: [test]
+        nodes:
+          test: { state: danger, text: "p = 0.039" }
+        counters:
+          drop: "9.6 pts"
+          p: "0.039"
+  - label: "11 worse, 1 better"
+    tab: "11 worse, 1 better"
+    tab_short: "11 worse"
+    setting: "Arithmetic with the same test, not a further measurement"
+    steps:
+      - caption: "Of the 12 changed cases, 11 worse and 1 better. The 71 questions that did not change still say nothing."
+        active: [pairs, test]
+        nodes:
+          test: { state: warn, text: "12 changed" }
+        counters:
+          same: "71 of 83"
+          worse: "11"
+          better: "1"
+      - caption: "The net drop is 12.0 pts and the exact McNemar p is 0.006, below 0.05."
+        active: [test]
+        nodes:
+          test: { state: danger, text: "p = 0.006" }
+        counters:
+          drop: "12.0 pts"
+          p: "0.006"
