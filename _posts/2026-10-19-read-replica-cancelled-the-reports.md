@@ -122,6 +122,40 @@ For the company in the reference architecture, the recommendation was the third,
 - If you turn on `hot_standby_feedback`, watch dead rows and table size on the primary's most-updated tables, and know your longest report.
 - Do not give the product's own reads and long reports the same replica; a replica for reports alone can afford a long delay.
 - Plan the move: reports that grow with the business need a store built for them.
+{: .checklist }
+
+## Check your own system
+
+Look for reports the replica is cancelling: the two settings that decide whether replay cancels or waits, the count of cancellations, and how far replay falls behind while reports run.
+
+```sql
+-- On the replica: the settings that decide cancel or wait.
+SELECT name, setting, unit
+FROM pg_settings
+WHERE name IN ('max_standby_streaming_delay', 'hot_standby_feedback');
+
+-- On the replica: queries cancelled by recovery conflicts since the last stats reset.
+-- confl_snapshot is the cleanup conflict, SQLSTATE 40001.
+SELECT datname, confl_snapshot, confl_lock, confl_bufferpin, confl_deadlock
+FROM pg_stat_database_conflicts
+ORDER BY confl_snapshot DESC;
+
+-- On the replica: how far replay is behind now. Run it while reports run.
+SELECT now() - pg_last_xact_replay_timestamp() AS replay_delay,
+       pg_last_wal_receive_lsn() = pg_last_wal_replay_lsn() AS caught_up;  -- delay is not lag when caught_up is true
+```
+{: data-file="checks/replica_conflicts.sql" }
+
+```sql
+-- On the primary: replay lag per replica. Sample it while reports run.
+-- backend_xmin is set only with hot_standby_feedback on, and replay_lag is NULL once the replica has caught up.
+SELECT application_name, state, replay_lag, backend_xmin FROM pg_stat_replication;
+
+-- On the primary: dead rows and size of the most-updated tables, which hot_standby_feedback holds back from cleanup.
+SELECT relname, n_tup_upd, n_dead_tup, pg_size_pretty(pg_total_relation_size(relid)) AS size
+FROM pg_stat_user_tables ORDER BY n_tup_upd DESC LIMIT 5;
+```
+{: data-file="checks/primary_side.sql" }
 
 ## Frequently asked questions
 

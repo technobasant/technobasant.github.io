@@ -165,6 +165,68 @@ Without that rule, the acknowledgement workflow has a hole exactly where it matt
 - No dependency on a dataset that nobody owns.
 {: .checklist }
 
+## Check your own system
+
+Take a schema change you are about to publish and look for a witness: a document the old version accepts and the new one rejects, which breaks history (BACKWARD), or a document the new version accepts and the old one rejects, which breaks consumers (FORWARD). A witness proves the break. Finding none is evidence, not proof.
+
+```python
+"""Find documents that one version of a schema accepts and the other rejects.
+
+python schema_witness.py old.json new.json documents.jsonl [more.jsonl ...]
+
+BACKWARD witness: old accepts, new rejects, so history that validated no longer does.
+FORWARD witness: new accepts, old rejects, so consumers built on old can be sent it.
+Documents are one JSON object per line: a sample of history, or probes.
+"""
+import json
+import sys
+
+from jsonschema import Draft202012Validator
+from jsonschema.validators import validator_for
+
+
+def load(path):
+    schema = json.load(open(path))
+    cls = validator_for(schema, default=Draft202012Validator)
+    cls.check_schema(schema)
+    return cls(schema)
+
+
+old, new = load(sys.argv[1]), load(sys.argv[2])
+
+for path in sys.argv[3:]:
+    for line in open(path):
+        if not line.strip():
+            continue
+        doc = json.loads(line)
+        if old.is_valid(doc) and not new.is_valid(doc):
+            print("BACKWARD witness:", line.strip())
+        if new.is_valid(doc) and not old.is_valid(doc):
+            print("FORWARD witness: ", line.strip())
+```
+{: data-file="checks/schema_witness.py" }
+
+```python
+"""Probe documents for the fields a change touches.
+
+python probes.py exemplar.json field [field ...] > probes.jsonl
+
+The exemplar is one valid document with every declared field present. Each probe
+sets one top-level field to a value of every JSON type, or drops it. It probes
+top-level fields only: a change inside a nested object needs probes written by hand.
+"""
+import json
+import sys
+
+exemplar = json.load(open(sys.argv[1]))
+
+for field in sys.argv[2:]:
+    for value in (None, True, 7, 12.5, "x", [], {}):
+        print(json.dumps({**exemplar, field: value}))
+    print(json.dumps({k: v for k, v in exemplar.items() if k != field}))
+```
+{: data-file="checks/probes.py" }
+
 ## Frequently asked questions
 
 ### Is removing an optional field from a JSON Schema contract a breaking change?

@@ -137,6 +137,25 @@ Writing the harness exposed one difference worth knowing. The date passed to `da
 - Test the window: assert that a run's `data_interval_end - data_interval_start` is what the load assumes.
 - Fail fast on a missing file instead of retrying it, and re-run the day when the file lands.
 - Before trusting a backfill, run it in an order you did not plan for, and count what arrived against what loaded.
+{: .checklist }
+
+## Check your own system
+
+Look for a DAG whose schedule gives its runs no data interval. On Airflow 3 a cron string such as `"@daily"` becomes a `CronTriggerTimetable`, and a run's `data_interval_start` and `data_interval_end` are the same moment.
+
+```bash
+# False, the Airflow 3 default, means a cron string becomes a CronTriggerTimetable.
+# config get-value reads the config of the host it runs on, so run it where the dag-processor runs.
+airflow config get-value scheduler create_cron_data_intervals
+
+# Per DAG, list your DAG ids. When the next run's data interval starts and ends
+# at the same time, a load that reads between the two gets an empty window.
+for dag_id in saas_daily; do
+  echo "== $dag_id"
+  airflow dags details "$dag_id" | grep -E 'timetable_summary|next_dagrun_data_interval'
+done
+```
+{: data-file="checks/data_interval.sh" }
 
 ## Frequently asked questions
 
