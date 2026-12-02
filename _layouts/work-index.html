@@ -35,12 +35,10 @@ layout: default
       <p class="writing-index-head__note">{{ _in_group.size }} {% if _in_group.size == 1 %}case{% else %}cases{% endif %} · {{ _group.detail }}</p>
     </div>
     <div class="portfolio-work__list portfolio-work__list--index">
-      {%- assign _i = 0 -%}
       {%- for _k in _kinds -%}
       {%- assign _items = _in_group | where: "kind", _k | sort: "order" -%}
       {%- for item in _items -%}
-      {%- assign _i = _i | plus: 1 %}
-      {% include case-card.html item=item variant="portfolio" index=_i %}
+      {% include case-card.html item=item variant="portfolio" %}
       {%- endfor -%}
       {%- endfor %}
     </div>

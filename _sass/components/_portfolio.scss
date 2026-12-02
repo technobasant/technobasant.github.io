@@ -526,7 +526,7 @@
 
 .case-card--portfolio {
   display: grid;
-  grid-template-columns: 3rem minmax(12rem, 1fr) minmax(16rem, 1fr) auto;
+  grid-template-columns: minmax(12rem, 1fr) minmax(16rem, 1fr) auto;
   gap: var(--sp-5) var(--sp-6);
   align-items: start;
   margin-inline: calc(0rem - var(--sp-3));
@@ -551,20 +551,20 @@
 }
 
 .case-card--portfolio .badge {
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1;
   justify-self: start;
 }
 
 .case-card--portfolio .post-card__meta > span:last-child {
-  grid-column: 4;
+  grid-column: 3;
   grid-row: 1;
   white-space: nowrap;
   color: var(--ink-3);
 }
 
 .case-card--portfolio .post-card__title {
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 2;
   margin: 0;
   font-size: var(--fs-lg);
@@ -576,7 +576,7 @@
 }
 
 .case-card--portfolio .case-card__hook {
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 2;
   margin: 0;
   font-size: var(--fs-md);
@@ -588,7 +588,7 @@
 // inventory rather than prose. It fills the row that the hook's `span 2` used
 // to occupy with nothing.
 .case-card--portfolio .case-card__stack {
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 3;
   align-self: start;
   margin: var(--sp-3) 0 0;
@@ -616,7 +616,7 @@
 .case-card--portfolio .case-card__metrics {
   display: grid;
   gap: var(--sp-3);
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 3;
   align-self: start;
   margin: var(--sp-4) 0 0;
@@ -656,7 +656,7 @@
 }
 
 .case-card--portfolio .case-card__open {
-  grid-column: 4;
+  grid-column: 3;
   grid-row: 2;
   align-self: start;
   white-space: nowrap;
@@ -671,7 +671,7 @@
 
 .case-card--portfolio .case-card__thumb {
   display: block;
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 4;
   width: min(100%, 16rem);
   margin-block-start: var(--sp-3);
@@ -681,7 +681,7 @@
 // column 4 reads period, picture, action with no hole between them.
 @media (min-width: 64rem) {
   .case-card--portfolio .case-card__thumb {
-    grid-column: 4;
+    grid-column: 3;
     grid-row: 2;
     width: 13rem;
     margin-block-start: var(--sp-1);
@@ -1449,7 +1449,7 @@
   }
 
   .case-card--portfolio {
-    grid-template-columns: 2.25rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-3) var(--sp-4);
   }
 
@@ -1463,7 +1463,7 @@
   .case-card--portfolio .case-card__stack,
   .case-card--portfolio .case-card__open,
   .case-card--portfolio .post-card__meta > span:last-child {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: auto;
   }
 
@@ -1473,7 +1473,7 @@
   }
 
   .case-card--portfolio .case-card__thumb {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: auto;
     width: 100%;
     margin-block-start: 0;
@@ -1840,7 +1840,7 @@
 
 .capability {
   display: grid;
-  grid-template-columns: 3rem minmax(14rem, 1fr) minmax(18rem, 1.1fr);
+  grid-template-columns: minmax(14rem, 1fr) minmax(18rem, 1.1fr);
   gap: var(--sp-3) var(--sp-6);
   align-items: start;
   padding-block: clamp(1.5rem, 2.5vw, 2rem);
@@ -1935,11 +1935,7 @@
 
 @media (max-width: 48rem) {
   .capability {
-    grid-template-columns: 2.25rem minmax(0, 1fr);
-  }
-
-  .capability__evidence {
-    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .findings a {

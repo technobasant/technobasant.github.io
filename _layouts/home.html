@@ -73,7 +73,6 @@ layout: default
       {%- assign _case = site.work | where: "slug", _p.case | first -%}
       {%- assign _cpost = site.posts | where: "slug", _p.post | first -%}
       <li class="capability" data-pillar="{{ _p.id }}">
-        <span class="capability__index" aria-hidden="true">{{ forloop.index | prepend: "0" }}</span>
         <div class="capability__copy">
           <h3>{{ _p.title }}</h3>
           <p>{{ _p.blurb }}</p>

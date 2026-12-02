@@ -404,8 +404,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
   }
 
   // ── Practice rows (homepage) ──
-  // The number gutter goes: the index becomes a small label above the title and
-  // the content takes the full row.
+  // One column; the content takes the full row.
   .capability {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-2);
@@ -464,20 +463,18 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
   // The card was only linked through its title (the stretch pseudo-element is
   // bounded by the title's positioned box). Un-position the children so the
   // link covers the whole surface, as it does on .post-card.
-  .case-card > :not(.case-card__index) {
+  .case-card > * {
     position: static;
     z-index: auto;
   }
 
-  // The 2.25rem number gutter goes here too: one column, the index a small
-  // label above the badge, so the title and the case's figures get the width.
+  // One column, so the title and the case's figures get the width.
   .case-card--portfolio {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-3);
   }
 
   .case-card--portfolio :is(
-      .case-card__index,
       .badge,
       .post-card__title,
       .case-card__role,

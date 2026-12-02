@@ -32,11 +32,7 @@
     transform var(--dur-2) var(--ease-standard);
 }
 
-// The oversized ghost numeral is gone. NN/g: bigger elements attract attention,
-// so a 128px "01" outranked the heading it labelled and pulled the eye to the
-// least informative thing in the card. It also asserted an order across items
-// that have none. The number now sits inline with the meta row at label size.
-.case-card > :not(.case-card__index) {
+.case-card > * {
   position: relative;
   z-index: 1;
 }
