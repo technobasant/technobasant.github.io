@@ -1,0 +1,264 @@
+/* Explainer components: the stepper and the trade-off explorer.
+
+   Loaded only on pages that hold one (_plugins/explain.rb). Both components ship a
+   complete static render, so this file adds to it and the page never depends on
+   it. No dependencies, no eval: a formula is a named function in FORMULAS, and a
+   data file picks one by name. */
+(function () {
+  "use strict";
+
+  /* ── Formulas ─────────────────────────────────────────────────────────────
+     Each takes the inputs by id and the rows from the data file, and returns one
+     result per row. The explorer's Liquid render computes the same thing in the
+     same order; scripts/test-explain.mjs checks the two agree. */
+  var FORMULAS = {
+    /* Break-even rate: the instance's price an hour over the hosted model's price
+       for one answer, from unrounded per-million-token prices. Above that many
+       answers an hour, the instance costs less. */
+    break_even: function (v, rows) {
+      return rows.map(function (r) {
+        var cost = (v.tokens_in * r.in + v.tokens_out * r.out) / 1e6;
+        return { cost: cost, value: v.price / cost };
+      });
+    }
+  };
+
+  var fmt = function (n) { return Math.round(n).toLocaleString("en-US"); };
+  /* Four decimals, rounded half up on the decimal value: toFixed(4) alone turns
+     0.00475 into 0.0047 because the binary double sits just below it. */
+  var money = function (x) { return (Math.round(+(x * 1e4).toPrecision(12)) / 1e4).toFixed(4); };
+  var list = function (a) {
+    return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + ", and " + a[a.length - 1];
+  };
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  /* ── Stepper ──────────────────────────────────────────────────────────────
+     Reads the static render: the scenarios and their steps are the ordered lists
+     already on the page, each step carrying its active nodes, node states and
+     counter values as data attributes. */
+  function stepper(root) {
+    var topo = root.querySelector(".xp__topo");
+    var nodes = {};
+    topo.querySelectorAll(".xp__node").forEach(function (n) { nodes[n.dataset.node] = n; });
+    var edges = [].slice.call(topo.querySelectorAll(".xp__edge"));
+    var defs = JSON.parse(root.querySelector(".xp__counters").textContent);
+    var scenarios = [].map.call(root.querySelectorAll(".xp__sc"), function (sc) {
+      return {
+        label: sc.dataset.label,
+        steps: [].map.call(sc.querySelectorAll(".xp__steps > li"), function (li) {
+          return {
+            cap: li.querySelector(".xp__cap").textContent,
+            active: li.dataset.active.split(" "),
+            nodes: JSON.parse(li.dataset.nodes) || {},
+            ctr: JSON.parse(li.dataset.counters) || {}
+          };
+        })
+      };
+    });
+    var cur = 0, step = 0, id = root.id;
+
+    var tabs = el("div", { "class": "xp__tabs", role: "tablist", "aria-label": "Scenario" });
+    var tabEls = scenarios.map(function (s, i) {
+      var t = el("button", { type: "button", "class": "xp__tab", role: "tab", id: id + "-tab" + i, "aria-controls": id + "-panel" }, s.label);
+      t.addEventListener("click", function () { pick(i); });
+      tabs.appendChild(t);
+      return t;
+    });
+    tabs.addEventListener("keydown", function (e) {
+      var n = scenarios.length, to = { ArrowRight: cur + 1, ArrowDown: cur + 1, ArrowLeft: cur - 1, ArrowUp: cur - 1, Home: 0, End: n - 1 }[e.key];
+      if (to == null) return;
+      e.preventDefault();
+      pick((to + n) % n);
+      tabEls[cur].focus();
+    });
+
+    var back = el("button", { type: "button", "class": "xp__btn" }, "Back");
+    var next = el("button", { type: "button", "class": "xp__btn" }, "Next");
+    var pos = el("span", { "class": "xp__pos" });
+    var nav = el("div", { "class": "xp__nav" });
+    nav.append(back, pos, next);
+    var live = el("p", { "class": "xp__live", "aria-live": "polite", "aria-atomic": "true" });
+    var probe = el("p", { "class": "xp__live xp__probe", "aria-hidden": "true" });
+    var ctr = el("dl", { "class": "xp__ctr" });
+    var dds = defs.map(function (d) {
+      var dd = el("dd");
+      var div = el("div");
+      div.append(el("dt", {}, d.label), dd);
+      ctr.appendChild(div);
+      return dd;
+    });
+    var panel = el("div", { "class": "xp__ui", role: "tabpanel", id: id + "-panel" });
+    panel.append(nav, live, probe, ctr);
+
+    function go(d) {
+      var to = step + d;
+      if (to < 0 || to >= scenarios[cur].steps.length) return;
+      step = to;
+      show();
+    }
+    back.addEventListener("click", function () { go(-1); });
+    next.addEventListener("click", function () { go(1); });
+
+    function pick(i) {
+      cur = i;
+      step = 0;
+      tabEls.forEach(function (t, j) {
+        t.setAttribute("aria-selected", j === i);
+        t.tabIndex = j === i ? 0 : -1;
+      });
+      panel.setAttribute("aria-labelledby", id + "-tab" + i);
+      show();
+    }
+
+    function show() {
+      var sc = scenarios[cur], st = sc.steps[step];
+      for (var nid in nodes) {
+        var n = nodes[nid], ns = st.nodes[nid] || {};
+        n.classList.toggle("is-on", st.active.indexOf(nid) > -1);
+        if (ns.state) n.dataset.state = ns.state; else delete n.dataset.state;
+        n.querySelector(".xp__state").textContent = ns.text || "";
+      }
+      edges.forEach(function (e) {
+        e.classList.toggle("is-on", st.active.indexOf(e.dataset.from) > -1 && st.active.indexOf(e.dataset.to) > -1);
+      });
+      live.textContent = st.cap;
+      pos.textContent = "Step " + (step + 1) + " of " + sc.steps.length;
+      back.setAttribute("aria-disabled", step === 0);
+      next.setAttribute("aria-disabled", step === sc.steps.length - 1);
+      /* A value stays once a step has set it, so the panel fills as the reader goes. */
+      defs.forEach(function (d, i) {
+        var v = null;
+        for (var s = 0; s <= step; s++) if (sc.steps[s].ctr[d.id]) v = sc.steps[s].ctr[d.id];
+        dds[i].textContent = v || "—";
+        dds[i].classList.toggle("is-empty", !v);
+      });
+    }
+
+    /* Reserve the tallest caption's height so Next never moves the controls. */
+    function fit() {
+      var h = 0;
+      live.style.minHeight = "";
+      scenarios.forEach(function (s) {
+        s.steps.forEach(function (t) {
+          probe.textContent = t.cap;
+          h = Math.max(h, probe.offsetHeight);
+        });
+      });
+      live.style.minHeight = h + "px";
+    }
+
+    topo.before(tabs);
+    topo.after(panel);
+    root.classList.add("xp--live");
+    pick(0);
+    fit();
+    var raf;
+    addEventListener("resize", function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); });
+    if (document.fonts) document.fonts.ready.then(fit);
+  }
+
+  /* ── Explorer ─────────────────────────────────────────────────────────────
+     Inputs are a range and a number field kept in sync; the range only snaps the
+     displayed value, so a typed or preset value (0.8048) stays exact. */
+  function explorer(root) {
+    var cfg = JSON.parse(root.dataset.config), calc = FORMULAS[cfg.formula], id = root.id;
+    var vals = {}, fields = el("div", { "class": "xp__fields" }), ctl = {};
+    cfg.inputs.forEach(function (i) { vals[i.id] = i.default; });
+
+    function put(i, v) {
+      v = Math.min(i.max, Math.max(i.min, v));
+      vals[i.id] = v;
+      ctl[i.id].range.value = v;
+      render();
+    }
+
+    cfg.inputs.forEach(function (i) {
+      var f = el("div", { "class": "xp__field" }), nid = id + "-" + i.id;
+      var range = el("input", { type: "range", "class": "xp__range", min: i.min, max: i.max, step: i.step, value: i.default, "aria-labelledby": nid + "-l" });
+      var num = el("input", { type: "number", "class": "xp__num", id: nid, min: i.min, max: i.max, step: "any", value: i.default, "aria-describedby": nid + "-u" });
+      var pair = el("div", { "class": "xp__pair" });
+      pair.append(num, el("span", { "class": "xp__unit", id: nid + "-u" }, i.unit), range);
+      f.append(el("label", { id: nid + "-l", "for": nid }, i.label), pair);
+      range.addEventListener("input", function () { num.value = range.value; put(i, +range.value); });
+      num.addEventListener("input", function () { if (num.value !== "" && isFinite(+num.value)) put(i, +num.value); });
+      num.addEventListener("change", function () { num.value = vals[i.id]; });
+      var pb = [];
+      if (i.presets) {
+        var box = el("div", { "class": "xp__presets", role: "group", "aria-label": i.label + " presets" });
+        i.presets.forEach(function (p) {
+          var b = el("button", { type: "button", "class": "xp__btn" }, p.label);
+          b.addEventListener("click", function () { num.value = p.value; put(i, p.value); });
+          pb.push([b, p.value]);
+          box.appendChild(b);
+        });
+        f.appendChild(box);
+      }
+      ctl[i.id] = { range: range, num: num, presets: pb };
+      fields.appendChild(f);
+    });
+
+    var out = el("div", { "class": "xp__out" });
+    var key = el("p", { "class": "xp__key" });
+    var keyText = el("span");
+    var keyI = el("i");
+    var keyBox = el("span");
+    keyBox.append(keyI, keyText);
+    key.appendChild(keyBox);
+    var rows = cfg.rows.map(function (r) {
+      var row = el("div", { "class": "xp__row" }), lab = el("span", { "class": "xp__rl" });
+      var cost = el("span", { "class": "xp__unit" });
+      var fill = el("i", { "class": "xp__fill" }), mark = el("b", { "class": "xp__mark" });
+      var track = el("span", { "class": "xp__track" });
+      var o = el("output", { "class": "xp__ro", "aria-live": "off" });
+      lab.append(r.label, el("br"), cost);
+      track.append(fill, mark);
+      row.append(lab, track, o);
+      return { row: row, cost: cost, fill: fill, mark: mark, o: o };
+    });
+    var verdict = el("output", { "class": "xp__verdict", "for": Object.keys(ctl).map(function (k) { return id + "-" + k; }).join(" ") });
+    out.appendChild(key);
+    rows.forEach(function (r) { out.appendChild(r.row); });
+    out.appendChild(verdict);
+
+    function render() {
+      var res = calc(vals, cfg.rows), top = vals.rate, less = [], more = [];
+      res.forEach(function (x) { top = Math.max(top, x.value); });
+      top = top || 1;
+      res.forEach(function (x, i) {
+        var r = rows[i], beaten = vals.rate > x.value;
+        r.fill.style.width = (x.value / top * 100) + "%";
+        r.mark.style.left = (vals.rate / top * 100) + "%";
+        r.o.value = fmt(x.value);
+        r.cost.textContent = "$" + money(x.cost) + " an answer";
+        r.row.classList.toggle("is-beaten", beaten);
+        (beaten ? less : more).push.apply(beaten ? less : more, cfg.rows[i].names);
+      });
+      keyText.textContent = "Your rate: " + fmt(vals.rate) + " " + cfg.unit;
+      verdict.value = "At " + fmt(vals.rate) + " " + cfg.unit + ", an instance at $" + vals.price + " an hour costs " +
+        (less.length ? "less than " + list(less) : "") + (less.length && more.length ? ", but " : "") +
+        (more.length ? "more than " + list(more) : "") + ".";
+      cfg.inputs.forEach(function (i) {
+        ctl[i.id].presets.forEach(function (p) { p[0].setAttribute("aria-pressed", vals[i.id] === p[1]); });
+      });
+    }
+
+    root.querySelector(".xp__title").after(fields, out);
+    root.classList.add("xp--live");
+    render();
+  }
+
+  if (typeof document !== "undefined") {
+    var run = function () {
+      document.querySelectorAll(".xp--stepper").forEach(stepper);
+      document.querySelectorAll(".xp--explorer").forEach(explorer);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  }
+  if (typeof module !== "undefined") module.exports = { FORMULAS: FORMULAS, fmt: fmt, money: money, list: list };
+})();

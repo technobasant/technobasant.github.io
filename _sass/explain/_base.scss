@@ -1,0 +1,95 @@
+// What every component shares: the panel, the type, the controls, the state
+// colours. Everything is nested under .xp so it outranks the .prose element
+// rules (.prose p, .prose li, .prose table) that would otherwise reset it.
+
+.xp {
+  --xp-edge: 1.75rem;
+  container: xp / inline-size;
+  padding: var(--card-pad);
+  background: var(--surface-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--card-radius);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--ink-1);
+
+  :is(p, ul, ol, dl, dd, figure) {
+    margin: 0;
+    padding: 0;
+  }
+
+  :is(ul, ol) {
+    list-style: none;
+  }
+
+  li {
+    padding: 0;
+  }
+
+  .xp__title {
+    margin-block-end: var(--sp-4);
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .xp__figcap {
+    margin-block-start: var(--sp-4);
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  // Buttons: 44px, as every other control on the site.
+  .xp__btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 var(--sp-4);
+    font: inherit;
+    font-weight: 500;
+    color: var(--ink-1);
+    background: var(--surface-2);
+    border: 1px solid var(--line-control);
+    border-radius: var(--r-md);
+    cursor: pointer;
+  }
+
+  .xp__btn[aria-disabled="true"] {
+    color: var(--ink-3);
+    cursor: default;
+  }
+
+  .xp__btn[aria-pressed="true"] {
+    color: var(--ink-1);
+    background: var(--accent-tint);
+    border-color: var(--accent);
+  }
+
+  // Swapped for the live version by explain.js. Without script the static
+  // markup is the whole component.
+  &.xp--live .xp__static {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xp .xp__node,
+  .xp .xp__edge,
+  .xp .xp__fill,
+  .xp .xp__mark {
+    transition: all var(--dur-2) var(--ease-standard);
+  }
+}
+
+@media print {
+  .xp.xp--live .xp__static {
+    display: block;
+  }
+
+  .xp.xp--live .xp__ui {
+    display: none;
+  }
+}

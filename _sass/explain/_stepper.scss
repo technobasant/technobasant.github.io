@@ -1,0 +1,311 @@
+// ── Topology ─────────────────────────────────────────────────────────────────
+// A row of boxes with an arrow between neighbours; a column on a narrow panel.
+// The arrow is drawn with borders, so it is never in the accessibility tree.
+.xp--stepper {
+  .xp__topo {
+    display: flex;
+    align-items: stretch;
+    margin-block: var(--sp-4);
+  }
+
+  .xp__node {
+    display: grid;
+    flex: 1 1 0;
+    align-content: start;
+    gap: var(--sp-1);
+    min-width: 0;
+    padding: var(--sp-3);
+    color: var(--ink-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+  }
+
+  .xp__label {
+    font-weight: 600;
+    color: var(--ink-1);
+    overflow-wrap: anywhere;
+  }
+
+  .xp__sub {
+    font-size: var(--fs-xs);
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+
+  .xp__state {
+    min-height: 1.45em;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+  }
+
+  .xp__node.is-on {
+    background: var(--accent-tint);
+    border-color: var(--accent);
+  }
+
+  .xp__node[data-state="warn"] {
+    border-color: var(--c-warn);
+  }
+
+  .xp__node[data-state="danger"] {
+    border-color: var(--c-danger);
+    border-style: dashed;
+  }
+
+  .xp__node[data-state="warn"] .xp__state {
+    color: var(--c-warn);
+  }
+
+  .xp__node[data-state="danger"] .xp__state {
+    color: var(--c-danger);
+  }
+
+  // The line, then the head. `back` mirrors both.
+  .xp__edge {
+    position: relative;
+    flex: 0 0 var(--xp-edge);
+    color: var(--line-control);
+  }
+
+  .xp__edge::before,
+  .xp__edge::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+  }
+
+  .xp__edge::before {
+    inset-inline: 0.25rem 0.1rem;
+    height: 2px;
+    background: currentcolor;
+    translate: 0 -50%;
+  }
+
+  .xp__edge::after {
+    inset-inline-end: 0.1rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-block-start: 2px solid currentcolor;
+    border-inline-end: 2px solid currentcolor;
+    rotate: 45deg;
+    translate: 0 -50%;
+  }
+
+  .xp__edge--back {
+    scale: -1 1;
+  }
+
+  .xp__edge--none {
+    flex-basis: 0.75rem;
+  }
+
+  .xp__edge--none::before,
+  .xp__edge--none::after {
+    display: none;
+  }
+
+  .xp__edge.is-on {
+    color: var(--accent);
+  }
+
+  // ── Controls ───────────────────────────────────────────────────────────────
+  .xp__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--sp-4);
+    border-block-end: 1px solid var(--line-strong);
+  }
+
+  .xp__tab {
+    margin-block-end: -1px;
+    min-height: 2.75rem;
+    padding: 0 var(--sp-1);
+    font: inherit;
+    font-weight: 500;
+    text-align: start;
+    color: var(--ink-2);
+    background: none;
+    border: 0;
+    border-block-end: 3px solid transparent;
+    cursor: pointer;
+  }
+
+  .xp__tab[aria-selected="true"] {
+    font-weight: 600;
+    color: var(--ink-1);
+    border-block-end-color: var(--accent);
+  }
+
+  .xp__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+  }
+
+  .xp__pos {
+    font-size: var(--fs-xs);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // The reading line. min-height is set by the script to the tallest caption,
+  // so Next never moves the controls underneath.
+  .xp__live {
+    margin-block: var(--sp-4);
+    font-size: var(--fs-md);
+    line-height: 1.5;
+    color: var(--ink-1);
+    text-wrap: pretty;
+  }
+
+  .xp__probe {
+    position: absolute;
+    inline-size: 100%;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .xp__ui {
+    position: relative;
+  }
+
+  .xp__ctr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    gap: var(--sp-3) var(--sp-5);
+    padding-block-start: var(--sp-4);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .xp__ctr dt {
+    font-size: var(--fs-xs);
+    color: var(--ink-2);
+  }
+
+  .xp__ctr dd {
+    font-size: var(--fs-md);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xp__ctr dd.is-empty {
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+
+  // ── Static render (no script) ──────────────────────────────────────────────
+  .xp__sc + .xp__sc {
+    margin-block-start: var(--sp-5);
+  }
+
+  .xp__sc-h {
+    margin: 0 0 var(--sp-2);
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  .xp__steps {
+    counter-reset: xp;
+  }
+
+  .xp__steps > li {
+    position: relative;
+    padding-inline-start: 1.75rem;
+    counter-increment: xp;
+  }
+
+  .xp__steps > li::before {
+    content: counter(xp);
+    position: absolute;
+    inset-inline-start: 0;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xp__steps > li + li {
+    margin-block-start: var(--sp-2);
+  }
+
+  .xp__val {
+    display: inline-block;
+    color: var(--ink-2);
+  }
+
+  .xp__val b {
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+}
+
+// ── A narrow panel: the path becomes a stack ─────────────────────────────────
+@container xp (max-width: 40rem) {
+  .xp--stepper {
+    .xp__topo {
+      flex-direction: column;
+    }
+
+    .xp__node {
+      grid-template-columns: minmax(0, 1fr) auto;
+      flex: none;
+      column-gap: var(--sp-3);
+    }
+
+    .xp__sub {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .xp__state {
+      grid-column: 2;
+      grid-row: 1;
+      min-height: 0;
+      text-align: end;
+    }
+
+    .xp__edge {
+      flex: 0 0 var(--xp-edge);
+      min-height: var(--xp-edge);
+    }
+
+    .xp__edge--none {
+      flex-basis: 0.5rem;
+      min-height: 0.5rem;
+    }
+
+    .xp__edge::before {
+      inset-block-start: 0.25rem;
+      inset-block-end: 0.1rem;
+      inset-inline: 50% auto;
+      width: 2px;
+      height: auto;
+      translate: -50% 0;
+    }
+
+    .xp__edge::after {
+      inset-block: auto 0.1rem;
+      inset-inline: 50% auto;
+      rotate: 135deg;
+      translate: -50% 0;
+    }
+
+    .xp__edge--back {
+      scale: 1 -1;
+    }
+
+    .xp__tabs {
+      gap: 0 var(--sp-3);
+    }
+
+    .xp__nav .xp__btn {
+      flex: 1 1 0;
+    }
+
+    .xp__nav .xp__pos {
+      flex: 0 0 auto;
+    }
+  }
+}

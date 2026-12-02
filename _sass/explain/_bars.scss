@@ -1,0 +1,22 @@
+// Magnitude bars in a table, opted into with `{: .bars}` after it. The plugin sets
+// --pct on each figure cell (its value over the column's largest). The bar is a
+// background under the figure, clipped to the cell's content box so it lines up
+// with the text; the figure stays the accessible value.
+table.bars td.num {
+  --bar: color-mix(in oklab, var(--accent) 55%, transparent);
+  background-image: linear-gradient(to right, var(--bar) var(--pct, 0%), transparent 0);
+  background-repeat: no-repeat;
+  background-origin: content-box;
+  background-clip: content-box;
+  background-size: 100% 3px;
+  // The bar hugs the figure's own line, so a row whose label wraps still draws it
+  // under the number. Browsers without the lh unit drop the second declaration and
+  // keep the bar on the cell's bottom edge.
+  background-position: left bottom;
+  background-position: left 0 top calc(1lh - 3px);
+}
+
+// A bold cell is the table's point; its bar takes the danger colour.
+table.bars td.num:has(strong, b) {
+  --bar: var(--c-danger);
+}

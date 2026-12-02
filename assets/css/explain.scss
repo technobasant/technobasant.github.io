@@ -1,0 +1,21 @@
+---
+# Empty front matter: runs this file through Sass and emits /assets/css/explain.css.
+---
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Explainer components: stepper, explorer, evidence callout, bar tables.
+//
+// A second stylesheet on purpose. site.css is held under its own gzip ceiling and
+// carries every page; this one is loaded only by pages that use a component
+// (_plugins/explain.rb adds the link when the page holds a data-explain marker)
+// and has its own, smaller ceiling in the Rakefile's css:budget.
+//
+// It does not @use "tokens": that would emit :root a second time. It reads the
+// custom properties site.css already defines, so a theme change reaches it for
+// free, and it holds no colour literal of its own.
+// ─────────────────────────────────────────────────────────────────────────────
+@use "explain/base";
+@use "explain/stepper";
+@use "explain/explorer";
+@use "explain/evidence";
+@use "explain/bars";

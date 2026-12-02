@@ -1,0 +1,185 @@
+.xp--explorer {
+  .xp__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-4) var(--sp-5);
+  }
+
+  .xp__field {
+    display: grid;
+    gap: var(--sp-2);
+    min-width: 0;
+  }
+
+  .xp__field > label {
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  // The typed value and its unit sit above the slider, so the unit never has to
+  // share a row with it at narrow widths. The number comes first in the source
+  // too, so reading and tab order match what is drawn.
+  .xp__pair {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--sp-2) var(--sp-3);
+  }
+
+  .xp__range {
+    grid-column: 1 / -1;
+    min-width: 0;
+    min-height: 2.75rem;
+    accent-color: var(--accent);
+  }
+
+  .xp__num {
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0 var(--sp-3);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-1);
+    background: var(--surface-0);
+    border: 1px solid var(--line-control);
+    border-radius: var(--r-md);
+  }
+
+  .xp__unit {
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .xp__presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+
+  // ── Results ────────────────────────────────────────────────────────────────
+  .xp__out {
+    margin-block-start: var(--sp-5);
+    padding-block-start: var(--sp-4);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .xp__key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-4);
+    margin-block-end: var(--sp-3);
+    font-size: var(--fs-xs);
+    color: var(--ink-2);
+  }
+
+  .xp__key i {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-inline-end: var(--sp-2);
+    vertical-align: -0.15em;
+    background: var(--ink-1);
+  }
+
+  .xp__row {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 4.25rem;
+    align-items: center;
+    gap: 0 var(--sp-3);
+    padding-block: var(--sp-2);
+  }
+
+  .xp__rl {
+    min-width: 0;
+  }
+
+  .xp__track {
+    position: relative;
+    height: 1.25rem;
+    background: var(--surface-2);
+    border-radius: var(--r-sm);
+  }
+
+  .xp__fill {
+    display: block;
+    height: 100%;
+    background: color-mix(in oklab, var(--accent) 45%, transparent);
+    border-radius: var(--r-sm);
+  }
+
+  .xp__row.is-beaten .xp__fill {
+    background: var(--accent);
+  }
+
+  // The reader's rate: a line through every track, taller than the bar so the
+  // rows read as one chart.
+  .xp__mark {
+    position: absolute;
+    inset-block: -0.55rem;
+    width: 2px;
+    background: var(--ink-1);
+    translate: -1px 0;
+  }
+
+  .xp__ro {
+    font-weight: 600;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // An <output> is inline by default; the verdict is a block of its own.
+  .xp__verdict {
+    display: block;
+    margin-block-start: var(--sp-5);
+    font-size: var(--fs-md);
+    line-height: 1.5;
+    color: var(--ink-1);
+    text-wrap: pretty;
+  }
+
+  .xp__notes {
+    display: grid;
+    gap: var(--sp-2);
+    margin-block-start: var(--sp-4);
+    padding-block-start: var(--sp-4);
+    font-size: var(--fs-xs);
+    color: var(--ink-2);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .xp__table {
+    margin-block-end: var(--sp-4);
+
+    th,
+    td {
+      vertical-align: baseline;
+    }
+  }
+}
+
+@container xp (max-width: 40rem) {
+  .xp--explorer {
+    .xp__fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .xp__row {
+      grid-template-columns: minmax(0, 1fr) 4.25rem;
+      grid-template-areas: "l l" "t v";
+      row-gap: var(--sp-1);
+    }
+
+    .xp__rl {
+      grid-area: l;
+    }
+
+    .xp__track {
+      grid-area: t;
+    }
+
+    .xp__ro {
+      grid-area: v;
+    }
+  }
+}

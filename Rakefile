@@ -903,29 +903,52 @@ end
 # Ratchet this down as dead rules go; never up without saying why in the commit.
 CSS_GZIP_CEILING = 25_000
 
-desc "The built stylesheet must stay under its gzip budget"
+# The explainer assets (_plugins/explain.rb) load only on pages that hold a
+# component, so they carry their own, much smaller ceilings and the main one above
+# is unchanged.
+EXPLAIN_BUDGETS = {
+  "assets/css/explain.css" => 5_000,
+  "assets/js/explain.js" => 6_000
+}.freeze
+
+def gzip_size(path)
+  require "zlib"
+  require "stringio"
+  raw = File.binread(path)
+  io = StringIO.new
+  Zlib::GzipWriter.wrap(io, Zlib::BEST_COMPRESSION) { |gz| gz.write(raw) }
+  [io.string.bytesize, raw.bytesize]
+end
+
+desc "The built stylesheet and the explainer assets must stay under their gzip budgets"
 task :"css:budget" do
   unless File.exist?(CSS_BUILT)
     puts "css:budget: SKIP — #{CSS_BUILT} not built"
     next
   end
 
-  require "zlib"
-  require "stringio"
-  raw = File.binread(CSS_BUILT)
-  io = StringIO.new
-  Zlib::GzipWriter.wrap(io, Zlib::BEST_COMPRESSION) { |gz| gz.write(raw) }
-  gzip = io.string.bytesize
-
+  gzip, raw = gzip_size(CSS_BUILT)
   pct = (gzip * 100.0 / CSS_GZIP_CEILING).round
   line = format("css:budget: %s — %d B gzip (%d B raw), %d%% of the %d B ceiling",
-                gzip <= CSS_GZIP_CEILING ? "ok" : "OVER", gzip, raw.bytesize, pct, CSS_GZIP_CEILING)
+                gzip <= CSS_GZIP_CEILING ? "ok" : "OVER", gzip, raw, pct, CSS_GZIP_CEILING)
+  over = []
+  gzip <= CSS_GZIP_CEILING ? puts(line) : over << line
 
-  if gzip <= CSS_GZIP_CEILING
-    puts line
-  else
-    abort line
+  site_root = File.expand_path("../..", File.dirname(CSS_BUILT))
+  EXPLAIN_BUDGETS.each do |rel, ceiling|
+    path = File.join(site_root, rel)
+    unless File.exist?(path)
+      puts "css:budget: SKIP — #{rel} not built"
+      next
+    end
+
+    gz, size = gzip_size(path)
+    msg = format("css:budget: %s — %s %d B gzip (%d B raw), %d%% of the %d B ceiling",
+                 gz <= ceiling ? "ok" : "OVER", rel, gz, size, (gz * 100.0 / ceiling).round, ceiling)
+    gz <= ceiling ? puts(msg) : over << msg
   end
+
+  abort over.join("\n") unless over.empty?
 end
 
 # Classes that only ever exist after site.js runs, so no built HTML contains
