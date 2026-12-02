@@ -129,6 +129,20 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
     row-gap: 0;
   }
 
+  // Tag pills: a 36px pill on an 8px row gap is a 44px pitch, so the hit area is
+  // the pill itself and no two overlap.
+  @media (hover: none) {
+    a.chip,
+    button.chip {
+      min-block-size: 2.25rem;
+    }
+
+    a.chip::after,
+    button.chip::after {
+      content: none;
+    }
+  }
+
   // The menu rows carry a hairline; a radius would curl its ends.
   .nav-dialog .nav__link {
     border-radius: 0;
@@ -253,7 +267,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
   }
 
   .tabbar__label {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 500;
     line-height: 1;
     letter-spacing: 0;
