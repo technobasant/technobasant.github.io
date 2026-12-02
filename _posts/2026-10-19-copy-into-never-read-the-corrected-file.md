@@ -134,6 +134,38 @@ The difference from plain Parquet is that the mistake was recoverable: the overw
 - Count rows per source file against the producer's manifest, so a truncated file is noticed before its correction is due.
 - Re-run a day of a Delta table with `REPLACE WHERE` or `REPLACE USING`, never `INSERT OVERWRITE`, and know how far back `RESTORE` can go.
 
+## Check your own system
+
+Look for events that are in your source files now and never reached the table, and for event ids that were loaded more than once: the two columns of the loader table above, events missing and duplicate rows. Both queries need a table keyed by the record's id; the names below are placeholders for your catalog, volume and key.
+
+```sql
+-- Events that are in the files now and not in the table, by file.
+-- A truncated upload that was later corrected under the same name shows up here.
+SELECT f._metadata.file_path AS file, count(DISTINCT f.event_id) AS events_missing
+FROM read_files('/Volumes/main/landing/events/', format => 'json') AS f
+WHERE NOT EXISTS (
+  SELECT 1 FROM main.bronze.events AS t WHERE t.event_id = f.event_id
+)
+GROUP BY 1
+ORDER BY events_missing DESC;
+```
+{: data-file="checks/events_missing_by_file.sql" }
+
+```sql
+-- Rows beyond one per event id: the table's duplicate rows.
+SELECT count(*) AS rows_loaded,
+       count(DISTINCT event_id) AS distinct_events,
+       count(*) - count(DISTINCT event_id) AS duplicate_rows
+FROM main.bronze.events;
+```
+{: data-file="checks/duplicate_rows.sql" }
+
+- Every producer has agreed in writing that files are immutable and a correction is a new file with a new name.
+- The table is keyed by the record's id and loaded with a `MERGE` on that key, so a duplicate file costs nothing.
+- Where corrections can arrive under the same name, `cloudFiles.allowOverwrites` is set and followed by a `MERGE`.
+- Rows per source file are counted against the producer's manifest, so a truncated file is noticed before its correction is due.
+{: .checklist }
+
 ## Frequently asked questions
 
 ### Does COPY INTO load a file again if it changes?
