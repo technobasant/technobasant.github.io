@@ -8,8 +8,9 @@ layout: default
   the case studies counted from the site, and the upstream work, each
   linking to where it can be checked. Labels stay one line at 1280px: a second
   line pushes the strip across the fold (scripts/e2e-hero.mjs). The years are
-  in the lede. Below it: four capability rows, each with a case study, a
-  write-up and the code; then a ledger of measured findings, number first.
+  in the lede. Below it: four capability rows (title to the case study, one
+  sentence, a write-up and the code on one line); then a ledger of measured
+  findings, number first, the first three shown and the rest behind a disclosure.
 {%- endcomment -%}
 
 <section class="portfolio-hero">
@@ -65,29 +66,27 @@ layout: default
     </div>
     {%- comment -%}
       One row per capability (_data/practice.yml), in the same order and colour
-      as the groups on /work/ and /writing/. The claim on the left, the three
-      kinds of evidence on the right: a case study, a write-up, the code.
+      as the groups on /work/ and /writing/. The title links to the case study;
+      the one-sentence `short` is the claim; the write-up and the code sit on
+      one quiet line under it, labels as text and only the targets linked. The
+      long `blurb` stays in the data for any surface with room for it.
     {%- endcomment -%}
     <ol class="capability-list">
       {%- for _p in site.data.practice -%}
       {%- assign _case = site.work | where: "slug", _p.case | first -%}
       {%- assign _cpost = site.posts | where: "slug", _p.post | first -%}
       <li class="capability" data-pillar="{{ _p.id }}">
-        <div class="capability__copy">
-          <h3>{{ _p.title }}</h3>
-          <p>{{ _p.blurb }}</p>
+        <h3>{% if _case %}<a href="{{ _case.url | relative_url }}">{{ _p.title }}</a>{% else %}{{ _p.title }}{% endif %}</h3>
+        <div class="capability__body">
+          <p>{{ _p.short | default: _p.blurb }}</p>
+          {%- if _cpost or _p.repo %}
+          <p class="capability__more">
+            {%- if _cpost %}Write-up: <a href="{{ _cpost.url | relative_url }}">{{ _cpost.title }}</a>{% endif -%}
+            {%- if _cpost and _p.repo %} · {% endif -%}
+            {%- if _p.repo %}Code: <a href="https://github.com/technobasant/{{ _p.repo }}" rel="noopener">{{ _p.repo }}</a>{% endif -%}
+          </p>
+          {%- endif %}
         </div>
-        <ul class="capability__evidence">
-          {%- if _case %}
-          <li><span>Case study</span> <a href="{{ _case.url | relative_url }}">{{ _case.title }}</a></li>
-          {%- endif %}
-          {%- if _cpost %}
-          <li><span>Write-up</span> <a href="{{ _cpost.url | relative_url }}">{{ _cpost.title }}</a></li>
-          {%- endif %}
-          {%- if _p.repo %}
-          <li><span>Code</span> <a href="https://github.com/technobasant/{{ _p.repo }}" rel="noopener">{{ _p.repo }}</a> <small>{{ _p.repo_blurb }}</small></li>
-          {%- endif %}
-        </ul>
       </li>
       {%- endfor -%}
     </ol>
@@ -112,15 +111,24 @@ layout: default
       rather than linking nowhere. A finding with no write-up yet names a case
       study (`case`, a slug, same rule) or a repository (`url` + `label`).
     {%- endcomment -%}
-    <ol class="findings">
-      {%- for _f in site.data.findings -%}
-      {%- assign _fp = nil -%}
-      {%- if _f.post -%}{%- assign _fp = site.posts | where: "slug", _f.post | first -%}
-      {%- elsif _f.case -%}{%- assign _fp = site.work | where: "slug", _f.case | first -%}{%- endif -%}
-      {%- if _fp -%}{%- assign _fhref = _fp.url | relative_url -%}{%- assign _flabel = _fp.title -%}
-      {%- elsif _f.url -%}{%- assign _fhref = _f.url -%}{%- assign _flabel = _f.label -%}
-      {%- else -%}{%- assign _fhref = nil -%}{%- endif -%}
-      {%- if _fhref %}
+    {%- comment -%}
+      The first three rows are the list; the rest are inside one disclosure whose
+      count is the number of rows that actually render (a dropped slug is not
+      counted). Same order as the data, nothing reworded or removed.
+    {%- endcomment -%}
+    {%- assign _shown = 0 -%}
+    {%- capture _head -%}{%- endcapture -%}
+    {%- capture _rest -%}{%- endcapture -%}
+    {%- for _f in site.data.findings -%}
+    {%- assign _fp = nil -%}
+    {%- if _f.post -%}{%- assign _fp = site.posts | where: "slug", _f.post | first -%}
+    {%- elsif _f.case -%}{%- assign _fp = site.work | where: "slug", _f.case | first -%}{%- endif -%}
+    {%- if _fp -%}{%- assign _fhref = _fp.url | relative_url -%}{%- assign _flabel = _fp.title -%}
+    {%- elsif _f.url -%}{%- assign _fhref = _f.url -%}{%- assign _flabel = _f.label -%}
+    {%- else -%}{%- assign _fhref = nil -%}{%- endif -%}
+    {%- if _fhref -%}
+    {%- assign _shown = _shown | plus: 1 -%}
+    {%- capture _row %}
       <li data-pillar="{{ _f.pillar }}">
         <a href="{{ _fhref }}"{% unless _fp %} rel="noopener"{% endunless %}>
           <strong class="findings__value">{{ _f.value }}</strong>
@@ -128,9 +136,22 @@ layout: default
           <span class="findings__source">{%- if _f.source %}<b>{{ _f.source }}</b> {% endif %}{{ _flabel }}</span>
         </a>
       </li>
-      {%- endif -%}
-      {%- endfor %}
-    </ol>
+    {%- endcapture -%}
+    {%- if _shown <= 3 -%}{%- assign _head = _head | append: _row -%}{%- else -%}{%- assign _rest = _rest | append: _row -%}{%- endif -%}
+    {%- endif -%}
+    {%- endfor %}
+    {%- assign _more = _shown | minus: 3 %}
+    <div class="findings-group">
+      <ol class="findings">{{ _head }}
+      </ol>
+      {%- if _more > 0 %}
+      <details class="findings-more">
+        <summary>Show {{ _more }} more {% if _more == 1 %}finding{% else %}findings{% endif %}</summary>
+        <ol class="findings" start="4">{{ _rest }}
+        </ol>
+      </details>
+      {%- endif %}
+    </div>
   </div>
 </section>
 {%- endif %}

@@ -1649,50 +1649,51 @@
   border-block-end: 1px solid var(--line-strong);
 }
 
-.capability__copy h3 {
+// Title on the left (a link to the case study), the claim on the right and, under
+// it, the write-up and the code on one quiet line: labels as text, only the
+// targets linked.
+.capability h3 {
   margin: 0;
   font-size: var(--fs-lg);
   font-weight: 500;
   line-height: 1.15;
 }
 
-.capability__copy p {
-  margin: var(--sp-3) 0 0;
+.capability h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.capability h3 a:hover {
+  color: var(--accent-hi);
+  text-decoration: underline;
+  text-decoration-color: var(--ink-3);
+  text-underline-offset: 0.2em;
+}
+
+.capability__body p {
+  margin: 0;
   font-size: var(--fs-md);
   line-height: 1.6;
   color: var(--ink-1);
 }
 
-.capability__evidence {
-  display: grid;
-  gap: var(--sp-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.capability__body .capability__more {
+  margin-block-start: var(--sp-3);
   font-size: var(--fs-sm);
-  line-height: 1.45;
-}
-
-.capability__evidence span {
-  display: block;
-  font-size: var(--fs-sm);
-  font-weight: 500;
+  line-height: 1.5;
   color: var(--ink-2);
 }
 
-.capability__evidence a,
+.capability__more a,
 .findings a {
   color: var(--ink-1);
   text-decoration-color: var(--ink-3);
   text-underline-offset: 0.2em;
 }
 
-.capability__evidence a:hover {
+.capability__more a:hover {
   color: var(--accent-hi);
-}
-
-.capability__evidence small {
-  color: var(--ink-3);
 }
 
 // Number first, then what it measured, then the write-up that holds the method.
@@ -1729,6 +1730,25 @@
   line-height: 1.4;
   color: var(--ink-3);
 }
+// The findings after the third, behind one disclosure. The list inside carries
+// no top rule of its own: the summary's rule is the divider.
+.findings-more > summary {
+  padding-block: var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  cursor: pointer;
+  list-style-position: inside;
+  border-block-end: 1px solid var(--line-strong);
+}
+
+.findings-more > summary:hover {
+  background: var(--surface-2);
+}
+
+.findings-more .findings {
+  border-block-start: 0;
+}
+
 
 .findings__source b {
   display: block;

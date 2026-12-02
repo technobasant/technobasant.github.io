@@ -59,7 +59,6 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
 
   // Pressed state for every row-like link. Background tint from tokens, 120ms.
   :is(
-      .capability__evidence a,
       .portfolio-proof--strip a,
       .footer-col a,
       .writing-groups-nav a,
@@ -75,7 +74,6 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
   }
 
   :is(
-      .capability__evidence a,
       .portfolio-proof--strip a,
       .footer-col a,
       .writing-groups-nav a,
@@ -90,11 +88,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
 
   // Tap targets: 44px for link lists and rows. Inline links inside running
   // prose are exempt (WCAG 2.5.8) and stay inline.
-  .capability__evidence li {
-    display: grid;
-  }
-
-  .capability__evidence a,
+  .capability h3 a,
   .portfolio-proof--strip a,
   .writing-groups-nav a,
   .repo__name a,
@@ -105,10 +99,9 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
     min-block-size: var(--tap);
   }
 
-  .capability__evidence a {
+  .capability h3 a {
     display: flex;
     align-items: center;
-    padding-block: var(--sp-2);
   }
 
   .portfolio-proof--strip a {
@@ -377,7 +370,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
   // rows, inset by the page gutter (the lists already sit inside .wrap). A row
   // whose whole surface is one link ends in a chevron.
 
-  :is(.capability-list, .portfolio-findings .findings, .portfolio-work__list--index) {
+  :is(.capability-list, .portfolio-findings .findings-group, .portfolio-work__list--index) {
     overflow: hidden;
     background: var(--surface-1);
     border: 1px solid var(--line);
@@ -412,17 +405,29 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
     border-block-end: 0;
   }
 
-  .capability__copy p {
-    margin-block-start: var(--sp-2);
-  }
-
-  .capability__evidence {
-    grid-column: 1;
-    gap: var(--sp-1);
-    margin-block-start: var(--sp-2);
-  }
-
   // ── Findings ledger (homepage) ──
+  // The group holds the box, so the lists inside it carry no rule of their own,
+  // and the disclosure row is one more row of it.
+  .portfolio-findings .findings {
+    border: 0;
+  }
+
+  .findings-more > summary {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--tap);
+    padding: var(--sp-2) var(--sp-4);
+    border-block: 1px solid var(--line);
+  }
+
+  .findings-more:not([open]) > summary {
+    border-block-end: 0;
+  }
+
+  .findings-more > summary:active {
+    background: var(--surface-2);
+  }
+
   .portfolio-findings .findings a {
     position: relative;
     grid-template-columns: minmax(0, 1fr);

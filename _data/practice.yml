@@ -2,11 +2,14 @@
 # carrying its own evidence — a case study, a write-up and the code — because a
 # capability claim with nothing behind it would be the one unearned thing on
 # the page. `id` is a capability group on /work/ and sets the row's colour.
-# `case` and `post` are slugs (checked at build: an unknown slug renders
-# nothing), `repo` is a public repository under github.com/technobasant.
+# `short` is the one-sentence version the homepage shows; `blurb` is the long
+# form, kept for any surface with room for it. `case` and `post` are slugs
+# (checked at build: an unknown slug renders nothing), `repo` is a public
+# repository under github.com/technobasant.
 
 - id: database-lifecycle
   title: "Migrations that don't stop the product"
+  short: "Measure first, stop the damage, then scale out or cut over by CDC, with the way back rehearsed."
   blurb: >-
     Databases and pipelines that have outgrown their design: measure first,
     stop the damage now, then scale out, or move readers by change data
@@ -18,6 +21,7 @@
 
 - id: data-platforms
   title: "Platforms chosen on evidence and run at scale"
+  short: "Platforms picked by a proof of concept with fixed criteria, then run correct and affordable at scale."
   blurb: >-
     A platform picked by a proof of concept with criteria fixed in advance
     (Databricks and Snowflake scored on one workload, the decision recorded),
@@ -30,6 +34,7 @@
 
 - id: system-architecture
   title: "Governance an auditor can check"
+  short: "Classification, masking, contracts and SOC 2 controls designed into the data model, with evidence."
   blurb: >-
     Classification, masking, contracts and access review designed into the data
     model; SOC 2 controls with the evidence each produces; erasure measured,
@@ -41,6 +46,7 @@
 
 - id: ai-systems
   title: "AI built into the platform, measured before launch"
+  short: "Isolation outside the model, definitions in a semantic layer, a release gate that tells regression from noise."
   blurb: >-
     Assistants and agents over customer data: isolation enforced outside the
     model, the business's definitions in a semantic layer, a release gate that
