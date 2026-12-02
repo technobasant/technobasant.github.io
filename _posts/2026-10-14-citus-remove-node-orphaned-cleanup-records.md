@@ -94,6 +94,8 @@ Before every move, Citus also checks that none of the shards it is about to move
 
 Eight rows, one for each table in the co-located shard group, all on group 7: the group of the worker I had removed. No node in `pg_dist_node` belonged to group 7 any more.
 
+{% include evidence.html id="citus-stale-cleanup" %}
+
 ## Why nothing ever cleaned them up
 
 I read the Citus source on `main` at d41eec3459, which behaves the same as the v14.2.0 tag here. Three pieces of code meet.
