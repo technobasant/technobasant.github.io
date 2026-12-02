@@ -129,12 +129,39 @@
   padding-inline: var(--gutter);
 }
 
+//
+// A page with no rail centres that column: the slack before it (--lead) and the
+// slack after it are equal. A page with a rail (and an article from 68.75rem)
+// sets --lead to 0 so the column sits against the rail instead. Either way the
+// left edge is one line, and wide blocks bleed to the right only.
+@mixin prose-edge {
+  grid-template-columns:
+    [full-start] minmax(0, var(--lead, 1fr)) [wide-start content-start]
+    min(var(--w-prose), 100%) [content-end] minmax(0, 1fr) [wide-end full-end];
+}
+
 .page--body > .prose,
 .page--case > .prose {
-  grid-template-columns:
-    [full-start wide-start content-start] min(var(--w-prose), 100%) [content-end]
-    minmax(0, calc(var(--w-wide) - var(--w-prose))) [wide-end]
-    minmax(0, 1fr) [full-end];
+  @include prose-edge;
+}
+
+@media (min-width: 68.75rem) {
+  .post-shell > article > .prose {
+    --lead: 0px;
+    @include prose-edge;
+  }
+}
+
+// The centred masthead uses the same three tracks, so the heading, the lede and
+// the first paragraph start at one x.
+.interior-hero--centered .interior-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(var(--w-prose), 100%) minmax(0, 1fr);
+  column-gap: 0;
+}
+
+.interior-hero--centered .interior-hero__inner > * {
+  grid-column: 2 / -1;
 }
 
 // ── Long-form article first load ─────────────────────────────────────────────
@@ -747,6 +774,32 @@
   margin: 0;
 }
 
+// The reading column is centred from 64rem; the masthead copy starts on the same
+// line and the portrait takes the slack to its right. Below 64rem the prose is
+// left-anchored with the masthead instead.
+.page-about .page--body > .prose {
+  --lead: 0px;
+}
+
+@media (min-width: 64rem) {
+  .page-about .page--body > .prose {
+    --lead: 1fr;
+  }
+
+  .about-profile__inner {
+    grid-template-columns: minmax(0, 1fr) min(var(--w-prose), 100%) minmax(0, 1fr);
+    column-gap: 0;
+  }
+
+  .about-profile__copy {
+    grid-column: 2;
+  }
+
+  .about-profile__portrait {
+    padding-inline-start: var(--sp-5);
+  }
+}
+
 .about-profile__portrait img {
   width: 100%;
   aspect-ratio: 4 / 5;
@@ -790,27 +843,6 @@
 
 .template-work-index .page--index {
   padding-block-start: var(--sp-5);
-}
-
-.template-work-index .interior-hero,
-.page-hire .interior-hero,
-.page-resume .interior-hero {
-  position: relative;
-  display: grid;
-  align-items: center;
-  min-height: clamp(23rem, 58svh, 36rem);
-  background: var(--surface-0);
-}
-
-.template-work-index .interior-hero::after,
-.page-hire .interior-hero::after,
-.page-resume .interior-hero::after {
-  content: attr(data-code) "  ↓";
-  position: absolute;
-  inset-inline-end: var(--gutter);
-  inset-block-end: var(--sp-6);
-  font-size: var(--fs-xs);
-  color: var(--ink-3);
 }
 
 .template-work-index .interior-hero__signals {
@@ -911,33 +943,7 @@
 
 // ── Writing index ────────────────────────────────────────────────────────────
 .template-writing-index .interior-hero {
-  display: grid;
-  align-items: center;
-  min-height: calc(62svh - var(--header-h));
   border-block-end: 0;
-}
-
-.writing-find {
-  position: relative;
-  inset-block-start: auto;
-  z-index: 2;
-  display: grid;
-  align-items: center;
-  min-height: 38svh;
-  padding-block: 0 var(--sp-6);
-  background: var(--surface-0);
-  color: var(--ink-1);
-  border-block-end: 1px solid var(--line);
-}
-
-.writing-find__frame {
-  gap: var(--sp-3);
-}
-
-.interior-hero--stacked + .writing-find .writing-find__console,
-.interior-hero--stacked + .writing-find .writing-find__toolbar,
-.interior-hero--stacked + .writing-find .writing-find__noscript {
-  max-width: none;
 }
 
 .writing-find__combo input {
@@ -1201,11 +1207,6 @@
     padding-block: clamp(3rem, 6vw, 4.75rem) var(--sp-6);
   }
 
-  .template-writing-index .writing-find {
-    min-height: 0;
-    padding-block: 0 var(--sp-6);
-  }
-
   .template-writing-index .page--writing {
     padding-block-start: var(--sp-7);
   }
@@ -1377,8 +1378,7 @@
     border-radius: 0;
   }
 
-  .template-writing-index .interior-hero,
-  .template-writing-index .writing-find {
+  .template-writing-index .interior-hero {
     min-height: auto;
   }
 
@@ -1486,8 +1486,7 @@
     order: 4;
   }
 
-  .template-post .post-tags,
-  .template-case .interior-hero__status {
+  .template-post .post-tags {
     order: 5;
   }
 
@@ -1499,13 +1498,18 @@
     display: none;
   }
 
+  // The hero's rule is the only line above the scan layer: no second rule, and
+  // the first block's own padding is the gap.
+  .page--case {
+    padding-block-start: 0;
+  }
+
   .case-scan {
     gap: 0;
     padding: 0;
     overflow: visible;
     background: transparent;
     border: 0;
-    border-block-start: 1px solid var(--line-strong);
   }
 
   .case-scan__decision,
@@ -1514,33 +1518,6 @@
     padding: var(--sp-5) 0;
     background: transparent;
     border-block-end: 1px solid var(--line-strong);
-  }
-
-  .case-map ol {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: var(--sp-2);
-    overflow-x: auto;
-    padding-block-end: var(--sp-2);
-    scrollbar-width: none;
-    scroll-snap-type: inline proximity;
-    overscroll-behavior-inline: contain;
-  }
-
-  .case-map ol::-webkit-scrollbar {
-    display: none;
-  }
-
-  .case-map li {
-    flex: none;
-    scroll-snap-align: start;
-  }
-
-  .prose .case-map a {
-    padding-inline: var(--sp-3);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-full);
-    white-space: nowrap;
   }
 
   .footer-grid {

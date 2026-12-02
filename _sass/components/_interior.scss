@@ -154,20 +154,6 @@
   line-height: 1.5;
 }
 
-@media (min-width: 48rem) {
-  .interior-hero--page.interior-hero--stacked {
-    display: grid;
-    align-items: start;
-    min-height: calc(100svh - var(--header-h));
-  }
-
-  .interior-hero--page.interior-hero--stacked .interior-hero__inner {
-    width: 100%;
-    padding-block-start: clamp(2.25rem, 7vh, 4.5rem);
-    padding-block-end: clamp(1.5rem, 3vw, 2.5rem);
-  }
-}
-
 .interior-hero h1 {
   max-width: 28ch;
   margin: 0;
@@ -227,22 +213,6 @@
   font-size: var(--fs-sm);
   line-height: 1.4;
   color: var(--ih-muted);
-}
-
-.interior-hero__status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-3);
-  margin: var(--sp-4) 0 0;
-  padding-block-start: var(--sp-3);
-  border-block-start: 1px solid var(--ih-line);
-  font-size: var(--fs-sm);
-  color: var(--ih-muted);
-}
-
-.interior-hero__status .badge {
-  color: var(--ih-accent);
 }
 
 // ── Indexes ──────────────────────────────────────────────────────────────────
@@ -384,8 +354,6 @@
   --ih-muted: var(--ink-2);
   --ih-line: var(--line-strong);
   --ih-accent: var(--ink-2);
-  position: sticky;
-  inset-block-start: var(--header-h);
   z-index: 30;
   margin: 0;
   padding-block: var(--sp-3) var(--sp-4);
@@ -402,26 +370,28 @@
 }
 
 @media (min-width: 56.26rem) {
+  // Sticky under the header, with the field and the filters on one row so the
+  // bar stays slim; on a phone it scrolls away instead. The anchors on this
+  // page add the bar's own height (padding, 3rem field, border) to the page's
+  // scroll-padding so no group heading lands underneath it.
+  .writing-find {
+    position: sticky;
+    inset-block-start: var(--header-h);
+  }
+
+  .writing-group,
+  #writing-catalog {
+    scroll-margin-block-start: calc(var(--sp-3) + var(--sp-4) + 3rem + 1px);
+  }
+
   .writing-find__frame {
-    grid-template-columns: minmax(10rem, 0.28fr) minmax(0, 1fr);
-    gap: clamp(1.25rem, 4vw, 4rem);
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--sp-5);
+    align-items: center;
   }
 
-  .writing-find__console,
-  .writing-find__toolbar,
   .writing-find__noscript {
-    grid-column: 2;
-  }
-
-  .interior-hero--stacked + .writing-find .writing-find__frame {
-    grid-template-columns: 1fr;
-  }
-
-  .interior-hero--stacked + .writing-find .writing-find__console,
-  .interior-hero--stacked + .writing-find .writing-find__toolbar,
-  .interior-hero--stacked + .writing-find .writing-find__noscript {
-    grid-column: 1;
-    max-width: 42rem;
+    grid-column: 1 / -1;
   }
 }
 
@@ -1488,16 +1458,6 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .case-map ol {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-1) var(--sp-3);
-  }
-
-  .prose .case-map a {
-    min-height: 44px;
-  }
-
   .principle-list,
   .engagement-grid,
   .topic-index {
@@ -1528,10 +1488,6 @@
   }
 
   .resume-proof {
-    grid-template-columns: 1fr;
-  }
-
-  .case-map ol {
     grid-template-columns: 1fr;
   }
 
