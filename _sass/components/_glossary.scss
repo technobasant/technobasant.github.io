@@ -1,0 +1,54 @@
+// Glossary terms (see _plugins/glossary.rb). The first use of a term in an
+// article is a button that opens a native popover; a dotted underline in ink
+// marks it, so the accent stays reserved for links. Without popover support the
+// definitions stay hidden and the "Terms in this piece" list carries them.
+
+.term {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+  text-decoration: underline dotted var(--ink-3);
+  text-underline-offset: 0.25em;
+
+  &:hover {
+    text-decoration-color: var(--ink-1);
+  }
+}
+
+.gloss {
+  display: none;
+
+  &:popover-open {
+    display: block;
+    max-inline-size: min(22rem, calc(100vw - var(--sp-5)));
+    padding: var(--sp-3) var(--sp-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-3);
+    color: var(--ink-1);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    text-align: start;
+  }
+
+  a {
+    display: block;
+    margin-block-start: var(--sp-2);
+  }
+}
+
+// Where CSS anchor positioning exists the popover sits above its term and flips
+// below at the top of the viewport; elsewhere it stays centred in the viewport.
+@supports (position-area: top) {
+  .gloss:popover-open {
+    inset: auto;
+    margin: var(--sp-2);
+    justify-self: anchor-center;
+    position-area: top span-all;
+    position-try-fallbacks: flip-block;
+  }
+}
