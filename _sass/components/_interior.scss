@@ -17,7 +17,7 @@
   --ih-ink: var(--ink-1);
   --ih-muted: var(--ink-2);
   --ih-line: var(--line-strong);
-  --ih-accent: var(--accent);
+  --ih-accent: var(--ink-2);
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -277,7 +277,7 @@
 }
 
 .index-section {
-  padding-block: clamp(3rem, 6vw, 6rem);
+  padding-block: var(--sp-section);
   border-block-start: 1px solid var(--line-strong);
   scroll-margin-block-start: 5.5rem;
 }
@@ -342,10 +342,10 @@
   background: var(--line-control);
 }
 
-// Measurement carries the accent because it is the rarer and stronger claim:
-// numbers from a rig I ran, not a procedure I followed.
+// Measurement is the rarer and stronger claim: numbers from a rig I ran, not a
+// procedure I followed. It earns full ink, not a colour.
 .post-card__register--measurement {
-  color: var(--accent);
+  color: var(--ink-1);
 }
 
 .post-card__register--measurement::before {
@@ -382,7 +382,7 @@
   --ih-ink: var(--ink-1);
   --ih-muted: var(--ink-2);
   --ih-line: var(--line-strong);
-  --ih-accent: var(--accent);
+  --ih-accent: var(--ink-2);
   position: sticky;
   inset-block-start: var(--header-h);
   z-index: 30;
@@ -466,9 +466,9 @@
 }
 
 .writing-find__combo input:focus-visible {
-  outline: 2px solid var(--ih-accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-color: var(--ih-accent);
+  border-color: var(--focus);
 }
 
 .writing-find__kbd {
@@ -546,7 +546,7 @@
   overflow: auto;
   background: var(--surface-1);
   border: 1px solid var(--line-control);
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-3);
   color: var(--ink-1);
 }
@@ -568,7 +568,7 @@
 .writing-suggest__hit:hover,
 .writing-suggest__hit.is-active {
   background: var(--surface-2);
-  box-shadow: inset 2px 0 0 var(--accent-fill);
+  box-shadow: inset 2px 0 0 var(--ink-1);
 }
 
 .writing-suggest__kind {
@@ -600,7 +600,7 @@
 }
 
 .writing-suggest mark {
-  background: color-mix(in oklab, var(--accent-fill) 35%, transparent);
+  background: var(--sel-bg);
   color: inherit;
   padding: 0 0.1em;
 }@media (max-width: 40rem) {
@@ -669,13 +669,13 @@
 }
 
 .writing-find__type input:checked + span {
-  background: color-mix(in oklab, var(--ih-accent) 18%, transparent);
-  border-color: color-mix(in oklab, var(--ih-accent) 55%, transparent);
+  background: var(--surface-3);
+  border-color: var(--line-control);
   color: var(--ih-ink);
 }
 
 .writing-find__type input:focus-visible + span {
-  outline: 2px solid var(--ih-accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -699,7 +699,7 @@
 }
 
 .writing-catalog-section {
-  padding-block-start: clamp(2rem, 4vw, 3rem);
+  padding-block-start: var(--sp-6);
 }
 
 .writing-empty {
@@ -708,7 +708,7 @@
   justify-items: start;
   margin: 0;
   padding: var(--sp-7) 0;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 .writing-empty[hidden] {
@@ -768,9 +768,9 @@
   justify-content: space-between;
   gap: var(--sp-6);
   align-items: end;
-  margin-block: clamp(1rem, 4vw, 3rem) clamp(4rem, 8vw, 8rem);
-  padding: clamp(1.5rem, 4vw, 3rem);
-  background: color-mix(in oklab, var(--accent-fill) 8%, var(--surface-1));
+  margin-block: var(--sp-7) var(--sp-section);
+  padding: var(--card-pad);
+  background: var(--surface-1);
   border: 1px solid var(--line-strong);
 }
 
@@ -852,7 +852,7 @@
   font-size: var(--fs-xs);
   font-weight: 400;
   letter-spacing: 0;
-  color: var(--accent);
+  color: var(--ink-3);
 }
 
 // Profile principles and consulting offers use the same numbered editorial
@@ -877,7 +877,7 @@
   position: relative;
   min-width: 0;
   margin: 0;
-  padding: clamp(1.15rem, 2.4vw, 1.65rem);
+  padding: var(--card-pad);
   background: var(--surface-1);
 }
 
@@ -890,7 +890,7 @@
   display: block;
   margin-block-end: var(--sp-5);
   font-size: var(--fs-xs);
-  color: var(--accent);
+  color: var(--ink-3);
 }
 
 .principle-list {
@@ -921,7 +921,7 @@
   margin: 0;
   font-size: var(--fs-md);
   line-height: 1.55;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 .engagement-card p.engagement-card__for {
@@ -987,7 +987,7 @@
   flex: none;
   padding-block-start: 0.15em;
   font-size: var(--fs-xs);
-  color: var(--accent);
+  color: var(--ink-3);
 }
 
 .hire-form {
@@ -996,7 +996,6 @@
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
 }
 
 .hire-form__who {
@@ -1029,7 +1028,7 @@
   padding: 0.7rem 0.85rem;
   background: var(--surface-0);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   color: var(--ink-1);
 }
 
@@ -1065,7 +1064,7 @@
   grid-row: 1 / span 2;
   padding-block-start: 0.2em;
   font-size: var(--fs-xs);
-  color: var(--accent);
+  color: var(--ink-3);
 }
 
 .hire-form__briefing label,
@@ -1111,7 +1110,6 @@
   background: color-mix(in oklab, var(--cx) 14%, var(--surface-1));
   border: 1px solid color-mix(in oklab, var(--cx) 42%, var(--line-strong));
   border-inline-start: 3px solid var(--cx);
-  box-shadow: none;
 }
 
 .hire-form__done[hidden],
@@ -1149,7 +1147,7 @@
   margin: 0;
   font-size: var(--fs-sm);
   line-height: 1.5;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 @media (max-width: 39.999rem) {
@@ -1181,19 +1179,16 @@
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
   color: inherit;
   text-decoration: none;
   transition: background-color var(--dur-2) var(--ease-standard),
     border-color var(--dur-2) var(--ease-standard),
-    box-shadow var(--dur-2) var(--ease-standard),
     transform var(--dur-2) var(--ease-standard);
 }
 
 .topic-index__item:hover {
   background: var(--surface-2);
   border-color: var(--line-control);
-  box-shadow: var(--shadow-2);
   transform: translateY(-2px);
 }
 
@@ -1243,13 +1238,11 @@
     border: 0;
     border-block-end: 1px solid var(--line-strong);
     border-radius: 0;
-    box-shadow: none;
     transform: none;
   }
 
   .page-topics .topic-index__item:hover {
     background: transparent;
-    box-shadow: none;
     transform: none;
   }
 
@@ -1264,20 +1257,18 @@
     border: 0;
     border-block-end: 1px solid var(--line-strong);
     border-radius: 0;
-    box-shadow: none;
     transform: none;
   }
 
   .template-tag .index-section .post-card:hover {
     background: transparent;
-    box-shadow: none;
     transform: none;
   }
 
   .template-tag .index-section .card-grid > .post-card > .post-card__cover {
     margin: 0 0 var(--sp-3);
     border: 1px solid var(--line-strong);
-    border-radius: var(--r-md);
+    border-radius: var(--r-lg);
   }
 }
 
@@ -1307,7 +1298,7 @@
 .case-scan .case-impact {
   min-width: 0;
   margin: 0;
-  padding: clamp(1.25rem, 3vw, 2rem);
+  padding: var(--card-pad);
   background: var(--surface-1);
   border: 0;
   border-radius: 0;
@@ -1323,7 +1314,7 @@
   margin: 0;
   font-size: var(--fs-sm);
   line-height: 1.55;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 .case-scan__decision > p + p {
@@ -1346,7 +1337,6 @@
   background: transparent;
   border: 0;
   border-radius: 0;
-  box-shadow: none;
 }
 
 .case-scan .case-glance dd + dt {
@@ -1354,8 +1344,7 @@
 }
 
 .case-scan .case-impact {
-  background: color-mix(in oklab, var(--accent-fill) 8%, var(--surface-1));
-  box-shadow: none;
+  background: var(--surface-1);
 }
 
 .case-scan .stats {

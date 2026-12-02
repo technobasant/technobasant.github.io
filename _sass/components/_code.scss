@@ -24,7 +24,7 @@
   position: relative;
   background: var(--code-bg);
   border: 1px solid var(--code-border);
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
   font-size: var(--fs-sm);
 }
 
@@ -42,8 +42,8 @@
   padding-inline-end: 9rem;
   background: var(--code-header-bg);
   border-block-end: 1px solid var(--code-border);
-  border-start-start-radius: calc(var(--r-md) - 1px);
-  border-start-end-radius: calc(var(--r-md) - 1px);
+  border-start-start-radius: calc(var(--r-lg) - 1px);
+  border-start-end-radius: calc(var(--r-lg) - 1px);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   line-height: 1.4;
@@ -86,7 +86,7 @@ pre.highlight {
 .highlighter-rouge pre:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
-  border-radius: calc(var(--r-md) - 1px);
+  border-radius: calc(var(--r-lg) - 1px);
 }
 
 .highlighter-rouge code {
@@ -155,7 +155,7 @@ pre.highlight {
   height: 2.75rem;
   padding-inline: var(--sp-3);
   border: 1px solid var(--code-border);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   background: var(--code-header-bg);
   font-size: var(--fs-xs);
   font-weight: 500;
@@ -189,8 +189,8 @@ pre.highlight {
 
 .copy-btn[data-state="copied"] {
   opacity: 1;
-  color: var(--accent);
-  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  color: var(--ink-1);
+  border-color: var(--line-control);
 }
 
 @media (max-width: 30rem) {

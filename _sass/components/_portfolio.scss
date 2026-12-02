@@ -26,12 +26,8 @@
   height: 1px;
 }
 
-.btn {
-  border-radius: var(--r-sm);
-}
-
 .site-footer {
-  margin-block-start: clamp(4rem, 8vw, 7rem);
+  margin-block-start: var(--sp-section);
   padding-block: var(--sp-7) var(--sp-6);
 }
 
@@ -51,7 +47,7 @@
   --ih-ink: var(--ink-1);
   --ih-muted: var(--ink-2);
   --ih-line: var(--line-strong);
-  --ih-accent: var(--accent);
+  --ih-accent: var(--ink-2);
   background: var(--surface-0);
   color: var(--ink-1);
   border-block-end: 1px solid var(--line);
@@ -75,7 +71,7 @@
 
 .interior-hero__eyebrow,
 .article-breadcrumb {
-  color: var(--accent);
+  color: var(--ink-2);
 }
 
 .interior-hero h1,
@@ -91,7 +87,7 @@
   max-width: 48rem;
   font-size: var(--fs-md);
   line-height: 1.55;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 .interior-hero--page.interior-hero--stacked {
@@ -146,9 +142,7 @@
   display: grid;
   align-items: center;
   min-height: 0;
-  background:
-    radial-gradient(circle at 82% 42%, var(--accent-tint), transparent 25rem),
-    var(--surface-0);
+  background: var(--surface-0);
 }
 
 .template-post .interior-hero__inner--article {
@@ -167,7 +161,6 @@
   margin: 0;
   background: transparent;
   border: 0;
-  box-shadow: none;
 }
 
 .article-hero__media picture {
@@ -175,7 +168,6 @@
   overflow: hidden;
   background: var(--media-mat);
   border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow-2);
 }
 
 .article-hero__media img {
@@ -200,9 +192,7 @@
   align-items: center;
   min-height: calc(100svh - var(--header-h));
   overflow: clip;
-  background:
-    radial-gradient(circle at 78% 42%, var(--accent-tint), transparent 24rem),
-    var(--surface-0);
+  background: var(--surface-0);
   border-block-end: 1px solid var(--line);
 }
 
@@ -232,7 +222,7 @@
 
 .portfolio-hero .eyebrow {
   margin-block-end: var(--sp-4);
-  color: var(--accent);
+  color: var(--ink-2);
 }
 
 .portfolio-hero h1 {
@@ -255,41 +245,18 @@
 }
 
 .portfolio-hero__visual {
-  position: relative;
   grid-area: visual;
   justify-self: center;
   width: min(100%, 17.5rem);
   margin: 0;
-  isolation: isolate;
-}
-
-.portfolio-hero__visual::before {
-  content: "";
-  position: absolute;
-  inset: var(--sp-3) calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) var(--sp-3);
-  z-index: -1;
-  border: 1px solid color-mix(in oklab, var(--accent) 62%, var(--line));
 }
 
 .portfolio-hero__portrait {
-  position: relative;
   overflow: hidden;
   aspect-ratio: 4 / 5;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
   background: var(--surface-1);
-  box-shadow: var(--shadow-2);
-}
-
-.portfolio-hero__portrait::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 0;
-  height: 18%;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--accent) 30%, transparent), transparent);
-  animation: portrait-scan 8s var(--ease-in-out) 1.2s infinite;
 }
 
 .portfolio-hero__portrait img {
@@ -299,70 +266,12 @@
   object-position: center top;
 }
 
+// Availability is a line of text under the portrait: a text link, no badge.
 .portfolio-hero__visual figcaption {
-  position: absolute;
-  inset-inline-end: -1.5rem;
-  inset-block-end: var(--sp-4);
-  display: inline-flex;
-  gap: var(--sp-2);
-  align-items: center;
-  min-height: 2.5rem;
-  padding-inline: var(--sp-4);
-  white-space: nowrap;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--ink-2);
-  background: var(--surface-1);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-full);
-  box-shadow: var(--shadow-2);
-}
-
-.portfolio-hero__visual figcaption a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.portfolio-hero__visual figcaption a:hover {
-  color: var(--ink-1);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.portfolio-hero__visual figcaption span {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--status-ok);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--status-ok) 16%, transparent);
-}
-
-@keyframes portrait-scan {
-  0%,
-  68% {
-    translate: 0 -110%;
-    opacity: 0;
-  }
-
-  74% {
-    opacity: 0.45;
-  }
-
-  90% {
-    translate: 0 520%;
-    opacity: 0;
-  }
-
-  100% {
-    translate: 0 520%;
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .portfolio-hero__portrait::after {
-    animation: none;
-  }
+  margin-block-start: var(--sp-3);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  text-align: center;
 }
 
 @media (max-width: 64rem) {
@@ -435,7 +344,6 @@
     overflow: visible;
     background: transparent;
     border: 0;
-    box-shadow: none;
   }
 
   .template-post .article-hero__media picture {
@@ -443,7 +351,6 @@
     overflow: hidden;
     background: var(--media-mat);
     border: 1px solid var(--line-strong);
-    box-shadow: var(--shadow-2);
   }
 
   .template-post .article-hero__media img {
@@ -530,18 +437,16 @@
   gap: var(--sp-5) var(--sp-6);
   align-items: start;
   margin-inline: calc(0rem - var(--sp-3));
-  padding: clamp(1.75rem, 3vw, 2.5rem) var(--sp-3);
+  padding: var(--sp-6) var(--sp-3);
   background: transparent;
   border: 0;
   border-block-end: 1px solid var(--line-strong);
   border-radius: 0;
-  box-shadow: none;
 }
 
 .case-card--portfolio:hover {
-  background: color-mix(in oklab, var(--accent) 4%, transparent);
+  background: var(--surface-2);
   border-color: var(--line-strong);
-  box-shadow: none;
   transform: none;
   translate: none;
 }
@@ -581,7 +486,7 @@
   margin: 0;
   font-size: var(--fs-md);
   line-height: 1.6;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 // The stack sits under the hook in the same column, in mono so it reads as an
@@ -759,7 +664,6 @@
 }
 
 .case-figure picture {
-  box-shadow: var(--shadow-2);
 }
 
 .case-figure figcaption {
@@ -839,16 +743,7 @@
 }
 
 .about-profile__portrait {
-  position: relative;
   margin: 0;
-}
-
-.about-profile__portrait::before {
-  content: "";
-  position: absolute;
-  inset: var(--sp-4) calc(var(--sp-4) * -1) calc(var(--sp-4) * -1) var(--sp-4);
-  z-index: -1;
-  border: 1px solid var(--accent);
 }
 
 .about-profile__portrait img {
@@ -856,7 +751,8 @@
   aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: center top;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
 }
 
 .page-about .page--body .prose > p:first-child {
@@ -866,7 +762,7 @@
 
 .page-about .principle-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-4);
+  gap: var(--sp-5);
   padding: 0;
   background: transparent;
 }
@@ -876,7 +772,6 @@
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
 }
 
 .page-about .principle-list p {
@@ -903,9 +798,7 @@
   display: grid;
   align-items: center;
   min-height: clamp(23rem, 58svh, 36rem);
-  background:
-    radial-gradient(circle at 82% 38%, var(--accent-tint), transparent 26rem),
-    var(--surface-0);
+  background: var(--surface-0);
 }
 
 .template-work-index .interior-hero::after,
@@ -992,7 +885,7 @@
 
   .template-work-index .interior-hero__signal-number {
     font-size: var(--fs-xs);
-    color: var(--accent);
+    color: var(--ink-1);
     font-variant-numeric: tabular-nums;
   }
 
@@ -1068,8 +961,8 @@
 }
 
 .writing-find__type input:checked + span {
-  background: var(--accent-tint);
-  border-color: var(--accent);
+  background: var(--surface-3);
+  border-color: var(--line-control);
   color: var(--ink-1);
 }
 
@@ -1117,14 +1010,12 @@
   border: 0;
   border-block-end: 1px solid var(--line-strong);
   border-radius: 0;
-  box-shadow: none;
 }
 
 .writing-feed .post-card:hover {
-  background: color-mix(in oklab, var(--accent) 4%, transparent);
+  background: var(--surface-2);
   transform: none;
   translate: none;
-  box-shadow: none;
 }
 
 .writing-feed .post-card__meta {
@@ -1231,17 +1122,16 @@
 .writing-subscribe {
   margin-block-start: var(--sp-8);
   padding: var(--card-pad);
-  background: color-mix(in oklab, var(--accent) 5%, var(--surface-1));
+  background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
 }
 
 // ── Generic profile pages ────────────────────────────────────────────────────
 .page-hire .engagement-grid,
 .page-resume .resume-proof {
   background: transparent;
-  gap: var(--sp-4);
+  gap: var(--sp-5);
   padding: 0;
 }
 
@@ -1255,7 +1145,6 @@
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
 }
 
 .page-hire .engagement-card {
@@ -1407,34 +1296,7 @@
   }
 
   .portfolio-hero__visual {
-    position: relative;
-    inset: auto;
-    z-index: auto;
-    justify-self: center;
     width: min(42vw, 10rem);
-  }
-
-  .portfolio-hero__portrait {
-    box-shadow: var(--shadow-1);
-  }
-
-  .portfolio-hero__visual::before {
-    inset: var(--sp-2) calc(var(--sp-2) * -1) calc(var(--sp-2) * -1) var(--sp-2);
-  }
-
-  // The availability line under the portrait is the highest-intent line on
-  // the page and it used to be `display: none` here, so the whole hiring signal
-  // was desktop-only. It was hidden because the desktop treatment hangs it off
-  // the portrait's edge, which cannot work against a 10rem centred portrait.
-  // Restack instead of hide: normal flow, centred under the portrait, wrapping.
-  .portfolio-hero__visual figcaption {
-    position: static;
-    inset: auto;
-    margin-block-start: var(--sp-3);
-    justify-content: center;
-    white-space: normal;
-    text-align: center;
-    box-shadow: none;
   }
 
   .portfolio-hero .eyebrow {
@@ -1512,7 +1374,6 @@
     border: 0;
     border-block-end: 1px solid var(--line-strong);
     border-radius: 0;
-    box-shadow: none;
   }
 
   .template-writing-index .interior-hero,
@@ -1581,7 +1442,6 @@
     border: 0;
     border-block-end: 1px solid var(--line-strong);
     border-radius: 0;
-    box-shadow: none;
   }
 
   .portfolio-section {
@@ -1768,9 +1628,9 @@
 
 // ── Capability colours ──────────────────────────────────────────────────────
 // One hue per capability, set once as --pillar on whatever carries
-// data-pillar, then used for small marks only: a square before a group
-// heading, a count, an index. Never a fill behind text, never the only cue —
-// the heading always says the capability in words.
+// data-pillar, then used for one thing only: the 6px dot before a group
+// heading. Labels, counts and numbers stay ink, and the heading always says the
+// capability in words.
 [data-pillar="data-platforms"] { --pillar: var(--pillar-data); }
 [data-pillar="ai-systems"] { --pillar: var(--pillar-ai); }
 [data-pillar="database-lifecycle"] { --pillar: var(--pillar-db); }
@@ -1782,16 +1642,12 @@
 .writing-group h3::before {
   content: "";
   display: inline-block;
-  width: 0.5em;
-  height: 0.5em;
-  margin-inline-end: 0.45em;
-  vertical-align: 0.12em;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 0.55em;
+  vertical-align: 0.15em;
+  border-radius: var(--r-full);
   background: var(--pillar);
-}
-
-.writing-groups-nav [data-pillar] span,
-.interior-hero__signals [data-pillar] .interior-hero__signal-number {
-  color: var(--pillar);
 }
 
 // ── Homepage: proof strip, capability rows, findings ledger ─────────────────
@@ -1843,7 +1699,7 @@
   grid-template-columns: minmax(14rem, 1fr) minmax(18rem, 1.1fr);
   gap: var(--sp-3) var(--sp-6);
   align-items: start;
-  padding-block: clamp(1.5rem, 2.5vw, 2rem);
+  padding-block: var(--sp-6);
   border-block-end: 1px solid var(--line-strong);
 }
 
@@ -1858,7 +1714,7 @@
   margin: var(--sp-3) 0 0;
   font-size: var(--fs-md);
   line-height: 1.6;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 .capability__evidence {
@@ -1874,7 +1730,7 @@
 .capability__evidence span {
   display: block;
   font-size: var(--fs-sm);
-  color: var(--pillar);
+  color: var(--ink-2);
 }
 
 .capability__evidence a,
@@ -1904,7 +1760,7 @@
 }
 
 .findings a:hover {
-  background: color-mix(in oklab, var(--accent) 4%, transparent);
+  background: var(--surface-2);
 }
 
 .findings__value {
@@ -1912,7 +1768,7 @@
   font-size: var(--fs-lg);
   font-weight: 600;
   line-height: 1.1;
-  color: var(--pillar);
+  color: var(--ink-1);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1977,11 +1833,11 @@
   margin: var(--sp-2) 0 0;
   font-size: var(--fs-sm);
   line-height: 1.5;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 .repo__finding {
-  border-inline-start: 2px solid var(--pillar, var(--line-strong));
+  border-inline-start: 2px solid var(--line-strong);
   padding-inline-start: var(--sp-3);
 }
 

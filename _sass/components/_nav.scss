@@ -122,9 +122,7 @@ $nav-bp: 54rem;
   padding-block-end: max(var(--sp-6), env(safe-area-inset-bottom));
   padding-inline-start: max(var(--gutter), env(safe-area-inset-left));
   padding-inline-end: max(var(--gutter), env(safe-area-inset-right));
-  background:
-    radial-gradient(circle at 88% 16%, var(--accent-tint), transparent 18rem),
-    var(--surface-0);
+  background: var(--surface-0);
   color: var(--ink-1);
   border: 0;
   overflow-y: auto;

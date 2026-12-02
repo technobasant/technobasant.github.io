@@ -1,9 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // CALLOUTS
 //
-// One rule set, five severities, one variable. --cx is the severity colour;
-// the tint, the border and the edge are all derived from it with color-mix, so
-// adding a sixth severity is one custom property and nothing else.
+// One rule set, five severities, one variable. --cx colours the left edge and
+// nothing else: the surface is neutral and the text is ink.
 //
 // Every edge colour is ≥3:1 against --surface-1 in both themes, and the
 // severity is always stated in words in .callout__title — colour is never the
@@ -14,10 +13,10 @@
   --cx: var(--c-note);
 
   padding: var(--sp-5);
-  background: color-mix(in oklab, var(--cx) 7%, var(--surface-1));
-  border: 1px solid color-mix(in oklab, var(--cx) 24%, var(--line-strong));
+  background: var(--surface-1);
+  border: 1px solid var(--line-strong);
   border-inline-start: 3px solid var(--cx);
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
   color: var(--ink-1);
 }
 
@@ -54,7 +53,7 @@
   font-size: var(--fs-sm);
   font-weight: 500;
   line-height: var(--lh-ui);
-  color: var(--cx);
+  color: var(--ink-1);
 }
 
 .callout p,
@@ -76,16 +75,10 @@
 .callout a {
   color: var(--ink-1);
   text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, var(--cx) 65%, transparent);
+  text-decoration-color: var(--ink-3);
   text-underline-offset: 0.2em;
 }
 
 .callout a:hover {
   text-decoration-color: currentcolor;
-}
-
-// A code block inside a callout keeps its own surface but loses the double
-// border — one container edge is enough.
-.callout .highlighter-rouge {
-  border-color: color-mix(in oklab, var(--cx) 20%, var(--code-border));
 }

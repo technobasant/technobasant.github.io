@@ -92,8 +92,8 @@
   --sp-10: 8rem;
 
   --gutter: clamp(1.25rem, 5vw, 2.5rem);
-  --sp-section: clamp(3.5rem, 7vw, 5.5rem);
-  --sp-section-mobile: clamp(2.75rem, 10vw, 3.75rem);
+  --sp-section: var(--sp-9);
+  --sp-section-mobile: var(--sp-8);
   --hero-pad-mobile: clamp(2.25rem, 9vw, 3.5rem);
   --mobile-card-inset: 1rem;
 
@@ -101,17 +101,17 @@
   --header-h: 4rem;
 
   // ── Radius ────────────────────────────────────────────────────────────────
-  --r-sm: 3px; // inline code, small chips
-  --r-md: 6px; // buttons, cards, code blocks, callouts
-  --r-lg: 10px; // large panels, photographs
+  --r-sm: 4px; // inline code, kbd
+  --r-md: 8px; // controls: buttons, inputs, search, chips that are not pills
+  --r-lg: 10px; // cards, callouts, code blocks, images, panels
   --r-full: 999px; // tag pills ONLY
 
   // ── Card rhythm ───────────────────────────────────────────────────────────
   // Bordered content cards share one density. Editorial rows intentionally use
   // their own lighter, rule-based treatment.
-  --card-pad: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  --card-pad: var(--sp-5);
   --card-gap: var(--sp-4);
-  --card-radius: var(--r-md);
+  --card-radius: var(--r-lg);
 
   // ── Motion ────────────────────────────────────────────────────────────────
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -121,6 +121,12 @@
   --dur-2: 200ms;
   --dur-3: 320ms;
   --dur-4: 520ms;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --sp-section: var(--sp-section-mobile);
+  }
 }
 
 @media (max-width: 30rem) {
@@ -192,18 +198,16 @@
   --sel-bg: #2f3742;
   --sel-fg: #ece8e1;     // 9.85:1 on --sel-bg
 
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
   --shadow-3: 0 28px 80px -20px rgba(0, 0, 0, 0.6);
 
   // Code
   --code-bg: #14171c;
-  --code-bg-inline: rgba(196, 165, 116, 0.09);
-  --code-fg-inline: #d9be8e;
+  --code-bg-inline: rgba(236, 232, 225, 0.08);
+  --code-fg-inline: #ece8e1;
   --code-border: rgba(236, 232, 225, 0.14);
   --code-header-bg: #191d23;
-  --code-hl-bg: rgba(196, 165, 116, 0.1);
-  --code-hl-edge: var(--accent);
+  --code-hl-bg: rgba(236, 232, 225, 0.07);
+  --code-hl-edge: var(--ink-3);
   // Decorative only — scrollbar thumb and (unused) line-number gutter. Below
   // 4.5:1 on --code-bg, so it must never carry text.
   --code-gutter: #5e6874;
@@ -212,7 +216,7 @@
   --code-meta: #8a939e;
 
   // Callout edges — all ≥3:1 against --surface-1
-  --c-note: #c4a574;
+  --c-note: var(--line-control);
   --c-tip: #8fbf8f;
   --c-warn: #e0b36a;
   --c-danger: #e0757a;
@@ -282,23 +286,21 @@
   --sel-bg: #dfe3e8;
   --sel-fg: #15181c;     // 13.81:1 on --sel-bg
 
-  --shadow-1: 0 1px 2px rgba(30, 26, 18, 0.06);
-  --shadow-2: 0 8px 24px -10px rgba(30, 26, 18, 0.14);
   --shadow-3: 0 28px 70px -24px rgba(30, 26, 18, 0.2);
 
   // Code
   --code-bg: #f5f2ec;
-  --code-bg-inline: rgba(124, 90, 24, 0.1);
-  --code-fg-inline: #6b4e14;
+  --code-bg-inline: rgba(21, 24, 28, 0.06);
+  --code-fg-inline: #15181c;
   --code-border: rgba(21, 24, 28, 0.12);
   --code-header-bg: #eeeae2;
-  --code-hl-bg: rgba(196, 165, 116, 0.26);
-  --code-hl-edge: #a8823a;
+  --code-hl-bg: rgba(21, 24, 28, 0.07);
+  --code-hl-edge: var(--ink-3);
   --code-gutter: #8b8578; // decorative only — 3.28:1, never text
   --code-meta: #6b675b; // 5.06 on --code-bg, 4.71 on --code-header-bg
 
   // Callout edges
-  --c-note: #7c5a18;
+  --c-note: var(--line-control);
   --c-tip: #2e6b3a;
   --c-warn: #8a5f1c;
   --c-danger: #a32d33;

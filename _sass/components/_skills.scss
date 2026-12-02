@@ -26,7 +26,7 @@
 
 .skills__heading {
   margin: 0 0 var(--sp-2);
-  color: var(--accent);
+  color: var(--ink-2);
 }
 
 .skills__blurb {
@@ -104,7 +104,7 @@
   margin: 0;
   font-size: var(--fs-sm);
   line-height: 1.5;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 // Tier 3 — deliberately one undifferentiated run. These are evaluated, not
@@ -116,7 +116,7 @@
   border-block-start: 1px solid var(--line);
   font-size: var(--fs-sm);
   line-height: 1.7;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 @media (max-width: 34rem) {

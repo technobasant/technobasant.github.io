@@ -25,10 +25,8 @@
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
   transition: background-color var(--dur-2) var(--ease-standard),
     border-color var(--dur-2) var(--ease-standard),
-    box-shadow var(--dur-2) var(--ease-standard),
     transform var(--dur-2) var(--ease-standard);
 }
 
@@ -40,7 +38,6 @@
 .case-card:hover {
   background: var(--surface-2);
   border-color: var(--line-control);
-  box-shadow: var(--shadow-2);
   transform: translateY(-2px);
 }
 
@@ -73,14 +70,14 @@
   margin: 0;
   font-size: var(--fs-sm);
   line-height: 1.5;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 .case-card__role {
   margin: 0;
   font-size: var(--fs-sm);
   font-weight: 500;
-  color: var(--accent);
+  color: var(--ink-2);
 }
 
 .case-card__metrics {
@@ -128,7 +125,7 @@
 }
 
 .case-card:hover .case-card__open {
-  color: var(--accent-hi);
+  color: var(--ink-1);
   transform: translateX(2px);
 }
 
@@ -146,7 +143,7 @@
   font-size: var(--fs-sm);
   font-weight: 500;
   line-height: 1.45;
-  color: var(--accent);
+  color: var(--ink-2);
 }
 
 .article-summary ol {
@@ -186,7 +183,6 @@
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
 }
 
 .tutorial-header > p:not([class]) {
@@ -240,7 +236,7 @@
 .tutorial-header__prereqs ul {
   margin: var(--sp-3) 0 0;
   padding-inline-start: 1.25em;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 @media (max-width: 34rem) {
@@ -269,7 +265,6 @@
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
   font-size: var(--fs-sm);
 }
 
@@ -278,7 +273,7 @@
 }
 
 .series-nav > p:not([class]) {
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 .series-nav__list {
@@ -340,7 +335,7 @@ ol.series-nav__list > li::before {
 .series-nav__direction {
   margin-block-end: var(--sp-1);
   font-size: var(--fs-xs);
-  color: var(--accent);
+  color: var(--ink-2);
 }
 
 .series-nav__link-title {
@@ -361,7 +356,7 @@ ol.series-nav__list > li::before {
 }
 
 .series-nav__list > li:has([aria-current="true"])::before {
-  color: var(--accent);
+  color: var(--ink-1);
 }
 
 .post-shell > article > .series-nav--full {
@@ -372,18 +367,7 @@ ol.series-nav__list > li::before {
   align-items: center;
   padding: var(--sp-5);
   overflow: hidden;
-  background:
-    linear-gradient(135deg, var(--accent-tint), transparent 42%),
-    var(--surface-1);
-  box-shadow: var(--shadow-1);
-}
-
-.series-nav--full::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: var(--accent);
+  background: var(--surface-1);
 }
 
 .series-nav__head {
@@ -402,8 +386,8 @@ ol.series-nav__list > li::before {
 
 .series-nav__status {
   padding: 0.2rem 0.45rem;
-  color: var(--accent-hi);
-  border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+  color: var(--ink-2);
+  border: 1px solid var(--line-control);
   border-radius: var(--r-full);
   line-height: 1.2;
 }
@@ -418,7 +402,7 @@ ol.series-nav__list > li::before {
 .series-nav__blurb {
   max-width: 52ch;
   margin: var(--sp-3) 0 0;
-  color: var(--ink-2);
+  color: var(--ink-1);
   line-height: 1.55;
 }
 
@@ -427,7 +411,7 @@ ol.series-nav__list > li::before {
   display: grid;
   align-content: center;
   margin: 0;
-  padding-inline-start: clamp(var(--sp-5), 3vw, var(--sp-7));
+  padding-inline-start: var(--sp-6);
   border-inline-start: 1px solid var(--line-strong);
 }
 
@@ -455,7 +439,7 @@ ol.series-nav__list > li::before {
 }
 
 .series-nav--full .series-nav__list > li:has([aria-current="true"]) {
-  background: var(--accent-tint);
+  background: var(--surface-2);
 }
 
 .series-nav--full .series-nav__list > li + li {
@@ -514,10 +498,9 @@ ol.series-nav__list > li::before {
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
   font-size: var(--fs-sm);
   line-height: 1.55;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 .post-shell > article > .author-card {
@@ -562,7 +545,7 @@ ol.series-nav__list > li::before {
 
 .author-card__eyebrow {
   margin-block-end: var(--sp-2);
-  color: var(--accent);
+  color: var(--ink-2);
 }
 
 .author-card__eyebrow + p {
@@ -714,7 +697,7 @@ ol.series-nav__list > li::before {
 
 .related ul {
   display: grid;
-  gap: var(--sp-4);
+  gap: var(--sp-5);
   margin: var(--sp-4) 0 0;
   padding: 0;
   list-style: none;
@@ -722,7 +705,7 @@ ol.series-nav__list > li::before {
 
 .related .card-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
-  gap: var(--sp-4);
+  gap: var(--sp-5);
   overflow: visible;
   background: transparent;
   border: 0;
@@ -815,14 +798,13 @@ ol.series-nav__list > li::before {
   display: flex;
   gap: var(--sp-3);
   padding: var(--sp-4) var(--sp-5);
-  background: color-mix(in oklab, var(--c-warn) 7%, var(--surface-1));
-  border: 1px solid color-mix(in oklab, var(--c-warn) 24%, var(--line-strong));
+  background: var(--surface-1);
+  border: 1px solid var(--line-strong);
   border-inline-start: 3px solid var(--c-warn);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
   font-size: var(--fs-sm);
   line-height: 1.5;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 .staleness p {
@@ -839,7 +821,6 @@ ol.series-nav__list > li::before {
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
   font-size: var(--fs-sm);
 }
 
@@ -859,10 +840,9 @@ ol.series-nav__list > li::before {
 // decide whether the case is relevant before committing to the full read.
 .case-impact {
   padding: var(--card-pad);
-  background: color-mix(in oklab, var(--accent-fill) 7%, var(--surface-1));
+  background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
 }
 
 .case-impact > .section-label {
@@ -949,14 +929,13 @@ ol.series-nav__list > li::before {
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
 }
 
 .system-flow figcaption {
   margin-block-end: var(--sp-5);
   font-size: var(--fs-sm);
   font-weight: 500;
-  color: var(--accent);
+  color: var(--ink-2);
 }
 
 // The column count comes from the data, via `--flow-cols` set inline on the
@@ -1004,7 +983,7 @@ ol.series-nav__list > li::before {
 .system-flow__tech {
   font-size: var(--fs-xs);
   line-height: 1.5;
-  color: var(--accent);
+  color: var(--ink-2);
   text-wrap: pretty;
 }
 

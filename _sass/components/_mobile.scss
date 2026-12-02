@@ -39,7 +39,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
     --tabbar-h: 56px;
     --tabbar-space: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
     --sheet-r: 16px;
-    --group-r: 12px;
+    --group-r: var(--r-lg);
     --tap: 44px;
     // Taps get a pressed state (below), not the UA's grey flash.
     -webkit-tap-highlight-color: transparent;
@@ -187,14 +187,12 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
     .case-card:hover {
       background: var(--surface-1);
       border-color: var(--line-strong);
-      box-shadow: var(--shadow-1);
       transform: none;
     }
 
     .case-card--portfolio:hover {
       background: transparent;
       border-color: var(--line);
-      box-shadow: none;
     }
 
     .post-card:hover .post-card__title a,
@@ -312,9 +310,7 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
     max-block-size: 85dvh;
     padding-block-start: var(--sp-5);
     padding-block-end: calc(var(--sp-5) + env(safe-area-inset-bottom));
-    background:
-      radial-gradient(circle at 88% 0%, var(--accent-tint), transparent 14rem),
-      var(--surface-1);
+    background: var(--surface-1);
     border-start-start-radius: var(--sheet-r);
     border-start-end-radius: var(--sheet-r);
     border-block-start: 1px solid var(--line);

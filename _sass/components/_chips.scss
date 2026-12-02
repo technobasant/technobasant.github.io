@@ -48,8 +48,8 @@ button.chip:hover {
 
 .chip[aria-current="page"],
 .chip.is-active {
-  background: var(--accent-tint);
-  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  background: var(--surface-3);
+  border-color: var(--line-control);
   color: var(--ink-1);
 }
 
@@ -65,60 +65,40 @@ button.chip:hover {
 
 // ── Badges ───────────────────────────────────────────────────────────────────
 // Content-type marker. Colour is never the only signal — the word is right
-// there — so these stay quiet and use the same weight as the surrounding meta.
+// there — so the label stays ink and the colour is a dot.
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
   font-size: var(--fs-xs);
   font-weight: 500;
-  color: var(--ink-3);
+  color: var(--ink-2);
   white-space: nowrap;
 }
 
+// The category is a 6px dot before the label. The label stays ink.
 .badge::before {
   content: "";
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: var(--r-full);
-  background: currentcolor;
+  background: var(--dot, var(--ink-3));
   flex: none;
 }
 
 .badge--tutorial {
-  color: var(--c-tip);
-}
-
-.badge--essay {
-  color: var(--ink-2);
-}
-
-.badge--note {
-  color: var(--ink-3);
+  --dot: var(--c-tip);
 }
 
 .badge--lab {
-  color: var(--c-warn);
+  --dot: var(--c-warn);
 }
 
-
-.badge--production {
-  color: var(--accent);
-}
-
-.badge--practice {
-  color: var(--accent);
-}
-
-// Client work and public code: same accent family as practice, so the work grid
-// reads as one body of work; `consulting` sits on the neutral ink so a reader
-// can tell employer, client and open-source rows apart without a legend.
-.badge--consulting {
-  color: var(--ink-1);
-}
-
+.badge--production,
+.badge--practice,
+.badge--consulting,
 .badge--open-source {
-  color: var(--accent);
+  --dot: var(--ink-1);
 }
 
 @media (max-width: 30rem) {

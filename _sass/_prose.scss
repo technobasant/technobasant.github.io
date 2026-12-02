@@ -113,17 +113,17 @@
 // every checkpoint into a heavy callout.
 .prose > .verify {
   padding: var(--sp-3) var(--sp-4);
-  border-inline-start: 2px solid var(--accent);
-  background: color-mix(in oklab, var(--accent) 5%, transparent);
+  border-inline-start: 2px solid var(--c-note);
+  background: var(--surface-1);
   font-size: var(--fs-sm);
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 .prose > .verify > strong:first-child {
   margin-inline-end: 0.35em;
   font-size: var(--fs-sm);
   font-weight: 500;
-  color: var(--accent);
+  color: var(--ink-1);
 }
 .prose > hr {
   --flow: 3rem;
@@ -156,7 +156,7 @@
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0;
-  color: var(--accent);
+  color: var(--ink-3);
 }
 
 @media (max-width: 30rem) {
@@ -174,7 +174,7 @@
 .prose h4 {
   font-size: var(--fs-md);
   font-weight: 600;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 // Anchor links on headings, if the layout adds them. Invisible until hover or
@@ -270,14 +270,14 @@
 
 .prose input[type="checkbox"] {
   margin-inline-end: 0.5em;
-  accent-color: var(--accent);
+  accent-color: var(--ink-1);
 }
 
 // ── Blockquote ───────────────────────────────────────────────────────────────
 .prose blockquote {
   padding-inline-start: var(--sp-5);
   border-inline-start: 2px solid var(--line-strong);
-  color: var(--ink-2);
+  color: var(--ink-1);
   font-size: var(--fs-md);
   line-height: 1.5;
 }
@@ -459,7 +459,7 @@
       padding: var(--sp-3) var(--sp-4);
       background: var(--surface-1);
       border: 1px solid var(--line);
-      border-radius: var(--r-md);
+      border-radius: var(--r-lg);
     }
 
     td {
@@ -497,7 +497,7 @@
 .prose > img {
   width: 100%;
   border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
 }
 
 .prose figcaption {
@@ -515,7 +515,7 @@
   padding: var(--sp-4) var(--sp-5);
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
 }
 
 .prose details:not([class]) > summary {

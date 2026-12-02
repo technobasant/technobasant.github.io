@@ -14,17 +14,14 @@
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-1);
   transition: background-color var(--dur-2) var(--ease-standard),
     border-color var(--dur-2) var(--ease-standard),
-    box-shadow var(--dur-2) var(--ease-standard),
     transform var(--dur-2) var(--ease-standard);
 }
 
 .post-card:hover {
   background: var(--surface-2);
   border-color: var(--line-control);
-  box-shadow: var(--shadow-2);
   transform: translateY(-2px);
 }
 
@@ -82,7 +79,7 @@
   margin: 0;
   font-size: var(--fs-sm);
   line-height: 1.55;
-  color: var(--ink-2);
+  color: var(--ink-1);
   text-wrap: pretty;
 }
 
@@ -130,7 +127,7 @@
 
 .post-card:hover .post-card__open,
 .post-card:focus-within .post-card__open {
-  color: var(--accent-hi);
+  color: var(--ink-1);
   transform: translateX(2px);
 }
 
@@ -156,9 +153,9 @@
   display: grid;
   grid-template-columns: minmax(7.5rem, 9.5rem) minmax(8rem, 0.22fr) minmax(0, 1fr) auto;
   grid-template-rows: auto auto auto;
-  gap: var(--sp-3) clamp(1.25rem, 3vw, 3rem);
+  gap: var(--sp-3) var(--sp-6);
   align-items: start;
-  padding: clamp(1.5rem, 3.5vw, 2.5rem) var(--sp-3);
+  padding: var(--sp-5) var(--sp-3);
   background: transparent;
   border: 0;
   border-radius: 0;

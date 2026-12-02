@@ -81,7 +81,7 @@
   inset-block: 0.35em;
   width: 2px;
   border-radius: var(--r-full);
-  background: var(--accent);
+  background: var(--ink-1);
 }
 
 @media (max-width: 68.6875rem) {
@@ -96,7 +96,7 @@
   padding: var(--sp-3) var(--sp-4);
   background: var(--surface-1);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
 }
 
 .toc-mobile > summary {

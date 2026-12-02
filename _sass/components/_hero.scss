@@ -58,7 +58,7 @@
 .strip-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: clamp(1.5rem, 4vw, 3rem);
+  gap: var(--sp-6);
   align-items: end;
   padding-block-start: var(--sp-6);
   border-block-start: 1px solid var(--line);
@@ -75,7 +75,7 @@
 .strip p {
   margin: 0;
   max-width: var(--measure-lede);
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 
 .strip-links {
