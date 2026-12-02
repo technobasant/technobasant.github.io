@@ -161,6 +161,64 @@ Without that rule, the acknowledgement workflow has a hole exactly where it matt
 - No dependency on a dataset that nobody owns.
 {: .checklist }
 
+## Check your own system
+
+Take a schema change you are about to publish and look for a witness: a document the old version accepts and the new one rejects, which breaks history (BACKWARD), or a document the new version accepts and the old one rejects, which breaks consumers (FORWARD). A witness proves the break. Finding none is evidence, not proof.
+
+```python
+"""Find documents that one version of a schema accepts and the other rejects.
+
+python schema_witness.py old.json new.json documents.jsonl [more.jsonl ...]
+
+BACKWARD witness: old accepts, new rejects, so history that validated no longer does.
+FORWARD witness: new accepts, old rejects, so consumers built on old can be sent it.
+Documents are one JSON object per line: a sample of history, or probes.
+"""
+import json
+import sys
+
+from jsonschema import Draft202012Validator
+
+old = Draft202012Validator(json.load(open(sys.argv[1])))
+new = Draft202012Validator(json.load(open(sys.argv[2])))
+
+for path in sys.argv[3:]:
+    for line in open(path):
+        doc = json.loads(line)
+        if old.is_valid(doc) and not new.is_valid(doc):
+            print("BACKWARD witness:", line.strip())
+        if new.is_valid(doc) and not old.is_valid(doc):
+            print("FORWARD witness: ", line.strip())
+```
+{: data-file="checks/schema_witness.py" }
+
+```python
+"""Probe documents for the fields a change touches.
+
+python probes.py exemplar.json field [field ...] > probes.jsonl
+
+The exemplar is one valid document with every declared field present. Each probe
+sets one field to a value of every JSON type, or drops it.
+"""
+import json
+import sys
+
+exemplar = json.load(open(sys.argv[1]))
+
+for field in sys.argv[2:]:
+    for value in (None, True, 7, 12.5, "x", [], {}):
+        print(json.dumps({**exemplar, field: value}))
+    print(json.dumps({k: v for k, v in exemplar.items() if k != field}))
+```
+{: data-file="checks/probes.py" }
+
+- The compatibility mode of each dataset is written down, with the protected party named: history for BACKWARD, consumers for FORWARD.
+- Every proposed change is checked in both directions, and a witness document is kept with any breaking verdict.
+- For each field a change adds or removes, probes set it to every JSON type and drop it; a run with no witness is counted as evidence only.
+- Keywords the checker cannot reason about (`$ref`, `oneOf`, `anyOf`, `patternProperties`, `multipleOf`, regular expressions) report as breaking in both directions.
+- Every dataset in the check has an owner and registered consumers to ask, and a breaking verdict becomes a question to them, not a block.
+{: .checklist }
+
 ## Frequently asked questions
 
 ### Is removing an optional field from a JSON Schema contract a breaking change?
