@@ -1,7 +1,7 @@
 ---
 title: "We recreated the replication slot. Debezium said RUNNING, and five rows never arrived."
 seo_title: "Debezium after a replication slot is recreated: the silent gap"
-description: "A Debezium 3.7.1 connector whose only stored offset came from its initial snapshot resumed as RUNNING after its PostgreSQL slot was recreated, and the five rows written in between never reached Kafka."
+description: "With only a snapshot offset stored, a Debezium 3.7.1 connector resumed as RUNNING after its slot was recreated; five rows written meanwhile never reached Kafka."
 date: 2026-12-02 10:00:00 +0545
 last_modified_at: 2026-12-02
 type: essay
