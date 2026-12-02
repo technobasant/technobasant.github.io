@@ -36,6 +36,12 @@ require "nokogiri"
 # `{: .bars}` alone every figure column gets a bar, which suits a table whose
 # columns are all comparable (the latency percentiles).
 #
+# Each column is scaled to its own largest figure. When the story runs across
+# the named columns (a before and an after of one metric, validation against
+# what followed), put them on one scale:
+#
+#     {: .bars data-bars="Schema only,With the semantic layer" data-bars-scale="shared"}
+#
 # Only tables inside .prose are touched, and the ledger is left alone. The page
 # is edited as text, table by table, so nothing outside a table is re-serialised.
 module ProseTables
@@ -78,16 +84,21 @@ module ProseTables
     m[1].delete(",").to_f * (SCALE[m[3].to_s.downcase] || 1)
   end
 
-  # Sets --pct on every parsed figure cell: its value over the column maximum.
+  # Sets --pct on every parsed figure cell: its value over the column maximum, or
+  # over the largest value in any barred column when the table says
+  # `data-bars-scale="shared"`.
   def add_bars(table, rows, labels)
     added = false
     named = table["data-bars"]&.split(",")&.map { |n| n.downcase.gsub(/\s+/, " ").strip }&.reject(&:empty?)
-    (1...rows.map(&:size).max.to_i).each do |i|
+    columns = (1...rows.map(&:size).max.to_i).filter_map do |i|
       next if named && !named.include?(labels[i].to_s.downcase)
 
       cells = rows.map { |r| r[i] }.compact.select { |c| c.name == "td" && c["class"].to_s.split.include?("num") }
-      values = cells.map { |c| [c, magnitude(squish(c))] }.reject { |_, v| v.nil? }
-      top = values.map(&:last).max
+      cells.map { |c| [c, magnitude(squish(c))] }.reject { |_, v| v.nil? }
+    end
+    shared = table["data-bars-scale"] == "shared" ? columns.flatten(1).map(&:last).max : nil
+    columns.each do |values|
+      top = shared || values.map(&:last).max
       next unless top&.positive?
 
       values.each do |c, v|

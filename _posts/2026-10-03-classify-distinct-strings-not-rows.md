@@ -206,7 +206,7 @@ Sending 4,554 rows to review sounds like a staffing problem. It is not, because 
 | Per row | 20,000 | 20,000 |
 | Per distinct normalized key | 1,537 | 1,243 |
 | Per cluster | 125 | 44 |
-{: .bars data-bars="Day 1 calls,Day 2 calls" }
+{: .bars data-bars="Day 1 calls,Day 2 calls" data-bars-scale="shared" }
 
 Assigned rows cost nothing on day 2. The calls go to the clusters a person has to look at anyway.
 

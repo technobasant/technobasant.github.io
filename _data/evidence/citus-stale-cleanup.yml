@@ -2,11 +2,11 @@
 label: "What the stale cleanup records cost in the lab run"
 metrics:
   - value: "33 retries"
-    label: "of the eighth shard move over 33 minutes, each failing on the same leftover cleanup record"
+    label: "of the eighth move, which failed, waited, and failed again over 33 minutes"
     tone: danger
   - value: "8 rows"
-    label: "left in pg_dist_cleanup, one for each table in the shard group, all on the group of the removed worker"
+    label: "in pg_dist_cleanup, one for each table in the co-located shard group, all on the group of the worker I had removed"
     tone: warn
   - value: "5.3 s"
-    label: "for the stuck move to finish once those rows were deleted"
+    label: "for the lab's stuck move to finish once those rows were deleted"
 method: "Citus 14.2.0 built from source on PostgreSQL 17.11, every node in its own container on one host; the 33 retries, the eight stale rows and the repair come from one lab run."
