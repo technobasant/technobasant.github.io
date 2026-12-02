@@ -48,10 +48,10 @@
   <p class="section-label">Part {{ _index }} of {{ _total }} <span aria-hidden="true">·</span> {{ _title }}{% if _meta.status == "in-progress" %} <span>(in progress)</span>{% endif %}</p>
   <ul class="series-nav__list">
     {%- if _prev %}
-    <li><a href="{{ _prev.url | relative_url }}" rel="prev" aria-label="Previous: {{ _prev.title | escape }}">{% include icon.html name="arrow-left" size=16 %}<span><span class="series-nav__direction">Previous</span><span class="series-nav__link-title">{{ _prev.title }}</span></span></a></li>
+    <li><a href="{{ _prev.url | relative_url }}" rel="prev">{% include icon.html name="arrow-left" size=16 %}<span><span class="series-nav__direction">Previous</span><span class="series-nav__link-title">{{ _prev.title }}</span></span></a></li>
     {%- endif %}
     {%- if _next %}
-    <li><a href="{{ _next.url | relative_url }}" rel="next" aria-label="Next: {{ _next.title | escape }}"><span><span class="series-nav__direction">Next</span><span class="series-nav__link-title">{{ _next.title }}</span></span>{% include icon.html name="arrow-right" size=16 %}</a></li>
+    <li><a href="{{ _next.url | relative_url }}" rel="next"><span><span class="series-nav__direction">Next</span><span class="series-nav__link-title">{{ _next.title }}</span></span>{% include icon.html name="arrow-right" size=16 %}</a></li>
     {%- endif %}
   </ul>
   {%- endif %}
