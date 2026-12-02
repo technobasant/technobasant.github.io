@@ -374,7 +374,6 @@
   // separating.
   text-transform: none;
   color: var(--ink-1);
-  white-space: nowrap;
   // FT Origami: multi-line column heads sit ON the midrule rather than floating
   // above it.
   vertical-align: bottom;
@@ -420,15 +419,6 @@
   border-block-end: 0;
 }
 
-// Numeric cells opt in. --font-prose is a serif stack and Georgia ships no
-// `tnum`, so tabular-nums inherited by a table is a silent no-op with no console
-// warning and no visual cue. Inter does carry it.
-.prose :is(td, th).n {
-  font-family: var(--font-body);
-  font-variant-numeric: tabular-nums lining-nums;
-  text-align: end;
-}
-
 .prose caption {
   caption-side: top;
   text-align: start;
@@ -444,17 +434,9 @@
   color: var(--ink-1);
 }
 
-// Headers stay on one line where the table scrolls (below 68.75rem). Above it
-// the table is laid out in the wide column, and an unbreakable header such as
-// "Validation AUC-PR (labels known on the training day)" pushed a six-column
-// table past the viewport, so there they wrap, balanced.
-@media (min-width: 68.8rem) {
-  .prose th {
-    white-space: normal;
-    text-wrap: balance;
-  }
-}
-
+// Cells wrap. A table is never wider than its column; only one that still
+// cannot fit once every cell has wrapped (many numeric columns) scrolls, and
+// only below the wide-column breakpoint.
 @media (max-width: 68.75rem) {
   // Wide table internals can contribute their intrinsic width to the page even
   // when the table itself scrolls. Contain that overflow at the prose shell so
@@ -464,36 +446,85 @@
     overflow-x: clip;
   }
 
-  // Preserve table semantics while giving dense evidence tables a deliberate,
-  // touch-friendly horizontal reading surface.
+  // The table keeps its semantics (the plugin restores them with ARIA roles)
+  // and becomes its own scroller. The first column is pinned on the page
+  // background; the two backgrounds fade the edge that still hides columns
+  // (`local` covers the fade at the end the reader has reached).
   .prose > table {
     display: block;
     overflow-x: auto;
     overscroll-behavior-inline: contain;
-    scroll-snap-type: x proximity;
     scrollbar-width: thin;
     scrollbar-color: var(--line-control) transparent;
-    -webkit-overflow-scrolling: touch;
-    white-space: nowrap;
-  }
-
-  .prose > table :is(th, td) {
-    min-width: 9rem;
-    scroll-snap-align: start;
+    background:
+      linear-gradient(var(--surface-0) 0 0) 0 0 / 2rem 100% no-repeat local,
+      linear-gradient(var(--surface-0) 0 0) 100% 0 / 2rem 100% no-repeat local,
+      linear-gradient(to right, var(--line), transparent) 0 0 / 1rem 100% no-repeat,
+      linear-gradient(to left, var(--line), transparent) 100% 0 / 1rem 100% no-repeat;
   }
 
   .prose > table :is(th, td):first-child {
     position: sticky;
     inset-inline-start: 0;
-    z-index: 1;
-    min-width: 8rem;
-    background: var(--surface-1);
-    white-space: normal;
+    background: var(--surface-0);
   }
 
   .prose > table:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
+  }
+}
+
+// A text table with three or more columns restacks on a phone: each row is a
+// card, the first cell is its title, and every other value carries its column
+// name from data-label. The header row stays for assistive technology.
+@media (max-width: 40rem) {
+  .prose > table.table--text:has(thead th:nth-child(3)) {
+    border-block: 0;
+
+    thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    :is(tbody, tr, td) {
+      display: block;
+    }
+
+    tr {
+      margin-block: var(--sp-3);
+      padding: var(--sp-3) var(--sp-4);
+      background: var(--surface-1);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+    }
+
+    td {
+      padding: var(--sp-1) 0;
+      border: 0;
+
+      &::before {
+        content: attr(data-label);
+        display: block;
+        font-size: var(--step--2);
+        font-weight: 600;
+        color: var(--ink-3);
+      }
+    }
+
+    td:first-child {
+      position: static;
+      background: none;
+      font-weight: 650;
+      color: var(--ink-1);
+
+      &::before {
+        content: none;
+      }
+    }
   }
 }
 

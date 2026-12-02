@@ -195,6 +195,7 @@ DEPENDENCIES
   jekyll-feed
   jekyll-redirect-from
   jekyll-sitemap
+  nokogiri (~> 1.19)
   rake (~> 13.0)
   tzinfo-data
   wdm (~> 0.1.0)
