@@ -2,7 +2,7 @@
 title: "The column list kept last_seen_at out of the stream. The 3,060 updates that changed only it still arrived."
 seo_title: "Postgres publication column list: it filters columns, not changes"
 description: "A publication column list kept last_seen_at out of 31,937,655 change records, yet the 3,060 updates that changed only it arrived with email and full_name."
-date: 2026-12-02 11:30:00 +0545
+date: 2026-12-03 01:30:00 +0545
 last_modified_at: 2026-12-02
 type: essay
 pillar: data-platforms
