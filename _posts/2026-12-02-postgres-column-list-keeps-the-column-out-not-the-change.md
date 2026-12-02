@@ -2,7 +2,7 @@
 title: "The column list kept last_seen_at out of the stream. The 3,060 updates that changed only it still arrived."
 seo_title: "Postgres publication column list: it filters columns, not changes"
 description: "A publication column list kept last_seen_at out of 31,937,655 change records, yet the 3,060 updates that changed only it arrived with email and full_name."
-date: 2026-12-02 08:30:00 +0545
+date: 2026-12-02 11:30:00 +0545
 last_modified_at: 2026-12-02
 type: essay
 pillar: data-platforms
@@ -37,17 +37,17 @@ faq:
   - q: "Does a PostgreSQL publication column list stop an update from being published?"
     a: "No. In a test on PostgreSQL 17.11, the publication for users left out last_seen_at, and 0 of 31,937,655 change records in raw carried that column. But 3,060 updates that changed only last_seen_at were still published, and all 3,060 arrived in raw carrying email and full_name, because an update sends every published column whichever one changed."
   - q: "What happens to a CDC stream when a column is added to a table that has a column list?"
-    a: "The new column stays out until the publication names it. In the lab, a nullable column added to users reached 0 of 20 changes. The same change on accounts, which is published whole, reached raw in 50 of 50 records, and the contract check accepted it as non-breaking in 0.6 s. So the list works as an allow-list for the table that has one."
+    a: "The new column stays out until the publication names it. In the lab, a nullable column added to users reached 0 of 20 changes. The same change on accounts, which is published whole, reached raw in 50 of 50 records, and the contract check accepted it as non-breaking in 0.69 s. So the list works as an allow-list for the table that has one."
   - q: "What happens to a CDC pipeline when a source column is renamed?"
-    a: "With a contract check on the stream's own schema announcement, it stops one table. After users.email was renamed, the check marked the change breaking 0.63 s after the first change under the new name. users went into quarantine, 0 of 231 changes loaded under the old mapping, and accounts, plans and events kept loading."
+    a: "With a contract check on the stream's own schema announcement, it stops one table. After users.email was renamed, the check marked the change breaking 0.60 s after the first change under the new name. users went into quarantine, 0 of 231 changes loaded under the old mapping, and accounts, plans and events kept loading."
   - q: "How should erasure treat a raw layer fed by a column-list publication?"
     a: "Delete by key in raw and assume a copy of every published column per update, not per change to that column. The list saves the column itself and nothing downstream of raw. Staging opens a version only when a published column changes, so the extra copies stop at raw, and the erasure job reaches them by key."
 key_takeaways:
   - "On PostgreSQL 17.11, a publication column list kept users.last_seen_at out of all 31,937,655 change records in raw, yet all 3,060 updates that changed only that column still arrived, carrying email and full_name."
   - "An update sends every published column whichever one changed, so raw holds a copy of email and full_name for each update to users; staging opens a version only when a published column changes, so the copies stop at raw."
-  - "A column list is an allow-list: a nullable column added to users reached 0 of 20 changes, while the same change on accounts, published whole, reached raw in 50 of 50 records and passed the contract check as non-breaking in 0.6 s."
+  - "A column list is an allow-list: a nullable column added to users reached 0 of 20 changes, while the same change on accounts, published whole, reached raw in 50 of 50 records and passed the contract check as non-breaking in 0.69 s."
   - "Erase by key in raw, because the list saves the column and nothing downstream; the alternatives are dropping rows from raw once staging has read them, or moving the column to its own table at the source."
-  - "A rename of users.email was marked breaking 0.63 s after the first change under the new name; users went into quarantine, 0 of 231 changes loaded under the old mapping, and the other tables kept loading."
+  - "A rename of users.email was marked breaking 0.60 s after the first change under the new name; users went into quarantine, 0 of 231 changes loaded under the old mapping, and the other tables kept loading."
 ---
 
 The product's `users` table has a column, `last_seen_at`, that changes on every request. I left it out of the Postgres publication with a column list, so the platform's raw layer would never hold it. It never did: 0 of 31,937,655 change records carried it. Then I counted the updates that had changed nothing else. All 3,060 of them still arrived in raw, each carrying `email` and `full_name`.
@@ -85,8 +85,8 @@ Column lists need PostgreSQL 15 or later. `last_seen_at` changes on every reques
 | Column list | `users.last_seen_at` alone, in 3,060 transactions | an update record for each, carrying `email` and `full_name` | **3,060 of 3,060** | not timed |
 | Column list | every record in raw, snapshot and streamed | records carrying `last_seen_at` | **0 of 31,937,655** | not timed |
 | Column added | nullable `nickname` on `users` (a column list), 20 users updated | changes carrying `nickname` | **0 of 20** | no new check ran |
-| Column added | nullable `tier` on `accounts` (published whole), 50 accounts updated | records carrying `tier`; the contract check: non-breaking | **50 of 50** | 0.6 s |
-| Rename | `users.email` renamed to `email_address` | 231 users changes, all under the new name; none loaded under the old mapping | **0 of 231 loaded** | 0.63 s after the first change |
+| Column added | nullable `tier` on `accounts` (published whole), 50 accounts updated | records carrying `tier`; the contract check: non-breaking | **50 of 50** | 0.69 s |
+| Rename | `users.email` renamed to `email_address` | 231 users changes, all under the new name; none loaded under the old mapping | **0 of 231 loaded** | 0.60 s after the first change |
 {: aria-label="What reached raw in each of the three runs, with the count and the time of the contract check" }
 
 The 31,937,655 are every record in raw, for all four tables, searched for the column name. A zero over that many records says the list holds. It says nothing about the updates, and the 3,060 is the count that tests the design. It is also the lab's count for its own workload, one run, not a rate for any product.
@@ -131,9 +131,9 @@ The same list is also a default for the table that has one. A column added to `u
 
 The check runs on the schema the stream announces before the first change under it. Capture's hook on that announcement builds an observed contract from the new column list and runs `datacontract breaking` (datacontract-cli 1.2.6) against the committed product contract. It writes a verdict to a decision table. Staging reads the table, and stops applying a quarantined table from that change's log position.
 
-The rename was marked breaking, with `Removed schema.users.properties.email: Removed property email`, 0.63 s after the first change under the new name. `users` stopped in quarantine. Raw kept all 231 changes, none of them loaded under the old mapping, and accounts and plans stayed equal to the source by content and events by count while `users` waited. That is the useful property of the check at this layer: drift becomes one held table and a decision, not a stopped pipeline and not a column of nulls.
+The rename was marked breaking, with `Removed schema.users.properties.email: Removed property email`, 0.60 s after the first change under the new name. `users` stopped in quarantine. Raw kept all 231 changes, none of them loaded under the old mapping, and accounts and plans stayed equal to the source by content and events by count while `users` waited. That is the useful property of the check at this layer: drift becomes one held table and a decision, not a stopped pipeline and not a column of nulls.
 
-The additive change shows where the check stops. `tier` on `accounts` was accepted in 0.6 s, which is the right verdict for the check, and the column still landed in raw unclassified. A compatibility check answers whether consumers of the old schema break. It does not answer whether the new column is personal. How such checks err is measured in [removing an optional field breaks consumers, and adding one breaks history](/writing/json-schema-compatibility-data-contracts/), on a different format and checker: 51 hand-labelled JSON Schema changes, no breaking change passed as safe, and 2 safe changes per direction flagged as breaking.
+The additive change shows where the check stops. `tier` on `accounts` was accepted in 0.69 s, which is the right verdict for the check, and the column still landed in raw unclassified. A compatibility check answers whether consumers of the old schema break. It does not answer whether the new column is personal. How such checks err is measured in [removing an optional field breaks consumers, and adding one breaks history](/writing/json-schema-compatibility-data-contracts/), on a different format and checker: 51 hand-labelled JSON Schema changes, no breaking change passed as safe, and 2 safe changes per direction flagged as breaking.
 
 The producer's CI is the first line and this check is the second. If a breaking change ships anyway, the stream-side check holds the table. Releasing a quarantined table is left to the migration agreed with the producer, and the lab did not build that step. It renamed the column back to compare staging with the source, and the full design is in the [case study](/work/data-platform-architecture/).
 
@@ -158,11 +158,11 @@ No. In a test on PostgreSQL 17.11, the publication for users left out last_seen_
 
 ### What happens to a CDC stream when a column is added to a table that has a column list?
 
-The new column stays out until the publication names it. In the lab, a nullable column added to users reached 0 of 20 changes. The same change on accounts, which is published whole, reached raw in 50 of 50 records, and the contract check accepted it as non-breaking in 0.6 s. So the list works as an allow-list for the table that has one.
+The new column stays out until the publication names it. In the lab, a nullable column added to users reached 0 of 20 changes. The same change on accounts, which is published whole, reached raw in 50 of 50 records, and the contract check accepted it as non-breaking in 0.69 s. So the list works as an allow-list for the table that has one.
 
 ### What happens to a CDC pipeline when a source column is renamed?
 
-With a contract check on the stream's own schema announcement, it stops one table. After users.email was renamed, the check marked the change breaking 0.63 s after the first change under the new name. users went into quarantine, 0 of 231 changes loaded under the old mapping, and accounts, plans and events kept loading.
+With a contract check on the stream's own schema announcement, it stops one table. After users.email was renamed, the check marked the change breaking 0.60 s after the first change under the new name. users went into quarantine, 0 of 231 changes loaded under the old mapping, and accounts, plans and events kept loading.
 
 ### How should erasure treat a raw layer fed by a column-list publication?
 

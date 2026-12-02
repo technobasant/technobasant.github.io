@@ -2,7 +2,7 @@
 title: "No trace held the erased user's e-mail. The table's file held it 6 times, and 4 mentions were never found."
 seo_title: "Erasing LLM traces: what DELETE, VACUUM and VACUUM FULL remove"
 description: "After erasure, 0 traces held a user's e-mail, yet the Postgres 17 table file held 6 copies until VACUUM FULL, and 4 of 4 other mentions survived."
-date: 2026-12-02 09:00:00 +0545
+date: 2026-12-02 12:00:00 +0545
 last_modified_at: 2026-12-02
 type: essay
 pillar: ai-systems

@@ -2,7 +2,7 @@
 title: "Databricks 93.4, Snowflake 91.8. The rule for a tie was written before the last figure came in."
 seo_title: "Databricks or Snowflake: a platform decision by a fixed scoring rule"
 description: "Databricks scored 93.4 and Snowflake 91.8, a tie within 5 points that the rule gave to Snowflake. One Databricks cost, still an estimate, could reverse it."
-date: 2026-12-02 08:00:00 +0545
+date: 2026-12-02 11:00:00 +0545
 last_modified_at: 2026-12-02
 type: essay
 pillar: data-platforms
