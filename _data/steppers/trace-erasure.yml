@@ -12,7 +12,6 @@ nodes:
 edges:
   - { from: identity, to: statement }
   - { from: statement, to: table }
-  - { from: wal, to: table }
 counters:
   - { id: file, label: "Copies in the trace table's file" }
   - { id: responses, label: "Copies in the recorded responses' file" }

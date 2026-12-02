@@ -37,7 +37,7 @@ faq:
   - q: "What do you do when two platforms score within a few points of each other?"
     a: "Use a tie rule that was written down before the scores existed. Here a tie within 5 points went to the lower cost at 36 months. The tie-break figure was itself a model's output, with the two bills within 4% of each other, so the post states which other figures could reverse the result."
   - q: "Why was the Databricks cost an estimate?"
-    a: "The Databricks half ran on Free Edition, which refuses to edit a warehouse, hold a second one or delete the first, so the one-minute auto-stop could not be set. The one-minute day was estimated from the measured day: about 131 seconds awake, 0.146 DBU, $0.132 at $0.91 a DBU."
+    a: "The Databricks half ran on Free Edition, which refuses to edit a warehouse, hold a second one or delete the first, so the one-minute auto-stop could not be set. The one-minute day was estimated from the measured day: about 131 seconds awake, 0.1456 DBU, $0.1325 at $0.91 a DBU."
   - q: "Which Databricks cost would change the decision?"
     a: "A one-minute day billed under $0.109 would give Databricks the win by more than 5 points. Between $0.109 and $0.231 the result stays a tie that goes to Snowflake, and over $0.231 Snowflake wins outright. The estimate is $0.13."
 key_takeaways:
@@ -71,7 +71,7 @@ On each weighted criterion the better result takes the full weight, and the othe
 | Ingestion (20) | exact on both, with one loader and a `MERGE` | 20 | 20 |
 | Governance (20) | 3 of 3 personal columns masked, no cross-account row | 20 | 20 |
 | Erasure (15) | days to beyond recovery: 15 and 21 | 15 | 10.7 |
-| Cost (20) | the day's bill: $0.132 estimated, $0.103 measured | 15.5 | 20 |
+| Cost (20) | the day's bill: $0.1325 estimated, $0.103 measured | 15.5 | 20 |
 | Speed (10) | slowest report, eight analysts: 2.82 s and 7.83 s | 10 | 6.1 |
 | Operability (15) | governance objects Terraform owned: 6 of 7 and 8 of 8 | 12.9 | 15 |
 {: .bars data-bars="Databricks,Snowflake" data-bars-scale="shared" aria-label="Points on each weighted criterion, Databricks and Snowflake, with the figure each was scored on" }
@@ -106,11 +106,11 @@ So the one-minute day is estimated from the measured one. The bill covered the w
 | Awake, STARTING to STOPPED | 671 s | 131 s |
 {: .bars data-bars="Measured day,Estimated day" data-bars-scale="shared" aria-label="Seconds of billed time in the measured Databricks day with a 10-minute auto-stop and in the estimated day with a one-minute auto-stop" }
 
-131 s at 4 DBU an hour is 0.146 DBU, and at $0.91 a DBU that is $0.132, which scores 15.5 of 20. The same figure on each side shows where the days differ:
+131 s at 4 DBU an hour is 0.1456 DBU, and at $0.91 a DBU that is $0.1325, which scores 15.5 of 20. The same figure on each side shows where the days differ:
 
 | | Awake for the day | Price of an hour awake | The day's bill |
 |---|---:|---:|---:|
-| Databricks, estimated | 131 s | $3.64 | $0.132 |
+| Databricks, estimated | 131 s | $3.64 | $0.1325 |
 | Snowflake, measured | 70 s | $5.27 | $0.103 |
 {: aria-label="Seconds awake, price of an hour awake and the day's bill, Databricks estimated and Snowflake measured, at EU list price on the smallest size" }
 
@@ -174,7 +174,7 @@ Use a tie rule that was written down before the scores existed. Here a tie withi
 
 ### Why was the Databricks cost an estimate?
 
-The Databricks half ran on Free Edition, which refuses to edit a warehouse, hold a second one or delete the first, so the one-minute auto-stop could not be set. The one-minute day was estimated from the measured day: about 131 seconds awake, 0.146 DBU, $0.132 at $0.91 a DBU.
+The Databricks half ran on Free Edition, which refuses to edit a warehouse, hold a second one or delete the first, so the one-minute auto-stop could not be set. The one-minute day was estimated from the measured day: about 131 seconds awake, 0.1456 DBU, $0.1325 at $0.91 a DBU.
 
 ### Which Databricks cost would change the decision?
 

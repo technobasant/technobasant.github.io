@@ -42,7 +42,7 @@ scenarios:
         active: [measured, rule]
         nodes:
           rule: { state: ok, text: "fixed" }
-      - caption: "Databricks Free Edition refuses a one-minute auto-stop, so its day is estimated from the measured one: about 131 s awake, 0.146 DBU, $0.132. Snowflake's day, measured, cost $0.103."
+      - caption: "Databricks Free Edition refuses a one-minute auto-stop, so its day is estimated from the measured one: about 131 s awake, 0.1456 DBU, $0.1325. Snowflake's day, measured, cost $0.103."
         active: [rule, day]
         nodes:
           day: { state: warn, text: "estimated" }
