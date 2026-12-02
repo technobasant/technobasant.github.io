@@ -1,0 +1,35 @@
+{%- comment -%}
+  Funnel. {% include funnel.html id="short-text-calls" %} reads _data/funnels/<id>.yml
+  (see that file for the fields). Stages in order: a label, a count and a bar as wide
+  as the count's share of the first stage. The last stage may carry a `split` instead
+  of a count: one stacked bar, a legend of label and count under it. Needs no script;
+  without a stylesheet it is an ordered list of "label: count".
+{%- endcomment -%}
+{%- assign d = site.data.funnels[include.id] -%}
+{%- assign first = d.stages[0].count | remove: "," | times: 1 -%}
+<figure class="xp xp--funnel" id="xp-{{ include.id }}" data-explain="funnel" aria-labelledby="xp-{{ include.id }}-t">
+<p class="xp__title" id="xp-{{ include.id }}-t">{{ d.title | escape }}</p>
+<ol class="xp__stages">
+{%- for s in d.stages %}
+{%- if s.split %}
+{%- assign sum = 0 -%}
+{%- for g in s.split -%}{%- assign v = g.count | remove: "," | times: 1 -%}{%- assign sum = sum | plus: v -%}{%- endfor %}
+<li class="xp__stage xp__stage--split"><span class="xp__s-label">{{ s.label | escape }}</span>
+<span class="xp__bar xp__bar--split" aria-hidden="true" style="--pct: {{ sum | times: 100.0 | divided_by: first | round: 2 }}%">
+{%- for g in s.split -%}{%- assign v = g.count | remove: "," | times: 1 -%}<span class="xp__seg xp__seg--{{ g.tone | default: 'ok' }}" style="flex-grow: {{ v }}"></span>{%- endfor -%}
+</span>
+<ul class="xp__legend">
+{%- for g in s.split %}
+<li class="xp__key xp__key--{{ g.tone | default: 'ok' }}"><span class="xp__s-label">{{ g.label | escape }}</span><span class="xp__colon">: </span><span class="xp__s-count">{{ g.count | escape }}</span></li>
+{%- endfor %}
+</ul></li>
+{%- else %}
+{%- assign v = s.count | remove: "," | times: 1 %}
+<li class="xp__stage"><span class="xp__s-label">{{ s.label | escape }}</span><span class="xp__colon">: </span><span class="xp__s-count">{{ s.count | escape }}</span><span class="xp__bar" aria-hidden="true" style="--pct: {{ v | times: 100.0 | divided_by: first | round: 2 }}%"></span></li>
+{%- endif %}
+{%- endfor %}
+</ol>
+{%- if d.caption %}
+<figcaption class="xp__figcap">{{ d.caption | escape }}</figcaption>
+{%- endif %}
+</figure>

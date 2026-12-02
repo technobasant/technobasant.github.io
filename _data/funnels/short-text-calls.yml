@@ -1,0 +1,22 @@
+# Funnel for _posts/2026-10-03-classify-distinct-strings-not-rows.md.
+# Every label and figure is the post's own wording or number; the line each comes
+# from is in the report that accompanied this file, not here, because a data file
+# that outlives the post should not point at line numbers.
+#
+# Authoring rules (see _includes/funnel.html):
+#   stages    in order, each with a label and a count. The first stage is the whole;
+#             every bar is its count as a share of the first stage's count.
+#   count     a string, written as the post writes it ("20,000"). It is shown as
+#             written, and its commas are removed to size the bar.
+#   split     optional, on the last stage only, in place of a count: a list of
+#             { label, count, tone } drawn as one stacked bar with a legend. tone is
+#             ok (the default), warn or danger. The segments should sum to the
+#             first stage's count, so the bar is full width.
+#   title     a short name; caption  optional, one line under the figure (left out
+#             here: the paragraph above already says it)
+title: "From 20,000 rows to 125 calls"
+stages:
+  - { label: "Rows", count: "20,000" }
+  - { label: "Distinct day-1 keys, raw bytes", count: "3,018" }
+  - { label: "Distinct day-1 keys, normalized", count: "1,537" }
+  - { label: "124 cluster calls plus that one", count: "125" }

@@ -3,7 +3,7 @@
 ---
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Explainer components: stepper, explorer, evidence callout, bar tables.
+// Explainer components: stepper, funnel, explorer, evidence callout, bar tables.
 //
 // A second stylesheet on purpose. site.css is held under its own gzip ceiling and
 // carries every page; this one is loaded only by pages that use a component
@@ -16,6 +16,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 @use "explain/base";
 @use "explain/stepper";
+@use "explain/funnel";
 @use "explain/explorer";
 @use "explain/evidence";
 @use "explain/bars";

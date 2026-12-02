@@ -1,0 +1,107 @@
+// Funnel: stages one under another, each a label, a count and a thin bar whose
+// width is the count as a share of the first stage. The last stage may be a split:
+// one stacked bar whose segments are sized by count, with the labels and counts in
+// a legend below it, so a narrow segment never has to hold text. No script.
+.xp.xp--funnel {
+  margin-block: var(--sp-6);
+}
+
+.xp--funnel {
+  .xp__stages {
+    display: grid;
+    gap: var(--sp-4);
+  }
+
+  .xp__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sp-1) var(--sp-3);
+    align-items: baseline;
+  }
+
+  .xp__s-label {
+    color: var(--ink-1);
+    overflow-wrap: anywhere;
+  }
+
+  .xp__s-count {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-1);
+  }
+
+  // The colon keeps "label: count" readable with no stylesheet; the layout
+  // already separates them.
+  .xp__colon {
+    display: none;
+  }
+
+  .xp__bar {
+    grid-column: 1 / -1;
+    inline-size: var(--pct);
+    min-inline-size: 2px;
+    block-size: 0.5rem;
+    background: var(--accent);
+    border-radius: var(--r-sm);
+  }
+
+  // Split: the segments share the bar in proportion to their counts (flex-grow is
+  // the count). A state is the border, the tint and, for danger, a dashed edge; ok is
+  // the neutral grey the stepper's ok node uses, so warn and danger stand out.
+  .xp__bar--split {
+    display: flex;
+    gap: 2px;
+    block-size: 1.25rem;
+    background: none;
+  }
+
+  .xp__seg,
+  .xp__key {
+    --tone: var(--line-control);
+  }
+
+  .xp__seg--warn,
+  .xp__key--warn {
+    --tone: var(--c-warn);
+  }
+
+  .xp__seg--danger,
+  .xp__key--danger {
+    --tone: var(--c-danger);
+  }
+
+  .xp__seg {
+    flex: 1 1 0;
+    min-inline-size: 2px;
+    background: color-mix(in oklab, var(--tone) 12%, var(--surface-1));
+    border: 1px solid var(--tone);
+    border-radius: var(--r-sm);
+  }
+
+  .xp__seg--danger {
+    border-style: dashed;
+  }
+
+  .xp__legend {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-4);
+  }
+
+  .xp__key {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  .xp__key::before {
+    content: "";
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    background: color-mix(in oklab, var(--tone) 12%, var(--surface-1));
+    border: 1px solid var(--tone);
+    border-radius: var(--r-sm);
+  }
+}
