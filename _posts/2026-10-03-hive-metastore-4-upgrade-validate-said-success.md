@@ -128,6 +128,8 @@ Done with metastore validation: [SUCCESS]
 
 The validator's own output lists what it checks: version, sequences, that the tables exist, locations, NULLs. Nothing in that list is "constraints and indexes match the reference". It answered its questions correctly. They were not the questions the upgrade was going to ask.
 
+{% include evidence.html id="hms-validate-vs-constraints" %}
+
 Restoring the constraints surfaced the drift those constraints would have prevented. Both items were found only by trying:
 
 - **2,415 orphan rows in `PARTITION_PARAMS`** pointing at partitions that no longer existed — leaked precisely because there was no foreign key to cascade the deletes.
@@ -155,6 +157,8 @@ HAVING count(*) > 1;
 {: data-file="metastore-readiness.sql" }
 
 Zero indexes is also a problem with no upgrade attached. Every partition lookup becomes a sequential scan. I think that contributes to the metastore socket timeouts seen on queries without a partition filter, but I have not isolated it, so it stays an inference.
+
+{% include stepper.html id="hms-clone-rehearsal" %}
 
 ## The window, measured rather than guessed
 

@@ -298,6 +298,8 @@ Polaris builds a session policy for the AssumeRole call. When it knows a region 
 **Why writes survived and reads did not.** Polaris adds the wildcard KMS statement only to read-only credentials. The CTAS asked for write access and never carried it; `loadTable` for a `SELECT` did. If you are debugging this, the tell is that `SHOW TABLES` works and `SELECT` does not.
 </div>
 
+{% include stepper.html id="polaris-vended-read-write" %}
+
 ## Step 5 — Prove the scoping, do not trust the label
 
 Polaris returns a `prefix` field with each vended credential. That is a label, not evidence. The only thing that settles it is taking the credential and trying to read something it should not reach.
@@ -349,6 +351,7 @@ Query timings, median of 7 server-side runs read from `system.runtime.queries`:
 | scan + aggregate over 1.5M rows | 238 ms | 183 ms |
 | one-month partition predicate | 615 ms | **88 ms** |
 | non-partition predicate | 595 ms | 202 ms |
+{: .bars data-bars="tpch generator,Iceberg on MinIO" data-bars-scale="shared"}
 
 `tpch` is a generator, not a storage format, and never touches the network — it is a floor rather than a fair "before". The 7× gap on the partition predicate is pruning: Iceberg reads one manifest entry while tpch regenerates all 1.5 million rows.
 

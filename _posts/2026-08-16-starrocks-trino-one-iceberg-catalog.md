@@ -144,6 +144,8 @@ This is the result that justifies the architecture. The authorisation boundary b
 **Check this on your own store rather than assuming it.** Vending depends on the object store exposing STS and on the engine implementing the delegation header. Part one showed both failing against MinIO in different ways. The five-minute test is the one above: define a catalog with no keys in it and see whether a read succeeds.
 </div>
 
+{% include stepper.html id="starrocks-keyless-read" %}
+
 ## Step 4 — Measure both, fairly
 
 Same query, same table, same catalog:
@@ -167,6 +169,7 @@ grep 'orders_enriched' /data/deploy/starrocks/fe/log/fe.audit.log \
 | --- | --- |
 | Trino 483 | 99 ms |
 | StarRocks 4.1.4 | **34 ms** |
+{: .bars data-bars="server-side median"}
 
 <div class="callout callout--gotcha" markdown="1">
 **This is a narrow test and the number should be read narrowly.** One aggregate over one month partition — about 19,000 rows, since 1.5 million TPC-H orders spread across 80 monthly partitions — on a single host. That is close to the shape StarRocks' vectorised MPP engine is built for, and it says nothing about the cases Trino is usually chosen for: federating across catalogs, joining a lakehouse table to a Postgres table, or long multi-table joins where the cost model matters more than the scan.

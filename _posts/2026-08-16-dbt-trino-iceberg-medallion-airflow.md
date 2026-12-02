@@ -180,6 +180,7 @@ The cost of getting it wrong, on the same rows and the same predicate:
 | --- | --- | --- | --- |
 | `partitioning` at config level (ignored) | 2 | — (unpartitioned) | 131 ms |
 | `properties = {"partitioning": …}` | 80 | 80 | 99 ms |
+{: .bars data-bars="median query"}
 
 <div class="callout callout--gotcha" markdown="1">
 **`--` comments are a compilation error inside `config()`.** That block is a Jinja expression, not SQL. A `-- like this` line inside it produces `invalid syntax for function call expression`, pointing at the `config(` line rather than the comment. Use `{# … #}` outside the call.
@@ -239,6 +240,8 @@ ORDER BY committed_at;
 ```
 
 dbt reported `MERGE (25_000 rows) in 2.66s`. The commit added **one data file out of eighty-one** and deleted none. That is the claim, verified from the table's own metadata rather than from the tool's summary line.
+
+{% include evidence.html id="dbt-merge-one-file" %}
 
 <div class="callout callout--gotcha" markdown="1">
 **Note the operation is `append`, not `overwrite`.** Every incoming key was new, so Iceberg degraded the MERGE to an append — it had nothing to rewrite. A MERGE that genuinely matches existing rows shows a non-null `deleted-data-files`, because Iceberg rewrites the files containing the matched rows. If you are testing MERGE behaviour, feed it keys that already exist, or you will measure the wrong thing and conclude MERGE is free.

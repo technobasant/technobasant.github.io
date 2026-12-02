@@ -1,0 +1,17 @@
+# Evidence callout for _posts/2026-10-03-hive-metastore-4-upgrade-validate-said-success.md,
+# "What the clone found". Every figure and label is the post's own: the comparison block
+# (constraints 0 against 133, explicit indexes 0 against 48), the schematool -validate
+# output (five [SUCCESS] checks), the upgrade failing in its second script, and the
+# "Boundary" callout ("Nothing ran against production").
+# Authoring rules: see slot-gap-resnapshot.yml and _includes/evidence.html.
+label: "What schematool -validate reported, and what the clone held"
+metrics:
+  - value: "Five"
+    label: "[SUCCESS] checks from schematool -validate, on a database whose upgrade then failed in its second script"
+    tone: warn
+  - value: "0"
+    label: "constraints, and 0 explicit indexes, on the live metastore"
+    tone: danger
+  - value: "133"
+    label: "constraints, and 48 explicit indexes, on a fresh initSchema 3.1.0"
+method: "The second rehearsal ran on a snapshot of the live staging metastore, restored into a new instance; the source was checked before and after and never touched. Nothing ran against production."

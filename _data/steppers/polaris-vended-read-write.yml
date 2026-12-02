@@ -1,0 +1,98 @@
+# Mechanism stepper for _posts/2026-08-16-trino-iceberg-polaris-lakehouse-spine.md.
+# Every caption, label and figure is the post's own wording or number, from
+# "The KMS statement that breaks the session policy" (1.5 million rows, 84 objects, the
+# Polaris error text, the "Why writes survived and reads did not" callout) and
+# "Step 5 - Prove the scoping, do not trust the label" (own prefix ALLOW 84 objects,
+# sibling bronze.customers and the whole warehouse bucket DENY AccessDenied).
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Why the write worked and every read failed"
+caption: "Trino, Polaris 1.7.0 and MinIO, the bronze.orders table."
+nodes:
+  - { id: trino, label: "Trino", sub: "no S3 credential" }
+  - { id: polaris, label: "Polaris", sub: "authorisation boundary" }
+  - { id: minio, label: "MinIO", sub: "STS and objects" }
+edges:
+  - { from: trino, to: polaris }
+  - { from: polaris, to: minio }
+counters:
+  - { id: asked, label: "Credential asked for" }
+  - { id: kms, label: "Wildcard KMS statement" }
+  - { id: result, label: "Result" }
+  - { id: own, label: "Own prefix" }
+  - { id: sibling, label: "Sibling bronze.customers" }
+  - { id: bucket, label: "Whole warehouse bucket" }
+scenarios:
+  - label: "Write: CREATE TABLE AS SELECT"
+    tab: "Write"
+    setting: "A placeholder roleArn, from which Polaris parses an AWS account id"
+    steps:
+      - caption: "Trino authenticates to Polaris as an OAuth2 principal; Polaris does the rest."
+        active: [trino, polaris]
+        nodes:
+          trino: { state: ok, text: "OAuth2 principal" }
+      - caption: "The CTAS asks for write access. Polaris builds a session policy for the AssumeRole call, and adds the wildcard KMS statement only to read-only credentials."
+        active: [polaris, minio]
+        nodes:
+          polaris: { state: ok, text: "write credential" }
+        counters:
+          asked: "write access"
+          kms: "not added"
+      - caption: "CREATE TABLE AS SELECT succeeded: 1.5 million rows, 84 objects in the bucket."
+        active: [trino, polaris, minio]
+        nodes:
+          minio: { state: ok, text: "84 objects" }
+        counters:
+          result: "1.5 million rows written"
+  - label: "Read: SELECT"
+    tab: "Read"
+    setting: "The same placeholder roleArn; the credential is read-only"
+    steps:
+      - caption: "loadTable for a SELECT carries a read-only credential."
+        active: [trino, polaris]
+        counters:
+          asked: "read-only"
+      - caption: "Polaris knows a region and an AWS account id, parsed from the placeholder roleArn, and the credential is read-only. It adds a wildcard KMS statement for every key in that account."
+        active: [polaris]
+        nodes:
+          polaris: { state: warn, text: "adds KMS statement" }
+        counters:
+          kms: "every key in that account"
+      - caption: "MinIO's policy engine does not understand KMS ARNs and rejects the whole request: invalid resource 'arn:aws:kms:us-east-1:123456789012:key/*' (Service: Sts, Status Code: 400)."
+        active: [polaris, minio]
+        nodes:
+          minio: { state: danger, text: "rejects" }
+      - caption: "Every SELECT failed with Failed to load table: orders in bronze namespace. That message mentions neither KMS, nor STS, nor Polaris. The tell is that SHOW TABLES works and SELECT does not."
+        active: [trino, polaris]
+        nodes:
+          trino: { state: danger, text: "load failed" }
+        counters:
+          result: "every SELECT failed"
+  - label: "Read with the KMS statement removed"
+    tab: "Fixed"
+    setting: "kmsUnavailable: true on the catalog, which is what this lab uses"
+    steps:
+      - caption: "Leaving roleArn out stops the statement being added; so does kmsUnavailable: true on the catalog, which is what this lab uses."
+        active: [polaris]
+        nodes:
+          polaris: { state: ok, text: "no KMS statement" }
+        counters:
+          kms: "not added"
+      - caption: "Polaris returns a prefix field with each vended credential. That is a label, not evidence. The only thing that settles it is taking the credential and trying to read something it should not reach."
+        active: [polaris, minio]
+        nodes:
+          polaris: { state: ok, text: "credential for bronze.orders" }
+      - caption: "Using only that credential, its own prefix is ALLOW, 84 objects."
+        active: [minio]
+        nodes:
+          minio: { state: ok, text: "84 objects" }
+        counters:
+          own: "ALLOW, 84 objects"
+      - caption: "The sibling table bronze.customers and the whole warehouse bucket are both DENY, AccessDenied."
+        active: [minio]
+        nodes:
+          minio: { state: ok, text: "AccessDenied" }
+        counters:
+          sibling: "DENY, AccessDenied"
+          bucket: "DENY, AccessDenied"
+      - caption: "Alongside the keys, Polaris returns s3.session-token and s3.session-token-expires-at-ms. The credential is short-lived as well as narrow."
+        active: [polaris]

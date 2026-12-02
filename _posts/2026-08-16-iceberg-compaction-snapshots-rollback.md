@@ -160,6 +160,8 @@ The speed is the point, and it is worth understanding why. No data moved. The de
 **Verify.** Row count matches the pre-incident total exactly, and `$snapshots` shows the rollback as the current snapshot.
 {: .verify}
 
+{% include stepper.html id="iceberg-rollback-window" %}
+
 ## Step 5 — Where the safety net ends
 
 The files survived the `DELETE` because a snapshot still referenced them. So the obvious question is what happens when that snapshot goes away.

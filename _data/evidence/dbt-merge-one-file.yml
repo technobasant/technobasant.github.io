@@ -1,0 +1,16 @@
+# Evidence callout for _posts/2026-08-16-dbt-trino-iceberg-medallion-airflow.md,
+# "Step 5 - Prove the MERGE touched one file". Every figure and label is the post's own:
+# the $snapshots output (append 80 then append 1, total 81), "dbt reported MERGE (25_000
+# rows) in 2.66s", "The commit added one data file out of eighty-one and deleted none",
+# and the callout "Note the operation is append, not overwrite".
+# Authoring rules: see slot-gap-resnapshot.yml and _includes/evidence.html.
+label: "What the incremental run did to the table, read from the snapshot metadata"
+metrics:
+  - value: "1 of 81"
+    label: "data files added by the incremental run; it deleted none"
+  - value: "25,000"
+    label: "rows added in that commit; dbt reported MERGE (25_000 rows) in 2.66s"
+  - value: "append"
+    label: "the operation Iceberg recorded for what dbt called MERGE; every incoming key was new"
+    tone: warn
+method: "Baseline after a full refresh, then 25,000 new rows landed in bronze, then an incremental run; read from the orders_enriched$snapshots metadata table, not from dbt's own output."

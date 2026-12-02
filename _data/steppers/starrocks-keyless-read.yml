@@ -1,0 +1,62 @@
+# Mechanism stepper for _posts/2026-08-16-starrocks-trino-one-iceberg-catalog.md.
+# Every caption, label and figure is the post's own wording or number, from
+# "Step 2 - One catalog definition, no table definitions" (the namespaces listed, 1645100),
+# "Step 3 - Does the second engine reintroduce standing keys?" (the 1,645,100 rows, the
+# OAuth2 principal, session token, "use it, discard it", and the "Check this on your own
+# store" callout) and the Failure modes row "Reads fail with no S3 keys set".
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "What a second engine needs from the catalog"
+caption: "StarRocks 4.1.4 attached to the same Polaris REST catalog and the same Iceberg tables as Trino."
+nodes:
+  - { id: polaris, label: "Polaris", sub: "REST catalog" }
+  - { id: starrocks, label: "StarRocks", sub: "4.1.4, second engine" }
+  - { id: minio, label: "MinIO", sub: "object store" }
+edges:
+  - { from: starrocks, to: polaris }
+  - { from: starrocks, to: minio }
+counters:
+  - { id: keys, label: "aws.s3.access_key and aws.s3.secret_key" }
+  - { id: rows, label: "Rows read from orders_enriched" }
+scenarios:
+  - label: "A catalog with no S3 keys in it"
+    tab: "Keyless"
+    setting: "vended-credentials-enabled, and no aws.s3.access_key or aws.s3.secret_key at all"
+    steps:
+      - caption: "One CREATE EXTERNAL CATALOG statement. No table DDL, no schema mirroring, no sync job."
+        active: [starrocks]
+        nodes:
+          starrocks: { state: ok, text: "catalog defined" }
+        counters:
+          keys: "none"
+      - caption: "SHOW DATABASES FROM lakehouse lists every namespace Trino created, immediately, including silver_gold and silver_silver. The catalog is shared, so mistakes are shared too."
+        active: [starrocks, polaris]
+        nodes:
+          polaris: { state: warn, text: "shared namespaces" }
+      - caption: "StarRocks authenticates as an OAuth2 principal and receives a session token scoped to the table's prefix."
+        active: [starrocks, polaris]
+        nodes:
+          polaris: { state: ok, text: "session token" }
+      - caption: "It uses the token against the object store, then discards it."
+        active: [starrocks, minio]
+        nodes:
+          minio: { state: ok, text: "read" }
+      - caption: "It does not fail. 1,645,100 rows, and Trino reports the same number for the same table. The authorisation boundary is engine independent."
+        active: [polaris, starrocks, minio]
+        counters:
+          rows: "1,645,100"
+  - label: "An engine or store that cannot vend"
+    tab: "Without vending"
+    setting: "Vending depends on the object store exposing STS and on the engine implementing the delegation header"
+    steps:
+      - caption: "Define a catalog with no keys in it."
+        active: [starrocks]
+        counters:
+          keys: "none"
+      - caption: "Reads fail with no S3 keys set. The engine or the store lacks vending support."
+        active: [starrocks, minio]
+        nodes:
+          starrocks: { state: danger, text: "read fails" }
+        counters:
+          rows: "the read fails"
+      - caption: "The five-minute test: define a catalog with no keys in it and see whether a read succeeds. Check it on your own store rather than assuming it."
+        active: [starrocks]

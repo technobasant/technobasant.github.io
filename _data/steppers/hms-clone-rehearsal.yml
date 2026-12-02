@@ -1,0 +1,89 @@
+# Mechanism stepper for _posts/2026-10-03-hive-metastore-4-upgrade-validate-said-success.md.
+# Every caption, label and figure is the post's own wording or number, from
+# "What the clone found" (constraints 0 against 133, the upgrade script output, the five
+# [SUCCESS] checks, 2,415 orphan rows, one table name registered twice, 133 of 133) and
+# "The window, measured rather than guessed" (115 s, seven scripts, 59.3 s, 46 s, about
+# four minutes of write stop).
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "Why the upgrade died after its first script"
+caption: "A restored clone of the live staging metastore, schema 3.1.0 to 4.2.0; the source was never touched."
+nodes:
+  - { id: validate, label: "schematool -validate" }
+  - { id: clone, label: "Restored clone", sub: "staging metastore" }
+  - { id: upgrade, label: "schematool -upgradeSchema" }
+edges:
+  - { from: validate, to: clone }
+  - { from: upgrade, to: clone }
+counters:
+  - { id: cons, label: "Constraints" }
+  - { id: checks, label: "Validate" }
+  - { id: version, label: "Schema version" }
+  - { id: result, label: "Upgrade" }
+scenarios:
+  - label: "The clone as restored"
+    tab: "As restored"
+    setting: "0 constraints and 0 explicit indexes, against 133 and 48 on a fresh initSchema 3.1.0"
+    steps:
+      - caption: "Compared with a freshly initialised schema at the same version: no primary keys, no foreign keys, no unique constraints, no indexes. The upgrade scripts alter and drop constraints by name, so they assume the reference schema is there."
+        active: [clone]
+        nodes:
+          clone: { state: warn, text: "no constraints" }
+        counters:
+          cons: "0, against 133 on a fresh schema"
+          version: "3.1.0"
+      - caption: "The validator checks version, sequences, that the tables exist, locations, NULLs. Nothing in that list is constraints and indexes match the reference."
+        active: [validate, clone]
+        nodes:
+          validate: { state: ok, text: "SUCCESS" }
+        counters:
+          checks: "five [SUCCESS]"
+      - caption: "upgrade-3.1.0-to-3.2.0.postgres.sql: Completed. The first script has committed, so the database now says 3.2.0."
+        active: [upgrade, clone]
+        nodes:
+          upgrade: { state: ok, text: "Completed" }
+        counters:
+          version: "3.2.0"
+      - caption: "upgrade-3.2.0-to-4.0.0-alpha-1.postgres.sql: constraint \"UNIQUE_WM_RESOURCEPLAN\" of relation \"WM_RESOURCEPLAN\" does not exist. Upgrade FAILED! Metastore state would be inconsistent !!"
+        active: [upgrade, clone]
+        nodes:
+          upgrade: { state: danger, text: "FAILED" }
+        counters:
+          result: "failed in the second script"
+      - caption: "A version neither the old server nor the new one was built to run against. In production that is a metastore outage with a snapshot restore as its only exit."
+        active: [clone]
+        nodes:
+          clone: { state: danger, text: "3.2.0, half-migrated" }
+  - label: "After the constraints are restored"
+    tab: "After cleanup"
+    setting: "Restoring the constraints surfaced the drift they would have prevented"
+    steps:
+      - caption: "2,415 orphan rows in PARTITION_PARAMS pointing at partitions that no longer existed, and one table name registered twice, both empty. The UNIQUETABLE constraint cannot be created until one goes."
+        active: [clone]
+        nodes:
+          clone: { state: warn, text: "drift found" }
+        counters:
+          cons: "0"
+      - caption: "A sweep of ten other child tables found zero orphans and no duplicate IDs. After cleanup the clone matched the reference exactly, 133 of 133."
+        active: [clone]
+        nodes:
+          clone: { state: ok, text: "133 of 133" }
+        counters:
+          cons: "133 of 133"
+          version: "3.1.0"
+      - caption: "The migration ran clean: seven scripts, not the six the 4.1 plan expected, because 4.2 adds one. 115 seconds of wall clock."
+        active: [upgrade, clone]
+        nodes:
+          upgrade: { state: ok, text: "seven scripts" }
+        counters:
+          version: "4.2.0"
+          result: "115 s wall clock"
+      - caption: "One script dominates: upgrade-4.0.0-alpha-1-to-4.0.0-alpha-2 took 59.3 s. Its 59.3 seconds is not explained by its SQL, and I have not isolated the cause."
+        active: [upgrade]
+        nodes:
+          upgrade: { state: warn, text: "59.3 s" }
+      - caption: "-info and -validate took 46 s. About four minutes of write stop, plus pod drain."
+        active: [validate, clone]
+        nodes:
+          validate: { state: ok, text: "46 s" }
+        counters:
+          result: "about four minutes of write stop"
