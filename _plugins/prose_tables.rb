@@ -100,6 +100,9 @@ module ProseTables
   end
 
   def decorate(table)
+    # A blank corner cell (`| |` or `&nbsp;` over a row-label column) heads
+    # nothing, so it is a td, not an empty th that assistive technology announces.
+    table.css("thead th").each { |th| th.name = "td" if squish(th).empty? }
     table["role"] = "table"
     table.css("thead, tbody, tfoot").each { |n| n["role"] = "rowgroup" }
     table.css("tr").each { |n| n["role"] = "row" }
