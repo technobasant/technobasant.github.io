@@ -5,6 +5,48 @@
     gap: var(--sp-4) var(--sp-5);
   }
 
+  // The controls sit under the result they change.
+  .xp__out + .xp__fields {
+    margin-block-start: var(--sp-5);
+    padding-block-start: var(--sp-4);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .xp__more {
+    grid-column: 1 / -1;
+  }
+
+  .xp__more summary {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    gap: var(--sp-2);
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+
+  // display:flex drops the browser's disclosure triangle, so draw a chevron that
+  // turns when the section is open.
+  .xp__more summary::before {
+    content: "";
+    flex: none;
+    width: 0.45em;
+    height: 0.45em;
+    border: solid currentcolor;
+    border-width: 0 2px 2px 0;
+    rotate: -45deg;
+    margin-inline: 0.15em 0.1em;
+  }
+
+  .xp__more[open] summary::before {
+    rotate: 45deg;
+  }
+
+  .xp__more[open] summary {
+    margin-block-end: var(--sp-2);
+  }
+
   .xp__field {
     display: grid;
     gap: var(--sp-2);
@@ -58,9 +100,7 @@
 
   // ── Results ────────────────────────────────────────────────────────────────
   .xp__out {
-    margin-block-start: var(--sp-5);
-    padding-block-start: var(--sp-4);
-    border-block-start: 1px solid var(--line);
+    min-width: 0;
   }
 
   .xp__key {
@@ -73,13 +113,42 @@
     color: var(--ink-2);
   }
 
-  .xp__key i {
+  .xp__keymark {
     display: inline-block;
     width: 2px;
     height: 1em;
     margin-inline-end: var(--sp-2);
     vertical-align: -0.15em;
     background: var(--ink-1);
+  }
+
+  // Two swatches say what a solid and a light bar mean.
+  .xp__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-4);
+  }
+
+  .xp__legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  .xp__sw {
+    display: inline-block;
+    width: 0.875rem;
+    height: 0.625rem;
+    background: color-mix(in oklab, var(--accent) 45%, transparent);
+    border-radius: var(--r-sm);
+  }
+
+  .xp__sw--on {
+    background: var(--accent);
+  }
+
+  .xp__nb {
+    white-space: nowrap;
   }
 
   .xp__row {
@@ -155,6 +224,11 @@
     td {
       vertical-align: baseline;
     }
+
+    .num {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
   }
 }
 
@@ -180,6 +254,12 @@
 
     .xp__ro {
       grid-area: v;
+    }
+
+    // The label sits directly above the track here, so the rate line overhangs
+    // less and stays clear of the price under the name.
+    .xp__mark {
+      inset-block: -0.2rem;
     }
   }
 }

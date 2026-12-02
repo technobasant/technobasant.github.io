@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { FORMULAS, fmt, money } = createRequire(import.meta.url)(join(root, "assets/js/explain.js"));
+const { FORMULAS, fmt, money, usd } = createRequire(import.meta.url)(join(root, "assets/js/explain.js"));
 const data = JSON.parse(
   execFileSync(
     "ruby",
@@ -47,6 +47,11 @@ const cost = FORMULAS[data.formula](defaults, data.rows).map((x) => money(x.cost
 assert.deepEqual(cost, ["0.0095", "0.0048", "0.0036", "0.0005"]);
 console.log("ok  cost of one answer: " + cost.map((c) => "$" + c).join(", "));
 
+// The verdict shows prices to cents; the arithmetic above kept the full price.
+assert.equal(usd(1.861), "$1.86");
+assert.equal(usd(0.8048), "$0.80");
+console.log("ok  verdict prices to cents: " + usd(1.861) + ", " + usd(0.8048) + " (formula still uses 1.861 and 0.8048)");
+
 // Static render against the formula.
 const page = join(process.argv[2] || join(root, "_site"), "writing/ai-answer-cost-and-self-hosting/index.html");
 if (existsSync(page)) {
@@ -62,6 +67,7 @@ if (existsSync(page)) {
   const verdict = html.match(/<p class="xp__verdict">([^<]+)<\/p>/)[1];
   const beaten = data.rows.filter((_, i) => defaults.rate > res[i].value).flatMap((r) => r.names);
   assert.ok(beaten.every((n) => verdict.includes(n)), verdict);
+  assert.ok(verdict.includes(usd(defaults.price) + " an hour"), `static verdict shows ${usd(defaults.price)}: ${verdict}`);
   console.log(`ok  static table matches the formula (${rows.length} rows)`);
   console.log("    " + verdict);
 } else {
