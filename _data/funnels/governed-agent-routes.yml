@@ -4,11 +4,10 @@
 # top of the page: "54 questions ... three routes ... 9 honest fallbacks"); see
 # short-text-calls.yml for the authoring rules.
 title: "One live run of 54 questions"
-caption: "Three of the 37 published automatically were wrong, and three of the eight held for review."
 stages:
   - { label: "Questions", count: "54" }
   - label: "Findings by route"
     split:
-      - { label: "Published automatically", count: "37", tone: ok }
+      - { label: "Published automatically", count: "37", tone: accent }
       - { label: "Held for review", count: "8", tone: warn }
       - { label: "Honest fallbacks", count: "9", tone: ok }

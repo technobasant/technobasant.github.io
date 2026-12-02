@@ -50,10 +50,10 @@
     overflow-wrap: anywhere;
   }
 
-  // The chosen part: the accent border at double weight and a tinted fill, so it
-  // reads without colour alone.
+  // The chosen part: the accent border at double weight and a fill strong enough to
+  // stand apart from the gold lane it sits in, so it reads without colour alone.
   .xp__node[aria-pressed="true"] {
-    background: color-mix(in oklab, var(--accent) 12%, var(--surface-1));
+    background: color-mix(in oklab, var(--accent) 28%, var(--surface-1));
     border-color: var(--accent);
     box-shadow: inset 0 0 0 1px var(--accent);
   }

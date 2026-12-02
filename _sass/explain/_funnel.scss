@@ -46,8 +46,10 @@
   }
 
   // Split: the segments share the bar in proportion to their counts (flex-grow is
-  // the count). A state is the border, the tint and, for danger, a dashed edge; ok is
-  // the neutral grey the stepper's ok node uses, so warn and danger stand out.
+  // the count). A state is the border, the fill and, for danger, a dashed edge; ok is
+  // the neutral grey the stepper's ok node uses, accent the site's gold (the route the
+  // figure is about), so warn and danger stand out. The fill is strong enough that two
+  // neighbouring segments never read as empty outlines.
   .xp__bar--split {
     display: flex;
     gap: 2px;
@@ -58,6 +60,11 @@
   .xp__seg,
   .xp__key {
     --tone: var(--line-control);
+  }
+
+  .xp__seg--accent,
+  .xp__key--accent {
+    --tone: var(--accent);
   }
 
   .xp__seg--warn,
@@ -73,7 +80,7 @@
   .xp__seg {
     flex: 1 1 0;
     min-inline-size: 2px;
-    background: color-mix(in oklab, var(--tone) 12%, var(--surface-1));
+    background: color-mix(in oklab, var(--tone) 45%, var(--surface-1));
     border: 1px solid var(--tone);
     border-radius: var(--r-sm);
   }
