@@ -114,6 +114,7 @@ The layout decides what a query for one day has to open. In the year partitioned
 - Repartition by the partition column before `partitionBy`, or cap files per partition explicitly.
 - Count files per partition after the first real run, not only rows.
 - Partition by the column queries filter on, and check a one-day query's plan for partition filters.
+{: .checklist }
 
 ## Check your own system
 
@@ -148,13 +149,6 @@ per_day.agg(
 ).show()
 ```
 {: data-file="checks/partition_layout.py" }
-
-- `spark.sql.sources.partitionOverwriteMode` is `dynamic` in the job's own configuration, or the write goes through a table format that names what an overwrite replaces.
-- A one-day re-run in a test environment leaves every other partition in place.
-- Rows are repartitioned by the partition column before `partitionBy`, or files per partition are capped explicitly.
-- Files per partition are counted after the first real run, not only rows.
-- The partition column is the one queries filter on, and a one-day query's plan shows partition filters.
-{: .checklist }
 
 ## Frequently asked questions
 

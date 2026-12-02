@@ -133,6 +133,7 @@ The difference from plain Parquet is that the mistake was recoverable: the overw
 - If corrections can arrive under the same name, set `cloudFiles.allowOverwrites` and follow it with a `MERGE`.
 - Count rows per source file against the producer's manifest, so a truncated file is noticed before its correction is due.
 - Re-run a day of a Delta table with `REPLACE WHERE` or `REPLACE USING`, never `INSERT OVERWRITE`, and know how far back `RESTORE` can go.
+{: .checklist }
 
 ## Check your own system
 
@@ -159,12 +160,6 @@ SELECT count(*) AS rows_loaded,
 FROM main.bronze.events;
 ```
 {: data-file="checks/duplicate_rows.sql" }
-
-- Every producer has agreed in writing that files are immutable and a correction is a new file with a new name.
-- The table is keyed by the record's id and loaded with a `MERGE` on that key, so a duplicate file costs nothing.
-- Where corrections can arrive under the same name, `cloudFiles.allowOverwrites` is set and followed by a `MERGE`.
-- Rows per source file are counted against the producer's manifest, so a truncated file is noticed before its correction is due.
-{: .checklist }
 
 ## Frequently asked questions
 

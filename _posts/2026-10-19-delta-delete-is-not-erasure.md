@@ -101,6 +101,7 @@ At the default retention that finishes within 15 days of a request (up to 7 to t
 - Prove each erasure with a refused time-travel query, and keep the proof.
 - Set `delta.deletedFileRetentionDuration` from the erasure deadline and the restore window together, and write down the trade.
 - Never disable the retention safety check to make erasure faster; shorten the table's retention instead.
+{: .checklist }
 
 ## Check your own system
 
@@ -122,13 +123,6 @@ DESCRIBE HISTORY my_catalog.my_schema.events;
 SELECT count(*) FROM my_catalog.my_schema.events VERSION AS OF 0 WHERE user_id = 7;
 ```
 {: data-file="checks/erasure_proof.sql" }
-
-- Every table and file location that holds personal data is listed, including raw landings and exports.
-- The erasure job deletes by key, runs `REORG TABLE … APPLY (PURGE)`, and runs `VACUUM` once the retention has passed.
-- Each erasure is proven by a refused time-travel query to the version before the delete, and the proof is kept with the request.
-- `delta.deletedFileRetentionDuration` is set from the erasure deadline and the restore window together, and the trade is written down.
-- The retention safety check is never disabled to make erasure faster; the table's retention is shortened instead.
-{: .checklist }
 
 ## Frequently asked questions
 

@@ -122,6 +122,7 @@ For the company in the reference architecture, the recommendation was the third,
 - If you turn on `hot_standby_feedback`, watch dead rows and table size on the primary's most-updated tables, and know your longest report.
 - Do not give the product's own reads and long reports the same replica; a replica for reports alone can afford a long delay.
 - Plan the move: reports that grow with the business need a store built for them.
+{: .checklist }
 
 ## Check your own system
 
@@ -156,13 +157,6 @@ ORDER BY n_dead_tup DESC
 LIMIT 5;
 ```
 {: data-file="checks/primary_side.sql" }
-
-- The longest report is timed, and none runs near or above `max_standby_streaming_delay`.
-- Cancellations are counted from `pg_stat_database_conflicts` on the replica and from SQLSTATE 40001 in the BI tool's logs.
-- Replay lag is watched while reports run, not only on average.
-- With `hot_standby_feedback` on, dead rows and table size on the primary's most-updated tables are watched, and the longest report is known.
-- The product's own reads and long reports do not share a replica.
-{: .checklist }
 
 ## Frequently asked questions
 

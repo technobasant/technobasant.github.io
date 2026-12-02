@@ -135,6 +135,7 @@ Writing the harness exposed one difference worth knowing. The date passed to `da
 - Test the window: assert that a run's `data_interval_end - data_interval_start` is what the load assumes.
 - Fail fast on a missing file instead of retrying it, and re-run the day when the file lands.
 - Before trusting a backfill, run it in an order you did not plan for, and count what arrived against what loaded.
+{: .checklist }
 
 ## Check your own system
 
@@ -152,13 +153,6 @@ for dag_id in saas_daily; do
 done
 ```
 {: data-file="checks/data_interval.sh" }
-
-- The DAG names its timetable, `CronDataIntervalTimetable("0 0 * * *", timezone="UTC")`, instead of passing the `"@daily"` string.
-- A test asserts that a run's `data_interval_end - data_interval_start` is what the load assumes.
-- The load picks its batch by the run's data interval, not by a high-water mark in the target table.
-- A re-run replaces its own day: delete and insert by partition, or merge on a key.
-- A backfill has been run in an order nobody planned, with what arrived counted against what loaded.
-{: .checklist }
 
 ## Frequently asked questions
 

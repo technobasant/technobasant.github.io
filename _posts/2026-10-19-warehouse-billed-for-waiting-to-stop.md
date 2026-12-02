@@ -110,6 +110,7 @@ The last row is the one that changed the design. The company's stage-3 assistant
 - Find what keeps it awake: dashboard auto-refresh, monitoring queries, a service polling it.
 - Keep anything that must answer at any hour, a product page or an assistant, off the warehouse.
 - Each month, compare `system.billing.usage` with uptime from `system.compute.warehouse_events`; they should agree to the size's rate.
+{: .checklist }
 
 ## Check your own system
 
@@ -179,13 +180,6 @@ LIMIT 20;
 databricks warehouses list -o json | jq '.[] | {name, cluster_size, auto_stop_mins}'
 ```
 {: data-file="checks/auto_stop.sh" }
-
-- The warehouse is priced by hours awake: wakes a day, times work plus the auto-stop period, times the size's DBU rate and the region's price.
-- Auto-stop is set on purpose, knowing that every separate session pays for one full tail.
-- Scheduled jobs are batched so the warehouse wakes once for them, not once per job.
-- Whatever keeps it awake is found and moved: dashboard auto-refresh, monitoring queries, a service polling it.
-- Anything that must answer at any hour is kept off the warehouse.
-{: .checklist }
 
 ## Frequently asked questions
 

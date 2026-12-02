@@ -212,13 +212,6 @@ for field in sys.argv[2:]:
 ```
 {: data-file="checks/probes.py" }
 
-- The compatibility mode of each dataset is written down, with the protected party named: history for BACKWARD, consumers for FORWARD.
-- Every proposed change is checked in both directions, and a witness document is kept with any breaking verdict.
-- For each field a change adds or removes, probes set it to every JSON type and drop it; a run with no witness is counted as evidence only.
-- Keywords the checker cannot reason about (`$ref`, `oneOf`, `anyOf`, `patternProperties`, `multipleOf`, regular expressions) report as breaking in both directions.
-- Every dataset in the check has an owner and registered consumers to ask, and a breaking verdict becomes a question to them, not a block.
-{: .checklist }
-
 ## Frequently asked questions
 
 ### Is removing an optional field from a JSON Schema contract a breaking change?
