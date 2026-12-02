@@ -109,6 +109,7 @@
 .interior-hero__content {
   min-width: 0;
   align-self: end;
+  overflow-wrap: anywhere;
 }
 
 .interior-hero--index .interior-hero__content,
@@ -352,7 +353,8 @@
   align-items: center;
   gap: 0.5ch;
   font-family: var(--font-mono);
-  font-size: 0.92em;
+  // 0.92em of the 13px meta line is 11.96px at 320; never below 12.8px.
+  font-size: max(0.92em, 0.8rem);
   letter-spacing: var(--ls-label);
   text-transform: uppercase;
   color: var(--ink-3);
@@ -1428,7 +1430,9 @@
   }
 
   .interior-hero__inner {
-    grid-template-columns: 1fr;
+    // minmax(0, …): a bare 1fr is minmax(auto, 1fr), so one long unbreakable
+    // word in the title would widen the track past the viewport.
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-4);
     padding-block: clamp(1.25rem, 5vw, 2rem);
   }

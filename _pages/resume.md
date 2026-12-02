@@ -16,7 +16,7 @@ redirect_from:
 
 <p class="page-actions"><a class="btn btn--primary" href="{{ '/assets/basant-bhattarai-resume.pdf' | relative_url }}">Download the PDF</a> <a class="btn btn--ghost" href="{{ '/work/' | relative_url }}">Read the case studies</a> <a class="btn btn--link" href="{{ '/hire/#hire-form' | relative_url }}">Send a briefing</a></p>
 
-<div class="resume-proof" aria-label="Selected professional outcomes">
+<div class="resume-proof" role="group" aria-label="Selected professional outcomes">
   {% assign proof_keys = "professional_daily_processing,professional_event_volume,professional_uptime,professional_cost_reduction" | split: "," %}
   {% for key in proof_keys %}
     {% assign proof = site.data.metrics[key] %}

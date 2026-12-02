@@ -260,6 +260,8 @@
   text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+  // A bare URL or file path is one unbreakable word; let it wrap in the column.
+  overflow-wrap: anywhere;
   transition: color var(--dur-1) var(--ease-standard),
     text-decoration-color var(--dur-1) var(--ease-standard);
 }

@@ -28,10 +28,15 @@
   font-size: var(--step--1);
 }
 
-// ── Filename header ──────────────────────────────────────────────────────────
-.highlighter-rouge[data-file]::before {
+// ── Top bar ──────────────────────────────────────────────────────────────────
+// Every block carries the same slim bar once JS has put the Copy button in it
+// (`.js` is set in <head>, so the space is reserved before first paint and
+// nothing shifts). It shows the filename, or the language when there is none.
+.highlighter-rouge[data-file]::before,
+.js .highlighter-rouge::before {
   content: attr(data-file);
   display: block;
+  min-height: 3.2rem;
   padding: var(--sp-4) var(--code-pad);
   // Leave room for the copy button and the language label.
   padding-inline-end: 9rem;
@@ -46,6 +51,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.js .highlighter-rouge[data-lang]:not([data-file])::before {
+  content: attr(data-lang);
 }
 
 .highlighter-rouge .highlight {
@@ -72,11 +81,6 @@ pre.highlight {
   tab-size: 2;
   -moz-tab-size: 2;
   color: var(--sx-fg);
-}
-
-// When there is no filename header, the tools float over the first line.
-.highlighter-rouge:not([data-file]) pre {
-  padding-block-start: calc(var(--code-pad) + 1.1rem);
 }
 
 .highlighter-rouge pre:focus-visible {
@@ -120,7 +124,7 @@ pre.highlight {
 // ── Tools (injected by site.js) ──────────────────────────────────────────────
 .code-tools {
   position: absolute;
-  inset-block-start: var(--sp-2);
+  inset-block-start: 3px;
   inset-inline-end: var(--sp-2);
   z-index: 1;
   display: flex;
@@ -131,11 +135,6 @@ pre.highlight {
 
 .code-tools > * {
   pointer-events: auto;
-}
-
-// With a filename header the tools sit inside that band, vertically centred on it.
-.highlighter-rouge[data-file] .code-tools {
-  inset-block-start: 3px;
 }
 
 .code-lang {
@@ -201,7 +200,8 @@ pre.highlight {
     --code-pad: var(--sp-4);
   }
 
-  .highlighter-rouge[data-file]::before {
+  .highlighter-rouge[data-file]::before,
+  .js .highlighter-rouge::before {
     padding-inline-end: 4.5rem;
   }
 
