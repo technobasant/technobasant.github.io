@@ -2211,6 +2211,48 @@ def slot_gap() -> str:
                    "FAILED · \"trying to read change stream\""),
     ]
     body += _foot("Kafka 4.0.0 · Kafka Connect · PostgreSQL 13, 17, 19", "pg-cdc-doctor CDC082")
+def platform_tie() -> str:
+    """Two scores a point and a half apart, and the one unmeasured cost that would move them."""
+    # Figures from data-platform-architecture's decision 0005 (scored 2026-12-01): totals 93.4 and
+    # 91.8, a tie within 5 points; the Databricks one-minute day estimated at $0.13, bands at
+    # $0.109 and $0.231.
+    body = _head("PLATFORM DECISION · A SCORING RULE FIXED BEFORE THE LAST FIGURE",
+                 "Databricks 93.4, Snowflake 91.8.",
+                 "The rule said who wins a tie.")
+    body.append(_t(150, 478, "SCORE OUT OF 100", MUTED, 24, tracking=3))
+    for i, (name, score, accent) in enumerate((("Databricks", 93.4, False), ("Snowflake", 91.8, True))):
+        y = 500 + i * 96
+        w = (W - 300) * score / 100
+        body += [
+            f'<rect x="150" y="{y}" width="{w:.1f}" height="80" rx="6" fill="{PANEL}" '
+            f'stroke="{ACCENT if accent else LINE}" stroke-width="{3 if accent else 2}"/>',
+            _t(184, y + 52, name, INK, 32),
+            _t(f"{150 + w - 34:.1f}", y + 52, str(score), ACCENT if accent else INK, 36, "end"),
+        ]
+    body.append(_t(W - 150, 722, "1.6 points apart · a tie is within 5", MUTED, 27, "end"))
+    # The Databricks one-minute day, on a cost axis from $0.06 to $0.30.
+    lo, hi = 0.06, 0.30
+    def px(c):
+        return 150 + (c - lo) / (hi - lo) * (W - 300)
+    top, h = 850, 110
+    body.append(_t(150, 765, "WHAT THE DATABRICKS ONE-MINUTE DAY WOULD DECIDE", MUTED, 24, tracking=3))
+    segs = [(150, px(0.109), "Databricks wins", False), (px(0.109), px(0.231), "a tie · goes to Snowflake", True),
+            (px(0.231), W - 150, "Snowflake wins", False)]
+    for x0, x1, label, accent in segs:
+        body += [
+            f'<rect x="{x0:.1f}" y="{top}" width="{x1 - x0:.1f}" height="{h}" rx="6" fill="{PANEL}" '
+            f'stroke="{ACCENT if accent else LINE}" stroke-width="{3 if accent else 2}"/>',
+            _t(f"{(x0 + x1) / 2:.1f}", top + 68, label, ACCENT if accent else INK, 30, "middle"),
+        ]
+    est = px(0.146 * 0.91)
+    body += [
+        f'<line x1="{est:.1f}" y1="{top - 22}" x2="{est:.1f}" y2="{top + h + 22}" stroke="{ACCENT}" stroke-width="4"/>',
+        _t(f"{est + 14:.1f}", top - 30, "estimated $0.13", ACCENT, 27),
+        _t(f"{px(0.109):.1f}", top + h + 62, "$0.109", MUTED, 27, "middle"),
+        _t(f"{px(0.231):.1f}", top + h + 62, "$0.231", MUTED, 27, "middle"),
+    ]
+    body += _foot("0.146 DBU, estimated: Free Edition will not set a one-minute stop",
+                  "data-platform-architecture 0005")
     return "".join(body)
 
 
@@ -2268,7 +2310,8 @@ DIAGRAMS = {"patroni-pg18": patroni_pg18, "pgbackrest-patroni": pgbackrest_patro
             "store-choice": store_choice,
             "done-gate": done_gate,
             "done-gate-limits": done_gate_limits,
-            "slot-gap": slot_gap}
+            "slot-gap": slot_gap,
+            "platform-tie": platform_tie}
 
 def svg_for(name: str) -> str:
     return (
