@@ -799,9 +799,9 @@
 
 // The reading column is centred from 64rem; the masthead copy starts on the same
 // line and the portrait takes a fixed 14rem track to its right, 3rem clear of the
-// copy. The tracks end where the wide blocks do: the 38rem measure plus its 7rem
-// of slack, less the 17rem portrait track, leaves 28rem for the copy. Below 64rem
-// the prose is left-anchored with the masthead instead.
+// copy. The copy track stays 33.5rem, so the portrait ends 5.5rem past the wide
+// blocks: narrowing it to land on that axis wraps the headline to six lines.
+// Below 64rem the prose is left-anchored with the masthead instead.
 .page-about .page--body > .prose {
   --lead: 0px;
   --sl: 0px;
@@ -817,7 +817,7 @@
 
   .about-profile__inner {
     grid-template-columns:
-      minmax(0, calc((100% - var(--w-prose)) / 2)) minmax(0, 28rem)
+      minmax(0, calc((100% - var(--w-prose)) / 2)) minmax(0, 33.5rem)
       minmax(0, 17rem);
     column-gap: 0;
   }
