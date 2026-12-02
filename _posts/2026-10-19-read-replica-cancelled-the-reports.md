@@ -104,8 +104,6 @@ One long report held replay back until the budget was spent. From then on, queri
 
 None of them makes a replica a reporting database. They choose which part of the system absorbs the conflict between a busy product and long reads of the same data.
 
-{% include evidence.html id="replica-reports" %}
-
 ## What the company did
 
 For the company in the reference architecture, the recommendation was the third, for at most three months: the replica serves reports and nothing else, with the delay raised to 15 minutes, because the product reads only the primary and reports need yesterday's data, not this minute's. Then a separate analytical platform fed by change data capture, where reports read their own copy and the product's database only serves a replication slot. The [case study](/work/data-platform-architecture/) has the rest: the options, the staged target and the decision records.
