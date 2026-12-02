@@ -26,7 +26,7 @@ scenarios:
     tab_short: "Files"
     setting: "Autovacuum off on the two tables, so the steps are the only thing that cleans them"
     steps:
-      - caption: "Before the erasure. The store is two Postgres tables, trace and recorded_response. After a CHECKPOINT, the e-mail of the user about to be erased is in the table files and in the log."
+      - caption: "After seeding, before the retention job and the erasure. The store is two Postgres tables, trace and recorded_response. After a CHECKPOINT, the e-mail of the user about to be erased is in the table files and in the log."
         active: [table, wal]
         nodes:
           table: { state: ok, text: "6 copies" }

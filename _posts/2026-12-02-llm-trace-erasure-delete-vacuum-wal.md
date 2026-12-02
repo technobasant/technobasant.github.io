@@ -80,7 +80,7 @@ The stepper walks one erased user's e-mail through the store. The first tab foll
 
 | Step | Trace table file | Recorded responses file | Write-ahead log |
 |---|---:|---:|---:|
-| Before the erasure | 6 | 5 | 12 |
+| After seeding, before the retention job and the erasure | 6 | 5 | 12 |
 | After DELETE and UPDATE | **6** | **5** | 24 |
 | After VACUUM | 3 | 2 | 24 |
 | After VACUUM FULL | **0** | **0** | **24** |
