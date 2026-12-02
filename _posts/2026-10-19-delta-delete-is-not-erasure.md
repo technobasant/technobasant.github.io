@@ -102,6 +102,34 @@ At the default retention that finishes within 15 days of a request (up to 7 to t
 - Set `delta.deletedFileRetentionDuration` from the erasure deadline and the restore window together, and write down the trade.
 - Never disable the retention safety check to make erasure faster; shorten the table's retention instead.
 
+## Check your own system
+
+Look for an erasure that stopped at `DELETE`: the table's history should show the delete followed by a purge and a `VACUUM`, and time travel to the version before the delete must be refused. Replace the table name and the version.
+
+```sql
+-- How long deleted files are kept. A table that never set it has the 7-day default.
+SHOW TBLPROPERTIES my_catalog.my_schema.events ('delta.deletedFileRetentionDuration');
+
+-- What has run on the table, newest first: the DELETE, a purge, a VACUUM after the retention.
+DESCRIBE HISTORY my_catalog.my_schema.events;
+```
+{: data-file="checks/erasure_history.sql" }
+
+```sql
+-- Time travel to the version before the DELETE (the number comes from DESCRIBE HISTORY).
+-- A count above 0 means the user's rows are still readable. A refusal such as
+-- DELTA_UNSUPPORTED_TIME_TRAVEL_BEYOND_DELETED_FILE_RETENTION_DURATION is the proof.
+SELECT count(*) FROM my_catalog.my_schema.events VERSION AS OF 0 WHERE user_id = 7;
+```
+{: data-file="checks/erasure_proof.sql" }
+
+- Every table and file location that holds personal data is listed, including raw landings and exports.
+- The erasure job deletes by key, runs `REORG TABLE … APPLY (PURGE)`, and runs `VACUUM` once the retention has passed.
+- Each erasure is proven by a refused time-travel query to the version before the delete, and the proof is kept with the request.
+- `delta.deletedFileRetentionDuration` is set from the erasure deadline and the restore window together, and the trade is written down.
+- The retention safety check is never disabled to make erasure faster; the table's retention is shortened instead.
+{: .checklist }
+
 ## Frequently asked questions
 
 ### Does DELETE on a Delta table erase the data for GDPR?
