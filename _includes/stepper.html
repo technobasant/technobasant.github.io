@@ -4,7 +4,8 @@
   static page on its own: the topology, then every scenario as a heading and an
   ordered list of steps, with counter values. explain.js reads that same markup
   (data-active, data-nodes, data-counters on each step) and swaps it for scenario
-  tabs, Back and Next, a counters panel and a live caption. One source, so the
+  a segmented control of scenarios (the optional `tab` is its short label, the
+  optional `setting` the full setting shown under it), Back and Next, a counters panel and a live caption. One source, so the
   two renders cannot disagree. Edges join neighbouring nodes in order.
 {%- endcomment -%}
 {%- assign d = site.data.steppers[include.id] -%}
@@ -26,8 +27,11 @@
 </div>
 <div class="xp__static">
 {%- for sc in d.scenarios %}
-<section class="xp__sc" data-label="{{ sc.label | escape }}">
+<section class="xp__sc" data-label="{{ sc.tab | default: sc.label | escape }}"{% if sc.setting %} data-setting="{{ sc.setting | escape }}"{% endif %}>
 <h3 class="xp__sc-h">{{ sc.label | escape }}</h3>
+{%- if sc.setting %}
+<p class="xp__setting">{{ sc.setting | escape }}</p>
+{%- endif %}
 <ol class="xp__steps">
 {%- for st in sc.steps %}
 <li data-active="{{ st.active | join: ' ' }}" data-nodes="{{ st.nodes | jsonify | escape }}" data-counters="{{ st.counters | jsonify | escape }}"><span class="xp__cap">{{ st.caption | escape }}</span>

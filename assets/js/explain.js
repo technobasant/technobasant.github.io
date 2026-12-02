@@ -27,6 +27,8 @@
   /* Four decimals, rounded half up on the decimal value: toFixed(4) alone turns
      0.00475 into 0.0047 because the binary double sits just below it. */
   var money = function (x) { return (Math.round(+(x * 1e4).toPrecision(12)) / 1e4).toFixed(4); };
+  /* Cents for a sentence ($1.86, $0.80); the arithmetic keeps the full price. */
+  var usd = function (x) { return "$" + (Math.round(+(x * 100).toPrecision(12)) / 100).toFixed(2); };
   var list = function (a) {
     return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + ", and " + a[a.length - 1];
   };
@@ -51,6 +53,7 @@
     var scenarios = [].map.call(root.querySelectorAll(".xp__sc"), function (sc) {
       return {
         label: sc.dataset.label,
+        setting: sc.dataset.setting || "",
         steps: [].map.call(sc.querySelectorAll(".xp__steps > li"), function (li) {
           return {
             cap: li.querySelector(".xp__cap").textContent,
@@ -78,6 +81,7 @@
       tabEls[cur].focus();
     });
 
+    var setting = el("p", { "class": "xp__setting" });
     var back = el("button", { type: "button", "class": "xp__btn" }, "Back");
     var next = el("button", { type: "button", "class": "xp__btn" }, "Next");
     var pos = el("span", { "class": "xp__pos" });
@@ -86,11 +90,13 @@
     var live = el("p", { "class": "xp__live", "aria-live": "polite", "aria-atomic": "true" });
     var probe = el("p", { "class": "xp__live xp__probe", "aria-hidden": "true" });
     var ctr = el("dl", { "class": "xp__ctr" });
+    var cells = [];
     var dds = defs.map(function (d) {
       var dd = el("dd");
       var div = el("div");
       div.append(el("dt", {}, d.label), dd);
       ctr.appendChild(div);
+      cells.push(div);
       return dd;
     });
     var panel = el("div", { "class": "xp__ui", role: "tabpanel", id: id + "-panel" });
@@ -113,6 +119,8 @@
         t.tabIndex = j === i ? 0 : -1;
       });
       panel.setAttribute("aria-labelledby", id + "-tab" + i);
+      setting.textContent = scenarios[i].setting;
+      setting.hidden = !scenarios[i].setting;
       show();
     }
 
@@ -131,19 +139,28 @@
       pos.textContent = "Step " + (step + 1) + " of " + sc.steps.length;
       back.setAttribute("aria-disabled", step === 0);
       next.setAttribute("aria-disabled", step === sc.steps.length - 1);
-      /* A value stays once a step has set it, so the panel fills as the reader goes. */
+      /* A value stays once a step has set it. Only counters that have one are shown,
+         in a two-column grid; an odd one out takes the full row, so no counter sits
+         alone beside an empty cell. */
+      var shown = [];
       defs.forEach(function (d, i) {
         var v = null;
         for (var s = 0; s <= step; s++) if (sc.steps[s].ctr[d.id]) v = sc.steps[s].ctr[d.id];
-        dds[i].textContent = v || "—";
-        dds[i].classList.toggle("is-empty", !v);
+        dds[i].textContent = v || "";
+        cells[i].hidden = !v;
+        cells[i].classList.remove("is-wide");
+        if (v) shown.push(cells[i]);
       });
+      ctr.hidden = !shown.length;
+      if (shown.length % 2) shown[shown.length - 1].classList.add("is-wide");
     }
 
-    /* Reserve the tallest caption's height so Next never moves the controls. */
+    /* Reserve the tallest caption's height so Next never moves the controls; on a
+       narrow screen the captions are short enough that the gap would only be blank. */
     function fit() {
       var h = 0;
       live.style.minHeight = "";
+      if (matchMedia("(max-width: 48rem)").matches) return;
       scenarios.forEach(function (s) {
         s.steps.forEach(function (t) {
           probe.textContent = t.cap;
@@ -153,7 +170,7 @@
       live.style.minHeight = h + "px";
     }
 
-    topo.before(tabs);
+    topo.before(tabs, setting);
     topo.after(panel);
     root.classList.add("xp--live");
     pick(0);
@@ -168,7 +185,7 @@
      displayed value, so a typed or preset value (0.8048) stays exact. */
   function explorer(root) {
     var cfg = JSON.parse(root.dataset.config), calc = FORMULAS[cfg.formula], id = root.id;
-    var vals = {}, fields = el("div", { "class": "xp__fields" }), ctl = {};
+    var vals = {}, fields = el("div", { "class": "xp__fields" }), more = el("div", { "class": "xp__fields" }), ctl = {};
     cfg.inputs.forEach(function (i) { vals[i.id] = i.default; });
 
     function put(i, v) {
@@ -200,23 +217,42 @@
         f.appendChild(box);
       }
       ctl[i.id] = { range: range, num: num, presets: pb };
-      fields.appendChild(f);
+      (i.advanced ? more : fields).appendChild(f);
     });
+    /* Inputs flagged `advanced` sit in a closed disclosure, below the two a reader
+       is likely to change. */
+    var details = null;
+    if (more.children.length) {
+      details = el("details", { "class": "xp__more" });
+      details.append(el("summary", {}, cfg.more_label || "More assumptions"), more);
+    }
 
     var out = el("div", { "class": "xp__out" });
     var key = el("p", { "class": "xp__key" });
     var keyText = el("span");
-    var keyI = el("i");
+    var keyI = el("i", { "class": "xp__keymark" });
     var keyBox = el("span");
     keyBox.append(keyI, keyText);
-    key.appendChild(keyBox);
+    var legend = el("span", { "class": "xp__legend" });
+    [["xp__sw xp__sw--on", "Instance cheaper"], ["xp__sw", "API cheaper"]].forEach(function (l) {
+      var item = el("span");
+      item.append(el("i", { "class": l[0], "aria-hidden": "true" }), l[1]);
+      legend.appendChild(item);
+    });
+    key.append(keyBox, legend);
     var rows = cfg.rows.map(function (r) {
       var row = el("div", { "class": "xp__row" }), lab = el("span", { "class": "xp__rl" });
       var cost = el("span", { "class": "xp__unit" });
       var fill = el("i", { "class": "xp__fill" }), mark = el("b", { "class": "xp__mark" });
       var track = el("span", { "class": "xp__track" });
       var o = el("output", { "class": "xp__ro", "aria-live": "off" });
-      lab.append(r.label, el("br"), cost);
+      /* A hyphenated name stays whole on one line ("GPT-6.1 Sol" must not break at
+         the hyphen). */
+      r.label.split(" ").forEach(function (w, k) {
+        if (k) lab.append(" ");
+        if (w.indexOf("-") > -1) lab.append(el("span", { "class": "xp__nb" }, w)); else lab.append(w);
+      });
+      lab.append(el("br"), cost);
       track.append(fill, mark);
       row.append(lab, track, o);
       return { row: row, cost: cost, fill: fill, mark: mark, o: o };
@@ -240,7 +276,7 @@
         (beaten ? less : more).push.apply(beaten ? less : more, cfg.rows[i].names);
       });
       keyText.textContent = "Your rate: " + fmt(vals.rate) + " " + cfg.unit;
-      verdict.value = "At " + fmt(vals.rate) + " " + cfg.unit + ", an instance at $" + vals.price + " an hour costs " +
+      verdict.value = "At " + fmt(vals.rate) + " " + cfg.unit + ", an instance at " + usd(vals.price) + " an hour costs " +
         (less.length ? "less than " + list(less) : "") + (less.length && more.length ? ", but " : "") +
         (more.length ? "more than " + list(more) : "") + ".";
       cfg.inputs.forEach(function (i) {
@@ -248,7 +284,9 @@
       });
     }
 
-    root.querySelector(".xp__title").after(fields, out);
+    /* The result first, then the controls that change it. */
+    if (details) fields.appendChild(details);
+    root.querySelector(".xp__title").after(out, fields);
     root.classList.add("xp--live");
     render();
   }
@@ -260,5 +298,5 @@
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   }
-  if (typeof module !== "undefined") module.exports = { FORMULAS: FORMULAS, fmt: fmt, money: money, list: list };
+  if (typeof module !== "undefined") module.exports = { FORMULAS: FORMULAS, fmt: fmt, money: money, usd: usd, list: list };
 })();

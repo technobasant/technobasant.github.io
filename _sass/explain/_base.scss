@@ -38,6 +38,10 @@
     color: var(--ink-3);
   }
 
+  [hidden] {
+    display: none;
+  }
+
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
@@ -73,6 +77,13 @@
   &.xp--live .xp__static {
     display: none;
   }
+}
+
+// The stepper and the explorer sit between paragraphs with the same room above and
+// below. `.prose figure { margin: 0 }` would flatten a single class, so it doubles.
+.xp.xp--stepper,
+.xp.xp--explorer {
+  margin-block: var(--sp-6);
 }
 
 @media (prefers-reduced-motion: no-preference) {

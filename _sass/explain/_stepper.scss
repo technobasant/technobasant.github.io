@@ -43,11 +43,16 @@
     border-color: var(--accent);
   }
 
+  // A state is the border, the word and a tinted fill, so it reads without colour
+  // alone (danger is also dashed). The tint is a low mix over the panel, which
+  // replaces the lit fill rather than stacking on it.
   .xp__node[data-state="warn"] {
+    background: color-mix(in oklab, var(--c-warn) 12%, var(--surface-1));
     border-color: var(--c-warn);
   }
 
   .xp__node[data-state="danger"] {
+    background: color-mix(in oklab, var(--c-danger) 12%, var(--surface-1));
     border-color: var(--c-danger);
     border-style: dashed;
   }
@@ -109,31 +114,49 @@
   }
 
   // ── Controls ───────────────────────────────────────────────────────────────
+  // A segmented control: one row at any width. Each segment takes the room its
+  // label needs, and a long label wraps inside its segment rather than the row.
   .xp__tabs {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--sp-4);
-    border-block-end: 1px solid var(--line-strong);
+    gap: 2px;
+    padding: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
   }
 
   .xp__tab {
-    margin-block-end: -1px;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 2.75rem;
-    padding: 0 var(--sp-1);
+    padding: var(--sp-1) var(--sp-2);
     font: inherit;
     font-weight: 500;
-    text-align: start;
+    line-height: 1.25;
+    text-align: center;
     color: var(--ink-2);
     background: none;
-    border: 0;
-    border-block-end: 3px solid transparent;
+    border: 1px solid transparent;
+    border-radius: calc(var(--r-md) - 2px);
     cursor: pointer;
+    overflow-wrap: anywhere;
   }
 
   .xp__tab[aria-selected="true"] {
-    font-weight: 600;
     color: var(--ink-1);
-    border-block-end-color: var(--accent);
+    background: var(--accent-tint);
+    border-color: var(--accent);
+  }
+
+  // The full setting of the chosen scenario, in the post's own words.
+  .xp__setting {
+    margin-block-start: var(--sp-2);
+    font-size: var(--fs-xs);
+    color: var(--ink-2);
+  }
+
+  .xp__static .xp__setting {
+    margin-block: 0 var(--sp-2);
   }
 
   .xp__nav {
@@ -170,12 +193,18 @@
     position: relative;
   }
 
+  // Only counters that have a value are shown, two to a row at every width. An odd
+  // one out takes the whole row (the script marks it), so none sits beside a gap.
   .xp__ctr {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sp-3) var(--sp-5);
     padding-block-start: var(--sp-4);
     border-block-start: 1px solid var(--line);
+  }
+
+  .xp__ctr > .is-wide {
+    grid-column: 1 / -1;
   }
 
   .xp__ctr dt {
@@ -187,11 +216,6 @@
     font-size: var(--fs-md);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-  }
-
-  .xp__ctr dd.is-empty {
-    font-weight: 400;
-    color: var(--ink-3);
   }
 
   // ── Static render (no script) ──────────────────────────────────────────────
@@ -296,8 +320,9 @@
       scale: 1 -1;
     }
 
-    .xp__tabs {
-      gap: 0 var(--sp-3);
+    .xp__tab {
+      padding-inline: var(--sp-1);
+      font-size: var(--fs-xs);
     }
 
     .xp__nav .xp__btn {

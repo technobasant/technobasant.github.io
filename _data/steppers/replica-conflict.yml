@@ -8,7 +8,9 @@
 #   active    node ids lit at that step; an edge lights when both its ends are lit
 #   nodes     optional per-step map  id: { state: ok|warn|danger, text: "word" }
 #   counters  optional per-step map  id: "value"; a value stays until a later step sets it
-title: "Reports on the replica"
+#   scenarios label (full name, the static heading), tab (short name on the segmented
+#             control), setting (the full setting, a small line under the tabs)
+title: "Why replay cancels a report"
 caption: "Two analysts, four reports, five minutes per scenario, on a lab copy of the database."
 nodes:
   - { id: primary, label: "Primary", sub: "Postgres 17, 2 vCPU, 4 GB" }
@@ -26,6 +28,8 @@ counters:
   - { id: dead, label: "Primary's dead rows, users table" }
 scenarios:
   - label: "Default settings"
+    tab: "Defaults"
+    setting: "max_standby_streaming_delay: 30 seconds, the default"
     steps:
       - caption: "Every update on the primary leaves an old row version behind. The product updates its users table on every request, even at 12 a second."
         active: [primary]
@@ -56,6 +60,8 @@ scenarios:
           cancelled: "36 of 47 runs"
           behind: "13 s median, 59 s worst"
   - label: "hot_standby_feedback = on"
+    tab: "Feedback on"
+    setting: "hot_standby_feedback = on"
     steps:
       - caption: "The replica tells the primary which row versions its queries still need."
         active: [primary, wal, replica]
@@ -80,6 +86,8 @@ scenarios:
         counters:
           dead: "3,111 to 3,630"
   - label: "A replica for reports alone, 15-minute delay"
+    tab: "Reports-only replica"
+    setting: "A replica for reports alone: max_standby_streaming_delay at 15 minutes, feedback off"
     steps:
       - caption: "With max_standby_streaming_delay at 15 minutes and feedback off, replay waits for a report instead of cancelling it."
         active: [replica, report]
