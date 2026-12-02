@@ -225,7 +225,7 @@
 
 .prose dl:not([class]) {
   display: grid;
-  grid-template-columns: minmax(6rem, auto) 1fr;
+  grid-template-columns: minmax(6rem, auto) minmax(0, 1fr);
   gap: var(--sp-2) var(--sp-5);
 }
 
@@ -236,6 +236,19 @@
 
 .prose dl:not([class]) > dd {
   margin: 0;
+  overflow-wrap: anywhere;
+}
+
+// On a phone the term sits over its definition: beside it the definition would be
+// a column of a few letters.
+@media (max-width: 30rem) {
+  .prose dl:not([class]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prose dl:not([class]) > dd + dt {
+    margin-block-start: var(--sp-3);
+  }
 }
 
 // Task lists (GFM)
