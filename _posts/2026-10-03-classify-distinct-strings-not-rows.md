@@ -6,6 +6,8 @@ date: 2026-10-03 09:20:00 +0545
 last_modified_at: 2026-10-14
 type: essay
 pillar: ai-systems
+series: short-text-at-scale
+series_order: 1
 tags: [applied-ml, data-quality]
 toc: true
 featured: true
@@ -244,4 +246,4 @@ On short multilingual text no single threshold works well. 76% of different-inte
 
 In this lab it did not change nearest-neighbour precision in a consistent direction. It does move the same text by 0.057 cosine on average between the `query: ` and `passage: ` prefixes, which is larger than a 0.03 decision margin, so the cache and the assignment step must use the same prefix.
 
-The cost argument is the easy one: distinct keys and clusters turn a per-row bill into a per-meaning bill. The argument that matters is about errors. A system that labels rows, or assigns by a bare threshold, is wrong most confidently on exactly the strings that share words with something else. More on [applied ML and evaluation](/writing/tags/applied-ml/) and on [data quality and contracts](/writing/tags/data-quality/).
+The cost argument is the easy one: distinct keys and clusters turn a per-row bill into a per-meaning bill. The argument that matters is about errors. A system that labels rows, or assigns by a bare threshold, is wrong most confidently on exactly the strings that share words with something else. The delivered project this design came from is summarised on [short-text classification and stateful alerting](/work/consulting-short-text-and-alerting/); more on [applied ML and evaluation](/writing/tags/applied-ml/) and on [data quality and contracts](/writing/tags/data-quality/).

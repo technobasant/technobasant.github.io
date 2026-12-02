@@ -6,6 +6,8 @@ date: 2026-10-03 09:00:00 +0545
 last_modified_at: 2026-10-14
 type: essay
 pillar: ai-systems
+series: clinic-records-ocr
+series_order: 1
 tags:
   - applied-ml
   - data-quality
@@ -238,4 +240,4 @@ Audit every missed truth row against its own page's OCR text. If most of the row
 
 Only if cores are free. With compare-and-set leases, scaling to three workers was safe, but six pages took 14.3 s with one worker and 16.7 s with three, because each ONNX Runtime session took every core it could see.
 
-The habit worth keeping is small: when a plan names a cause, its first step should be the table that could prove it wrong, cut by the variable most likely to be hiding behind it. The same discipline — a candidate is not a record until it passes a schema, a scorer and a person — runs through [governed AI delivery](/work/governed-ai-delivery/). More on [applied ML and evaluation](/writing/tags/applied-ml/) and on [data quality and contracts](/writing/tags/data-quality/).
+The habit worth keeping is small: when a plan names a cause, its first step should be the table that could prove it wrong, cut by the variable most likely to be hiding behind it. The product this scorer ships inside is on [clinic records OCR](/work/clinic-records-ocr/), and the same discipline — a candidate is not a record until it passes a schema, a scorer and a person — runs through [governed AI delivery](/work/governed-ai-delivery/). More on [applied ML and evaluation](/writing/tags/applied-ml/) and on [data quality and contracts](/writing/tags/data-quality/).

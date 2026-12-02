@@ -6,6 +6,8 @@ date: 2026-10-19 14:30:00 +0545
 last_modified_at: 2026-10-19
 type: essay
 pillar: data-platforms
+series: reference-architecture
+series_order: 4
 tags:
   - databricks
   - iceberg-lakehouse

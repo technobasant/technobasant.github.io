@@ -6,6 +6,8 @@ date: 2026-10-19 20:45:00 +0545
 last_modified_at: 2026-10-19
 type: essay
 pillar: data-platforms
+series: reference-architecture
+series_order: 3
 tags:
   - databricks
   - cost-finops

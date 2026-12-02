@@ -6,6 +6,8 @@ date: 2026-10-20 03:00:00 +0545
 last_modified_at: 2026-10-20
 type: essay
 pillar: data-platforms
+series: reference-architecture
+series_order: 5
 tags:
   - databricks
   - data-modeling

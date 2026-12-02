@@ -297,7 +297,7 @@ Two of the eight are written up in full, and both are the write-ups I went looki
 - [nodetool refresh only reads the live table's upload/ directory](/writing/scylladb-nodetool-refresh-upload-truncate-marker/) — the ScyllaDB behaviors that make a valid restore look empty, the restore that works after a TRUNCATE, and a correction to my first version of it.
 - [PostgreSQL 18 won't take a volume at /var/lib/postgresql/data](/writing/postgresql-18-docker-volume-path-change/) — the mount-point change that breaks every compose file copied from a PG 12–17 guide, then streaming replication, promotion and PITR on top of the corrected one.
 
-Queued from the same lab notes: Galera's graceful-versus-ungraceful quorum behavior; Redis Cluster against Sentinel with the timings side by side; SolrCloud's ORANGE state and the `solr.allowPaths` backup failure; and the MongoDB shard-key explain plan. They will appear under [/writing/](/writing/) as they are finished.
+Queued from the same lab notes: Galera's graceful-versus-ungraceful quorum behavior; Redis Cluster against Sentinel with the timings side by side; SolrCloud's ORANGE state and the `solr.allowPaths` backup failure; and the MongoDB shard-key explain plan. They will appear under [/writing/](/writing/) as they are finished; the full lab overview and outcomes sit on [the multi-engine HA case study](/work/multi-engine-ha-lab/).
 
 ## Troubleshooting
 

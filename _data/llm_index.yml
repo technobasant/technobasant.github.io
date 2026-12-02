@@ -29,7 +29,10 @@ recommended:
     why: "Maintained tools, including spark-sql-kinesis on Maven Central and pg-cdc-doctor, read-only checks for the ways CDC from PostgreSQL fails; and contributions upstream."
   - url: /work/governed-ai-delivery/
     title: "Turning model output into product state you can audit"
-    why: "Product agents: typed state, provenance, evaluation, review, fallback."
+    why: "Product agents and multimodal session-recording analysis: typed state, provenance, evaluation, review, fallback."
+  - url: /writing/removing-static-aws-keys-spark-trino-irsa/
+    title: "Removing static AWS keys from Spark and Trino, and what they were hiding"
+    why: "Production EKS security migration: IPv6 Pod Identity vs IRSA, excluding the node-role fallback, shaded Kinesis SDK precedence, and an SdkAutoCloseable STS pool crash."
   - url: /writing/erasure-cost-is-a-modelling-decision/
     title: "Erasure cost is a modelling decision"
     why: "GDPR erasure on Delta with UniForm: where personal data sits in the model decides how much is rewritten."

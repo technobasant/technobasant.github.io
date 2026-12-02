@@ -6,6 +6,8 @@ date: 2026-10-03 10:00:00 +0545
 last_modified_at: 2026-10-14
 type: essay
 pillar: data-platforms
+series: production-notes
+series_order: 4
 tags: [kafka-streaming, spark]
 toc: true
 featured: true

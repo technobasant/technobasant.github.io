@@ -6,6 +6,12 @@ layout: default
 {% include interior-hero.html variant="index" code="FIELD / NOTES" stacked=true %}
 {% include writing-find.html %}
 <div class="page page--index page--writing">
+  {%- assign _intro = content | strip -%}
+  {%- if _intro != "" %}
+  <div class="prose index-intro wrap wrap--shell">
+    {{ content }}
+  </div>
+  {%- endif %}
   <div id="writing-catalog" class="writing-shell writing-shell--simple wrap wrap--shell">
     <div class="writing-main">
       <section class="writing-catalog-section" aria-labelledby="writing-catalog-title">

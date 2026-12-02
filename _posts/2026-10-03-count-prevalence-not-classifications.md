@@ -6,6 +6,8 @@ date: 2026-10-03 10:20:00 +0545
 last_modified_at: 2026-10-15
 type: essay
 pillar: ai-systems
+series: short-text-at-scale
+series_order: 2
 tags:
   - applied-ml
   - data-quality

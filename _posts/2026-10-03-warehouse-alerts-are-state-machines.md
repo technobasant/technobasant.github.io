@@ -246,4 +246,4 @@ Put the alert key and a state version in the button value. The handler compares 
 
 Yes, when the receiver cannot expose a public endpoint. Socket Mode opens an outbound WebSocket, so nothing arrives inbound. The costs are a long-lived connection to keep healthy and a process that runs, and is billed, continuously. Socket Mode apps cannot be listed in the public Slack Marketplace, which does not matter for an internal tool.
 
-The same discipline — state and idempotency before transport — runs through [running agent tools on a user's machine](/writing/agent-tools-on-the-users-machine/). More on what to measure and what should page someone in [Observability & SLOs](/writing/tags/observability-slo/).
+The same discipline — state and idempotency before transport — runs through [the delivered project behind this design](/work/consulting-short-text-and-alerting/) and [running agent tools on a user's machine](/writing/agent-tools-on-the-users-machine/). More on what to measure and what should page someone in [Observability & SLOs](/writing/tags/observability-slo/).

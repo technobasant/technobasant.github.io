@@ -264,3 +264,5 @@ This is the checklist I use before a data-backed or AI-assisted workflow ships:
 {: .checklist }
 
 The principle underneath all of this is modest: the platform is part of the product because it decides which facts the product may trust. Once that is explicit, architecture discussions get less theatrical. The useful questions become concrete: What is the promise? Where is it recorded? How does it fail? Who can repair it? And can they do so while the rest of the system keeps moving?
+
+In production, this operating model underpins [rebuilding a 50 TB/day analytics platform](/work/data-platform-practice/) and [governed AI delivery](/work/governed-ai-delivery/); in the open, every control is worked end to end and measured in [the data platform reference architecture](/work/data-platform-architecture/) and [its AI stage](/work/ai-platform-architecture/).

@@ -6,6 +6,8 @@ date: 2026-10-19 12:45:00 +0545
 last_modified_at: 2026-10-19
 type: essay
 pillar: ai-systems
+series: reference-architecture
+series_order: 6
 tags:
   - ai-agents
   - postgres

@@ -397,4 +397,4 @@ MinIO does support STS. The request arrived without a SigV4 signature, so MinIO 
 
 For read-only vended credentials, Polaris adds a wildcard KMS statement to the session policy when it can parse an AWS account id, here from a placeholder `roleArn`. MinIO's policy engine rejects KMS ARNs, so the `SELECT` fails while `CREATE TABLE AS SELECT` works. Drop the placeholder `roleArn`, or set `kmsUnavailable: true` on the catalog.
 
-[Part 2]({{ '/writing/dbt-trino-iceberg-medallion-airflow/' | relative_url }}) builds bronze, silver and gold on top of this with dbt-trino, where the interesting failure is a partition spec that dbt accepts and silently discards.
+[Part 2]({{ '/writing/dbt-trino-iceberg-medallion-airflow/' | relative_url }}) builds bronze, silver and gold on top of this with dbt-trino, where the interesting failure is a partition spec that dbt accepts and silently discards. The full lab summary is on [lakehouse-rag-lab]({{ '/work/lakehouse-rag-lab/' | relative_url }}), and the client architecture that prompted this rebuild is on [the contact-centre analytics lakehouse]({{ '/work/contact-centre-lakehouse/' | relative_url }}).

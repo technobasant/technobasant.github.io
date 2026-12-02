@@ -50,8 +50,29 @@
   title: "Notes from production"
   register: analysis
   register_label: "Observed in production"
-  blurb: "Failures and decisions from running a streaming analytics platform: a Spark 4 upgrade that wrote nothing, and a Hive Metastore 4 upgrade that validation called a success."
+  blurb: "Failures and architectural decisions from running a streaming analytics platform: a Spark 4 upgrade whose S3A committer wrote nothing, a Hive Metastore 4 upgrade whose validator passed a broken clone, moving Spark and Trino off static AWS keys onto IRSA, and porting the Spark 4 Kinesis connector to AWS SDK v2."
   status: in-progress
+
+- slug: reference-architecture
+  title: "The SaaS reference architecture"
+  register: measurement
+  register_label: "Reference architecture, measured"
+  blurb: "One B2B SaaS company worked end to end across data and AI: stopping report cancellations on the product's Postgres replica, pricing per-scan against per-hour warehouses, measuring idle billing, tracing GDPR erasure through Delta time travel and dimensional modelling, enforcing tenant isolation outside the model, proving a semantic layer beats a larger model, and pricing an AI answer against self-hosting."
+  status: in-progress
+
+- slug: clinic-records-ocr
+  title: "Clinic records OCR"
+  register: measurement
+  register_label: "Measured on the product"
+  blurb: "Building a bilingual clinical paper-records pipeline with mandatory human verification: measuring capture defects before writing preprocessing code, and benchmarking eight OCR engines through one field-level scorer on deployment hardware."
+  status: complete
+
+- slug: short-text-at-scale
+  title: "Short-text classification at volume"
+  register: measurement
+  register_label: "Client design, measured in a lab"
+  blurb: "Two problems from client classification pipelines, rebuilt on reproducible corpora so every figure can be checked: why normalizing and clustering distinct keys beats per-row LLM calls and bare cosine thresholds, and why counting predicted labels flattens prevalence trends."
+  status: complete
 
 - slug: reference-systems
   title: "Reference systems, measured"

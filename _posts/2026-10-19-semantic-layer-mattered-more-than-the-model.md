@@ -6,6 +6,8 @@ date: 2026-10-19 13:00:00 +0545
 last_modified_at: 2026-10-19
 type: essay
 pillar: ai-systems
+series: reference-architecture
+series_order: 7
 tags:
   - ai-agents
   - data-modeling

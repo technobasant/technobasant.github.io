@@ -6,6 +6,8 @@ date: 2026-10-18 18:30:00 +0545
 last_modified_at: 2026-10-20
 type: essay
 pillar: ai-systems
+series: reference-architecture
+series_order: 8
 tags:
   - ai-agents
   - cost-finops
