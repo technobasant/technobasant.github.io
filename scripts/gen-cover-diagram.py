@@ -2067,6 +2067,54 @@ def erasure_model() -> str:
     return "".join(body)
 
 
+def column_list() -> str:
+    """The row, the six columns the publication names, and the update that changed only the seventh."""
+    # From data-platform-architecture's results/cdc-stage1.json (PostgreSQL 17.11, pgoutput,
+    # publication `platform`): users published as six columns without last_seen_at.
+    body = _head("POSTGRES CDC · PUBLICATION COLUMN LIST",
+                 "The column list kept the column out.",
+                 "Not the change.")
+    cols = ["user_id", "account_id", "email", "full_name", "role", "created_at", "last_seen_at"]
+    gutter, top, h = 14, 520, 100
+    cell = (W - 300 - 6 * gutter) / 7
+    step = cell + gutter
+
+    def row(y, label, mark, ghost):
+        out = [_t(150, y - 30, label, MUTED, 24, tracking=3)]
+        for i, name in enumerate(cols):
+            x = 150 + i * step
+            if i == 6:
+                if ghost:
+                    out += [f'<rect x="{x:.1f}" y="{y}" width="{cell:.1f}" height="{h}" rx="6" fill="{PAPER}" '
+                            f'stroke="{LINE}" stroke-width="2" stroke-dasharray="10 9"/>',
+                            _t(f"{x + cell / 2:.1f}", y + h / 2 + 10, "not published", MUTED, 27, "middle")]
+                else:
+                    out += [f'<rect x="{x:.1f}" y="{y}" width="{cell:.1f}" height="{h}" rx="6" fill="{PANEL}" '
+                            f'stroke="{ACCENT}" stroke-width="3" stroke-dasharray="10 9"/>',
+                            _t(f"{x + cell / 2:.1f}", y + h / 2 + 10, name, ACCENT, 27, "middle")]
+                continue
+            hot = mark and i in (2, 3)
+            out += [f'<rect x="{x:.1f}" y="{y}" width="{cell:.1f}" height="{h}" rx="6" fill="{PANEL}" '
+                    f'stroke="{ACCENT if hot else LINE}" stroke-width="{3 if hot else 2}"/>',
+                    _t(f"{x + cell / 2:.1f}", y + h / 2 + 10, name, ACCENT if hot else INK, 27, "middle")]
+        return out
+
+    body += row(top, "THE USERS ROW · ONE REQUEST CHANGES ONE COLUMN", False, False)
+    last_x = 150 + 6 * step + cell / 2
+    body += [_t(f"{last_x:.1f}", top + h + 46, "the only one changed", ACCENT, 27, "middle"),
+             arrow(round(150 + 3 * step), top + h + 18, round(150 + 3 * step), top + h + 84),
+             _t(f"{150 + 3 * step + 28:.1f}", top + h + 60, "an update sends every published column", MUTED, 27)]
+    body += row(top + h + 120, "THE CHANGE RECORD IN RAW", True, True)
+    body += [
+        _strip_row(150, 892, W - 300, 88, "updates that changed only last_seen_at",
+                   "3,060 of 3,060 arrived with email and full_name", accent=True),
+        _strip_row(150, 992, W - 300, 88, "records in raw carrying last_seen_at",
+                   "0 of 31,937,655"),
+    ]
+    body += _foot("PostgreSQL 17.11 · pgoutput · publication column list", "data-platform-architecture")
+    return "".join(body)
+
+
 def store_choice() -> str:
     """Where a workload's data lives, and when to move it."""
     body = _head("POSTGRES · CITUS · TIMESCALEDB · CLICKHOUSE · TRINO · ICEBERG · PGVECTOR",
@@ -2211,6 +2259,95 @@ def slot_gap() -> str:
                    "FAILED · \"trying to read change stream\""),
     ]
     body += _foot("Kafka 4.0.0 · Kafka Connect · PostgreSQL 13, 17, 19", "pg-cdc-doctor CDC082")
+def platform_tie() -> str:
+    """Two scores a point and a half apart, and the one unmeasured cost that would move them."""
+    # Figures from data-platform-architecture's decision 0005 (scored 2026-12-01): totals 93.4 and
+    # 91.8, a tie within 5 points; the Databricks one-minute day estimated at $0.13, bands at
+    # $0.109 and $0.231.
+    body = _head("PLATFORM DECISION · A SCORING RULE FIXED BEFORE THE LAST FIGURE",
+                 "Databricks 93.4, Snowflake 91.8.",
+                 "The rule said who wins a tie.")
+    body.append(_t(150, 478, "SCORE OUT OF 100", MUTED, 24, tracking=3))
+    for i, (name, score, accent) in enumerate((("Databricks", 93.4, False), ("Snowflake", 91.8, True))):
+        y = 500 + i * 96
+        w = (W - 300) * score / 100
+        body += [
+            f'<rect x="150" y="{y}" width="{w:.1f}" height="80" rx="6" fill="{PANEL}" '
+            f'stroke="{ACCENT if accent else LINE}" stroke-width="{3 if accent else 2}"/>',
+            _t(184, y + 52, name, INK, 32),
+            _t(f"{150 + w - 34:.1f}", y + 52, str(score), ACCENT if accent else INK, 36, "end"),
+        ]
+    body.append(_t(W - 150, 722, "1.6 points apart · a tie is within 5", MUTED, 27, "end"))
+    # The Databricks one-minute day, on a cost axis from $0.06 to $0.30.
+    lo, hi = 0.06, 0.30
+    def px(c):
+        return 150 + (c - lo) / (hi - lo) * (W - 300)
+    top, h = 850, 110
+    body.append(_t(150, 765, "WHAT THE DATABRICKS ONE-MINUTE DAY WOULD DECIDE", MUTED, 24, tracking=3))
+    segs = [(150, px(0.109), "Databricks wins", False), (px(0.109), px(0.231), "a tie · goes to Snowflake", True),
+            (px(0.231), W - 150, "Snowflake wins", False)]
+    for x0, x1, label, accent in segs:
+        body += [
+            f'<rect x="{x0:.1f}" y="{top}" width="{x1 - x0:.1f}" height="{h}" rx="6" fill="{PANEL}" '
+            f'stroke="{ACCENT if accent else LINE}" stroke-width="{3 if accent else 2}"/>',
+            _t(f"{(x0 + x1) / 2:.1f}", top + 68, label, ACCENT if accent else INK, 30, "middle"),
+        ]
+    est = px(0.146 * 0.91)
+    body += [
+        f'<line x1="{est:.1f}" y1="{top - 22}" x2="{est:.1f}" y2="{top + h + 22}" stroke="{ACCENT}" stroke-width="4"/>',
+        _t(f"{est + 14:.1f}", top - 30, "estimated $0.13", ACCENT, 27),
+        _t(f"{px(0.109):.1f}", top + h + 62, "$0.109", MUTED, 27, "middle"),
+        _t(f"{px(0.231):.1f}", top + h + 62, "$0.231", MUTED, 27, "middle"),
+    ]
+    body += _foot("0.146 DBU, estimated: Free Edition will not set a one-minute stop",
+                  "data-platform-architecture 0005")
+def trace_erasure() -> str:
+    """One erased user's e-mail, counted in the trace store's files after each step."""
+    # From ai-platform-architecture's results/retention.json (Postgres 17.11, 5,000 synthetic
+    # traces, autovacuum off on the two tables): copies of the e-mail as text in the table files
+    # and in pg_wal, after a CHECKPOINT, before the erasure and after each step.
+    body = _head("LLM TRACE STORE · POSTGRES 17 · ERASURE",
+                 "No row held the e-mail.",
+                 "The file held it 6 times.")
+    cols = ["BEFORE", "DELETE · UPDATE", "VACUUM", "VACUUM FULL", "32 MB OF WRITES"]
+    lanes = [("Trace table file", "copies of the e-mail", [6, 6, 3, 0, 0], 1),
+             ("Responses file", "copies of the e-mail", [5, 5, 2, 0, 0], None),
+             ("Write-ahead log", "pg_wal, 16 MB segments", [12, 24, 24, 24, 0], 3)]
+    x0, gap, bw, bh = 590, 24, 312, 150
+    for c, name in enumerate(cols):
+        body.append(_t(x0 + c * (bw + gap), 506, name, MUTED, 22, tracking=2))
+    for r, (title, sub, counts, hot) in enumerate(lanes):
+        y = 540 + r * (bh + 26)
+        body += [
+            f'<text x="150" y="{y + 70}" font-family="{SERIF}" font-size="40" font-weight="600" '
+            f'fill="{INK}">{escape(title)}</text>',
+            _t(150, y + 112, sub, MUTED, 24),
+        ]
+        for c, n in enumerate(counts):
+            x = x0 + c * (bw + gap)
+            hit = c == hot
+            if n == 0:
+                body += [
+                    f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="6" fill="{PAPER}" '
+                    f'stroke="{LINE}" stroke-width="2" stroke-dasharray="12 10"/>',
+                    f'<text x="{x + 24}" y="{y + 88}" font-family="{SERIF}" font-size="60" '
+                    f'font-weight="600" fill="{MUTED}">0</text>',
+                ]
+                continue
+            body += [
+                f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="6" fill="{PANEL}" '
+                f'stroke="{ACCENT if hit else LINE}" stroke-width="{3 if hit else 2}"/>',
+                f'<text x="{x + 24}" y="{y + 66}" font-family="{SERIF}" font-size="56" '
+                f'font-weight="600" fill="{INK}">{n}</text>',
+            ]
+            # One square per copy, twelve to a row, so the log's 24 reads as two rows.
+            for i in range(n):
+                sx = x + 24 + (i % 12) * 22
+                sy = y + 88 + (i // 12) * 22
+                body.append(f'<rect x="{sx}" y="{sy}" width="16" height="16" rx="2" '
+                            f'fill="{ACCENT if hit else MUTED}"/>')
+    body += _foot("Postgres 17.11 · 5,000 synthetic traces · autovacuum off on the two tables",
+                  "ai-platform-architecture decision 0013")
     return "".join(body)
 
 
@@ -2265,10 +2402,13 @@ DIAGRAMS = {"patroni-pg18": patroni_pg18, "pgbackrest-patroni": pgbackrest_patro
             "delta-erasure": delta_erasure,
             "warehouse-idle": warehouse_idle,
             "erasure-model": erasure_model,
+            "column-list": column_list,
             "store-choice": store_choice,
             "done-gate": done_gate,
             "done-gate-limits": done_gate_limits,
-            "slot-gap": slot_gap}
+            "slot-gap": slot_gap,
+            "platform-tie": platform_tie,
+            "trace-erasure": trace_erasure}
 
 def svg_for(name: str) -> str:
     return (

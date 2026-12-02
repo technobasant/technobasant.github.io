@@ -1,0 +1,104 @@
+# Mechanism stepper for _posts/2026-12-02-llm-trace-erasure-delete-vacuum-wal.md.
+# Every caption, label and figure is the post's own wording or number (the drill's
+# steps, the bytes table and "What erasure by identifier did not find").
+# Authoring rules: see replica-conflict.yml and _includes/stepper.html.
+title: "What erasure leaves behind in the trace store"
+caption: "Postgres 17.11, 5,000 synthetic traces, one erased user; copies counted as text in the table files and in pg_wal after a CHECKPOINT."
+nodes:
+  - { id: identity, label: "Identity table", sub: "e-mail and name" }
+  - { id: statement, label: "Erasure", sub: "DELETE, UPDATE, VACUUM" }
+  - { id: table, label: "Trace table's file", sub: "after CHECKPOINT" }
+  - { id: wal, label: "Write-ahead log", sub: "pg_wal, 16 MB segments" }
+edges:
+  - { from: identity, to: statement }
+  - { from: statement, to: table }
+counters:
+  - { id: file, label: "Copies in the trace table's file" }
+  - { id: responses, label: "Copies in the recorded responses' file" }
+  - { id: wal, label: "Copies in the write-ahead log" }
+  - { id: replaced, label: "Mentions replaced with [erased]" }
+  - { id: holding, label: "Traces holding the e-mail or name" }
+  - { id: survived, label: "Written another way, still there" }
+scenarios:
+  - label: "In the files: copies of the erased user's e-mail after each step"
+    tab: "In the files"
+    tab_short: "Files"
+    setting: "Autovacuum off on the two tables, so the steps are the only thing that cleans them"
+    steps:
+      - caption: "After seeding, before the retention job and the erasure. The store is two Postgres tables, trace and recorded_response. After a CHECKPOINT, the e-mail of the user about to be erased is in the table files and in the log."
+        active: [table, wal]
+        nodes:
+          table: { state: ok, text: "6 copies" }
+          wal: { state: ok, text: "12 copies" }
+        counters:
+          file: "6"
+          responses: "5"
+          wal: "12"
+      - caption: "DELETE removes the user's own rows, and UPDATE replaces the e-mail and name in other users' rows with [erased]. Nothing is overwritten: a deleted row stays in the file until something cleans it up, and an updated row leaves its old version beside the new one."
+        active: [statement, wal, table]
+        nodes:
+          statement: { state: ok, text: "DELETE, UPDATE" }
+          table: { state: warn, text: "6 copies" }
+          wal: { state: warn, text: "24 copies" }
+        counters:
+          file: "6"
+          responses: "5"
+          wal: "24"
+      - caption: "VACUUM frees the space the dead rows held without clearing it. Half the copies of the e-mail are left in the trace table's file. The user's full name did worse: 5 of 6 copies left there."
+        active: [statement, table]
+        nodes:
+          statement: { state: ok, text: "VACUUM" }
+          table: { state: warn, text: "3 copies" }
+          wal: { state: warn, text: "24 copies" }
+        counters:
+          file: "3"
+          responses: "2"
+      - caption: "VACUUM FULL rewrites each table into a new file. The table files hold no copy of the e-mail and none of the name. The write-ahead log still holds the address."
+        active: [statement, table]
+        nodes:
+          statement: { state: ok, text: "VACUUM FULL" }
+          table: { state: ok, text: "0 copies" }
+          wal: { state: danger, text: "still holds it" }
+        counters:
+          file: "0"
+          responses: "0"
+      - caption: "Unrelated writes, 16 MB at a time with a CHECKPOINT after each, overwrite the log's segments. It took 32 MB (min_wal_size 80 MB, 16 MB segments), and the address was gone from the log."
+        active: [wal]
+        nodes:
+          table: { state: ok, text: "0 copies" }
+          wal: { state: ok, text: "0 copies" }
+        counters:
+          wal: "0"
+  - label: "By the pattern: the same user, written other ways"
+    tab: "By the pattern"
+    tab_short: "Pattern"
+    setting: "Erasure matches the e-mail and the full name, case-insensitively and on word boundaries"
+    steps:
+      - caption: "Erasure learns the user's e-mail and full name from the identity table. The user's own 12 traces and 12 recorded responses are deleted outright. Two other users' traces and responses name the user 6 times, by e-mail or full name."
+        active: [identity, statement]
+        nodes:
+          identity: { state: ok, text: "e-mail, full name" }
+          statement: { state: ok, text: "DELETE" }
+      - caption: "UPDATE replaces each match with [erased]. A shorter address inside a longer one is left alone, and those rows are otherwise unchanged."
+        active: [identity, statement, table]
+        nodes:
+          statement: { state: ok, text: "UPDATE" }
+          table: { state: ok, text: "6 replaced" }
+        counters:
+          replaced: "6"
+      - caption: "The check, scored against the seed's ground truth: no trace or recorded response holds the user's e-mail or name, or is keyed to the user."
+        active: [table]
+        nodes:
+          table: { state: ok, text: "0 holding" }
+        counters:
+          holding: "0"
+      - caption: "Four other mentions of the same user were written another way: the address spelled out with 'at' and 'dot' (1), the first name alone (2) and the surname alone (1). A match on e-mail and name does not find them, and all 4 are still there."
+        active: [statement, table]
+        nodes:
+          table: { state: danger, text: "4 left" }
+        counters:
+          survived: "4 of 4"
+      - caption: "Each still expires with its row inside 30 days, so what these 4 expose is bounded by the retention, not by the erasure."
+        active: [table]
+        nodes:
+          table: { state: warn, text: "expires in 30 days" }

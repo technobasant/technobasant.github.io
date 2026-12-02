@@ -1,0 +1,11 @@
+# Evidence callout for the LLM trace erasure post. Figures and method are the post's.
+label: "What the drill measured on the trace store"
+metrics:
+  - value: "0 of 2,500"
+    label: "traces and 0 of 2,500 recorded responses older than 30 days left after the retention job"
+  - value: "0"
+    label: "traces or recorded responses holding the erased user's e-mail or name, or keyed to them, after erasure"
+  - value: "4 of 4"
+    label: "mentions of the user written another way that erasure by e-mail and name did not find"
+    tone: danger
+method: "Postgres 17.11 in a container; 5,000 synthetic traces, each with its recorded response, spread evenly over 60 days for 200 users in 20 accounts; one DELETE per table in one transaction for the retention job; scored against the seed's ground truth; re-run in CI on a fresh database."

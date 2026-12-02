@@ -1,0 +1,94 @@
+# Mechanism stepper for _posts/2026-12-02-databricks-or-snowflake-tie-rule.md.
+# Every caption, label and figure is from decision 0005 in data-platform-architecture
+# or the post's own arithmetic on its scoring rule; the post's report lists the source line.
+#
+# Authoring rules (see _includes/stepper.html and _data/steppers/replica-conflict.yml):
+#   nodes     2-5, laid out in order; edges join neighbours
+#   active    node ids lit at that step
+#   nodes     optional per-step map  id: { state: ok|warn|danger, text: "word" }
+#   counters  optional per-step map  id: "value"; a value stays until a later step sets it
+title: "How the figure still open when the rule was fixed decides the result"
+caption: "Weights and tie rule fixed on 19 October, scoring rule on 1 December; one run per platform. The Databricks day is an estimate."
+nodes:
+  - { id: weights, label: "Weights, tie rule", sub: "19 October" }
+  - { id: measured, label: "Measurements", sub: "both platforms" }
+  - { id: rule, label: "Scoring rule", sub: "1 December" }
+  - { id: day, label: "Databricks day", sub: "one-minute stop" }
+  - { id: result, label: "Result", sub: "within 5 points?" }
+edges:
+  - { from: weights, to: measured }
+  - { from: measured, to: rule }
+  - { from: rule, to: day }
+  - { from: day, to: result }
+counters:
+  - { id: databricks, label: "Databricks" }
+  - { id: snowflake, label: "Snowflake" }
+  - { id: winner, label: "Result" }
+scenarios:
+  - label: "As it happened"
+    tab: "As it happened"
+    tab_short: "As it was"
+    setting: "The Databricks day estimated at $0.13, Snowflake's measured at $0.103"
+    steps:
+      - caption: "19 October: six weighted criteria (ingestion 20, governance 20, erasure 15, cost 20, speed 10, operability 15), a gate on correct numbers, and one tie rule: a tie within 5 points goes to the lower cost at 36 months."
+        active: [weights]
+        nodes:
+          weights: { state: ok, text: "fixed" }
+      - caption: "Both platforms ran the same two weeks. Days until an erased row is beyond recovery: 15 on Databricks, 21 on Snowflake. The slowest report with eight analysts: 2.82 s and 7.83 s. Governance objects Terraform owned: 6 of 7 and 8 of 8."
+        active: [weights, measured]
+        nodes:
+          measured: { state: ok, text: "measured" }
+      - caption: "1 December: the better result takes the full weight and the other takes the weight times the ratio of the better figure to its own. This was written before the Databricks one-minute day could be measured."
+        active: [measured, rule]
+        nodes:
+          rule: { state: ok, text: "fixed" }
+      - caption: "Databricks Free Edition refuses a one-minute auto-stop, so its day is estimated from the measured one: about 131 s awake, 0.1456 DBU, $0.1325. Snowflake's day, measured, cost $0.103."
+        active: [rule, day]
+        nodes:
+          day: { state: warn, text: "estimated" }
+      - caption: "Databricks 93.4, Snowflake 91.8: a tie within 5 points. It goes to the lower bill at 36 months, Snowflake's, $3,858 a month against $4,001."
+        active: [day, result]
+        nodes:
+          result: { state: ok, text: "tie" }
+        counters:
+          databricks: "93.4"
+          snowflake: "91.8"
+          winner: "Snowflake, on the tie rule"
+  - label: "A paid workspace bills the day under $0.109"
+    tab: "Under $0.109"
+    tab_short: "Under"
+    setting: "The Databricks one-minute day, measured, at under $0.109"
+    steps:
+      - caption: "Weights, tie rule, measurements and scoring rule are as before. Only the figure that was open changes."
+        active: [weights, measured, rule]
+        nodes:
+          rule: { state: ok, text: "unchanged" }
+      - caption: "The day bills under $0.109. Databricks' cost score rises from 15.5 to over 18.9 of 20, and its total passes 96.8, which is 5 points above Snowflake's 91.8."
+        active: [rule, day]
+        nodes:
+          day: { state: ok, text: "measured" }
+      - caption: "Databricks leads by more than 5 points, so there is no tie to break. Databricks wins and the decision reverses."
+        active: [day, result]
+        nodes:
+          result: { state: danger, text: "reverses" }
+        counters:
+          winner: "Databricks, by more than 5 points"
+  - label: "A paid workspace bills the day over $0.231"
+    tab: "Over $0.231"
+    tab_short: "Over"
+    setting: "The Databricks one-minute day, measured, at over $0.231"
+    steps:
+      - caption: "Weights, tie rule, measurements and scoring rule are as before. Only the figure that was open changes."
+        active: [weights, measured, rule]
+        nodes:
+          rule: { state: ok, text: "unchanged" }
+      - caption: "The day bills over $0.231. Databricks' cost score falls under 8.9 of 20, and its total under 86.8, which is 5 points below Snowflake's 91.8."
+        active: [rule, day]
+        nodes:
+          day: { state: ok, text: "measured" }
+      - caption: "Snowflake leads by more than 5 points, so the tie rule is not used. Snowflake wins outright."
+        active: [day, result]
+        nodes:
+          result: { state: ok, text: "confirmed" }
+        counters:
+          winner: "Snowflake, by more than 5 points"
