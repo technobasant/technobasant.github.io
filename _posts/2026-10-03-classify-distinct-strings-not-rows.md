@@ -165,6 +165,7 @@ An absolute threshold cannot handle that:
 | 0.90 | 4,424 | 57.8% | 165 |
 | 0.92 | 2,862 | 66.2% | 0 |
 | 0.94 | 1,982 | 54.2% | 0 |
+{: .bars data-bars="Precision"}
 
 Raising the threshold to 0.94 made precision *worse*, because the most confident wrong answer clears every threshold, and at 0.94 it is 830 of the 1,982 rows assigned. The unseen category sat between 0.861 and 0.911 (p5–p95), inside the range where correct matches live, so it was only excluded once the threshold also discarded most good matches.
 

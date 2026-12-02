@@ -112,6 +112,7 @@ The millisecond matters. A stored row is the entity's state after an event, aggr
 | customer only | naive | 0.551 | 0.277 | 0.180 | 20.2% |
 | customer only | point-in-time | 0.412 | 0.031 | 0.613 | 66.5% |
 {: aria-label="Naive against point-in-time training joins, same rows, labels and model" }
+{: .bars data-bars="Validation AUC-PR (labels known on the training day),Next two weeks: AUC-PR"}
 
 "Cost saved" uses the repository's cost model: every flag costs a $5 review, every missed fraud costs its amount, measured against approving everything. The pattern holds with both feature sets. The naive join wins validation and loses the future by a wide margin.
 
@@ -159,6 +160,7 @@ The join is not the only place a fraud pipeline reads time wrongly. The labels h
 | Rows matured 30 days | 126,348 | 0.728 | 0.937 | 0.961 | 81.4% |
 | Everything, true labels (simulation only) | 407,737 | 0.958 | 0.957 | 0.959 | 84.0% |
 {: aria-label="Four ways to handle late chargebacks, judged on the next two weeks with true labels" }
+{: .bars data-bars="Validation AUC-PR as measured,Next two weeks: AUC-PR"}
 
 Training on everything with the labels known on the day barely hurt the ranking — AUC-PR 0.930 against 0.941. It ruined the threshold. Most of the validation week's frauds were not yet labelled, so its measured AUC-PR was 0.158, and the cost-optimal threshold chosen on it flagged too little: recall fell to 0.81 and 11.8 points of cost saving were lost against the default. Waiting 30 days instead of 14 threw away 55% of the rows and gained nothing. Instant, perfect labels — the ceiling no real system reaches — were worth 1.5 points over the 14-day default.
 

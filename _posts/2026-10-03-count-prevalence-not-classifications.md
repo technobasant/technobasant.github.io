@@ -114,6 +114,7 @@ Each scenario runs 1,000 replications with a fresh validation set per replicatio
 | GOLD | 10.07% | 25.04% | 1.002 | 0.0268 | 94.3% | 0.1033 |
 | PPI | 9.99% | 25.07% | 1.003 | 0.0196 | 94.7% | 0.0763 |
 {: aria-label="Scenario A: true prevalence rising from 10% to 25%, calibrated posteriors, 1,000 replications" }
+{: .bars data-bars="RMSE,Mean CI width"}
 
 Classify-and-count reported a rise from 8% to 17%. Its trend slope was 0.628 of the true slope — exactly TPR − FPR, as the algebra says. The final period was understated by 7.6 percentage points.
 
@@ -139,6 +140,7 @@ Scenario B changes one thing: the posteriors are over-confident. I doubled the l
 | SLD | 19.68% | 0.775 | 0.0387 | — |
 | PPI | 24.97% | 0.993 | 0.0193 | 95.3% |
 {: aria-label="Scenario B: the same drift with over-confident posteriors" }
+{: .bars data-bars="RMSE"}
 
 SLD went from the best estimator to recovering 78% of the trend and understating the last period by 5.3 points. ACC and PPI did not move, because they never read a probability: they use hard labels and labelled data, and the hard labels did not change. That matches [Esuli, Molinari and Sebastiani's reassessment of SLD](https://dl.acm.org/doi/10.1145/3433164): the method helps when classes are few and the classifier is calibrated, and can make things worse when it is not.
 

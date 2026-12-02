@@ -139,6 +139,7 @@ The same table, cut by page class rather than by defect, named the real blockers
 | printed form, not handwritten | 29 | 0.425 |
 | handwritten, not a form | 19 | 0.313 |
 | printed form filled in by hand | 20 | 0.101 |
+{: .bars data-bars="Mean F1"}
 
 Two independent, compounding factors, and neither is image quality. A printed form costs −0.118 F1 on its own and −0.212 in combination with handwriting, across 49 pages. A form is printed labels with handwritten or stamped values, so extracting it is a label-to-value pairing problem: a geometry problem, not a pixel one. Handwriting costs −0.280 and is bound by the recogniser.
 
@@ -154,6 +155,7 @@ The second instrument separated those two. For every missed truth row, I checked
 | advice | 25% |
 | complaints | 22% |
 | diagnoses | 15% |
+{: .bars data-bars="Missed rows present in the OCR text"}
 
 For printed results and findings, most of what is missed was read and then lost in assembly: layout work recovers it. For handwritten diagnoses, 85% of misses were never recognised. The ceiling there is the photograph and the recogniser, and tuning parsers against it is work spent on the wrong layer.
 

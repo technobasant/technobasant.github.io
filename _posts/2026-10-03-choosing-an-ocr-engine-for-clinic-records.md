@@ -85,6 +85,7 @@ The shipped engine is RapidOCR with PP-OCRv6 models on ONNX Runtime, at a model 
 | Best documented detection tweak (960 px, sensitive) | 0.331 | 0.434 | — | 30 | — |
 | Higher input resolution (1280 px) | 0.287 | 0.311 | — | 51 | — |
 {: aria-label="RapidOCR model and detection-parameter sweep on 11 labelled pages" }
+{: .bars data-bars="F1"}
 
 Nothing needed changing, and every alternative failed the same way.
 
@@ -102,6 +103,7 @@ Then two other engines, through the same pipeline, in a separate run — which i
 | **RapidOCR, PP-OCRv6 (shipped)** | 26 handwritten | **0.150** | 0.279 | 0.102 | 3.4 |
 | docTR `fast_base` + `parseq`, rotation on | 26 handwritten | 0.058 | 0.087 | 0.043 | 5.2 |
 {: aria-label="RapidOCR against docTR and Tesseract, scored through the same pipeline" }
+{: .bars data-bars="F1"}
 
 docTR has a genuinely good architecture list and better layout handling, and it reached half the F1. The first run was unfair to it — it assumed straight pages and read a sideways lab report as a column of `I`s — so the table shows it with its own rotation handling on, its strongest recogniser, and both detectors; the result barely moved. It was then re-tested on the narrower question it was suggested for, handwritten English only, with the Devanagari and image-size objections deliberately set aside. The gap widened: 39% of RapidOCR's F1 and 31% of its precision, and slower. It read *more* characters than RapidOCR on those pages and produced fewer than half the correct fields, with 70% more inventions. Extra characters that do not resolve into fields are a cost on a precision-first pipeline, not a gain.
 
