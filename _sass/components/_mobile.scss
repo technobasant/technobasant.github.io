@@ -660,3 +660,33 @@ $phone-max: calc(#{nav.$nav-bp} - 0.02px);
     transform: translateY(12px);
   }
 }
+
+// ── Footer on phones ─────────────────────────────────────────────────────────
+// Below 48rem _portfolio.scss stacks the three groups into one column, 15
+// links at 44px: a screen and a half of left-aligned rows. Here Navigate and
+// Elsewhere sit side by side, Meta spans both columns with its links on the
+// same two-column grid so every link lines up, and the base line flows inline
+// with its middots again.
+@media screen and (max-width: 48rem) {
+  .footer-grid,
+  .footer-col:last-child ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--sp-4);
+  }
+
+  .footer-col:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .footer-col:last-child ul {
+    display: grid;
+  }
+
+  .footer-base {
+    display: block;
+  }
+
+  .footer-base > span[aria-hidden="true"] {
+    display: inline;
+  }
+}
