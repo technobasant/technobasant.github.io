@@ -74,6 +74,8 @@ This guide is how I choose, from production projects and from labs where I measu
 | Vector embeddings next to the data they describe | pgvector | inserts, reads or index builds outgrow one server | pgvector on Citus, or a dedicated engine |
 {: aria-label="Where a workload's data should live, and when to move it" }
 
+{% include topology.html id="choosing-where-the-data-lives" %}
+
 ## Managed or self-run Postgres
 
 For an ordinary web application or a single service, run Postgres on RDS. On one of our previous projects we ran a fleet of RDS instances, and for services like these the cost came out about the same as running Postgres on EC2 ourselves. What differs is the work: RDS gives you Multi-AZ failover, point-in-time recovery, parameter management and monitoring without anyone having to build and rehearse them.

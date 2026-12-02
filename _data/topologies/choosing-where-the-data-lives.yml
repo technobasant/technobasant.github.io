@@ -1,0 +1,65 @@
+# Topology for _posts/2026-10-20-choosing-where-the-data-lives.md, under "The short version".
+# Every label, role and figure is the post's own wording or number: the short-version
+# table for the moves, the sections below it for the figures, which the post renders
+# from _data/metrics.yml (lab_patroni_promotion, lab_pitr_recovery, ddb_colocation_join,
+# ddb_rebalance_errors, ddb_tsdb_compression, stream_freshness_p99, ddb_ch_replica_outage,
+# lakehouse_partition_prune, lakehouse_compaction, lakehouse_rollback,
+# retrieval_engine_quality, retrieval_filter_rows, retrieval_iterative_scan).
+# If one of those metrics changes, change it here too. Field rules: see
+# _data/topologies/data-platform-architecture.yml and _includes/topology.html.
+title: "Where a workload moves from one managed Postgres"
+caption: "Each lane is a workload in the table above; a move is made only when the workload fails the test in its role."
+root:
+  id: start
+  label: "One managed Postgres"
+  sub: "RDS"
+  role: "Start with one managed Postgres. Choose a store by how the data is read and written, and move a workload only when it fails a test you can measure: storage, memory, CPU, latency, freshness, or cost."
+lanes:
+  - label: "Point reads and writes"
+    tone: accent
+    nodes:
+      - id: selfrun
+        label: "Postgres you run"
+        sub: "extension or superuser"
+        role: "Move when you need an extension RDS lacks, or superuser. Then you own high availability yourself, and it is real work."
+        figure: "A Patroni cluster promoted a new leader 10–20 s after the old one was killed, and point-in-time restore recovered 5 of 5 rows."
+      - id: citus
+        label: "Citus"
+        sub: "by the key queries filter on"
+        role: "Move when disk, memory or CPU run out and queries keep slowing; distribute by the key most queries filter on. A lookup or dimension updated and read one record at a time stays here, never in a table format."
+        figure: "A co-located join ran 4.2× faster than one that had to repartition; a worker joined and 7 shard groups moved under load with 0 errors."
+  - label: "Time series and events"
+    nodes:
+      - id: timescale
+        label: "TimescaleDB"
+        sub: "series that join app data"
+        role: "Move when the series dominate storage and scans but still have to join application tables. Used in labs, not on a client project."
+        figure: "The columnstore made a time-series table 17.0× smaller."
+      - id: clickhouse
+        label: "ClickHouse"
+        sub: "dashboards in seconds"
+        role: "Move when per-tenant dashboards must answer in seconds at high write rates. The wrong home for data that is updated record by record."
+        figure: "Events were queryable 6.1 s after they happened at the 99th percentile, at 1,000 events a second; 40 of 40 inserts succeeded with a replica down."
+  - label: "History read in scans"
+    nodes:
+      - id: trino
+        label: "Trino"
+        sub: "stores nothing"
+        role: "Move when data lives in more than one place and copying it is the problem. Trino reads where the data already is."
+        figure: "A one-month predicate over 1.5 million Iceberg rows took 88 ms, because partitions it did not need were never read."
+      - id: iceberg
+        label: "Iceberg or Delta"
+        sub: "years of history"
+        role: "Years of history read in scans, by several engines: atomic commits, snapshots, schema evolution and hidden partitioning over one copy."
+        figure: "Compaction merged files per partition 20 → 1, and a snapshot rollback recovered 909,968 rows after a bad delete."
+  - label: "Similarity search"
+    nodes:
+      - id: pgvector
+        label: "pgvector"
+        sub: "next to the data"
+        role: "Keep embeddings next to the data they describe, for as long as one server copes, and test filtered search before you trust it."
+        figure: "A post-filtered HNSW search at 10% selectivity returned 3.9 of 10 rows, until pgvector's iterative scan restored recall to 0.949."
+      - id: pgvector-citus
+        label: "pgvector on Citus"
+        sub: "or a dedicated engine"
+        role: "Move when inserts, reads or index builds outgrow one server: each shard builds and searches a smaller index and the workers share the load."
