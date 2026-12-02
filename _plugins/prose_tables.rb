@@ -20,12 +20,25 @@ require "nokogiri"
 #                browser that drops table semantics for display: block would
 #                otherwise read the cards out as a run of paragraphs.
 #
+# A table that opts in with `{: .bars}` on the line after it also gets magnitude
+# bars: each figure cell gets `--pct`, its value as a share of the column's
+# largest, which explain.css draws as a thin bar under the figure. The bar is
+# decoration; the figure stays the accessible value. The table is marked
+# `data-explain="bars"`, which is what makes _plugins/explain.rb load that CSS.
+#
 # Only tables inside .prose are touched, and the ledger is left alone. The page
 # is edited as text, table by table, so nothing outside a table is re-serialised.
 module ProseTables
   NUMBER = %r{\A[~≈<>≤≥±+\-−–$€£]*\s*\d[\d,.\s]*(?:[–-]\s*\d[\d,.]*)?\s*(?:%|×|x|ms|µs|s|sec|min|h|kb|mb|gb|tb|k|m|b|pp)?\z}i.freeze
   NEUTRAL = %r{\A(?:|—|–|-|n/a|none)\z}i.freeze
   TABLE   = %r{<table\b.*?</table>}m.freeze
+  # Bar tables. A ratio such as "3 of 35" counts as a figure there. A single
+  # figure parses to one number (time units to milliseconds, k/m/b and byte units
+  # to their multiples); a range, a negative or anything else gets no bar.
+  RATIO   = /\A(\d[\d,]*(?:\.\d+)?)\s+of\s+(\d[\d,]*(?:\.\d+)?)\z/i.freeze
+  FIGURE  = /\A[~≈<>≤≥+$€£]*\s*(\d[\d,]*(?:\.\d+)?)\s*(%|×|x|µs|ms|sec|s|min|h|kb|mb|gb|tb|k|m|b)?\z/i.freeze
+  SCALE   = { "µs" => 0.001, "ms" => 1, "s" => 1000, "sec" => 1000, "min" => 60_000, "h" => 3_600_000,
+              "k" => 1e3, "m" => 1e6, "b" => 1e9, "kb" => 1e3, "mb" => 1e6, "gb" => 1e9, "tb" => 1e12 }.freeze
 
   module_function
 
@@ -45,6 +58,34 @@ module ProseTables
     end
   end
 
+  def magnitude(text)
+    if (m = text.strip.match(RATIO))
+      den = m[2].delete(",").to_f
+      return den.positive? ? m[1].delete(",").to_f / den : nil
+    end
+    return nil unless (m = text.strip.match(FIGURE))
+
+    m[1].delete(",").to_f * (SCALE[m[3].to_s.downcase] || 1)
+  end
+
+  # Sets --pct on every parsed figure cell: its value over the column maximum.
+  def add_bars(table, rows)
+    added = false
+    (1...rows.map(&:size).max.to_i).each do |i|
+      cells = rows.map { |r| r[i] }.compact.select { |c| c.name == "td" && c["class"].to_s.split.include?("num") }
+      values = cells.map { |c| [c, magnitude(squish(c))] }.reject { |_, v| v.nil? }
+      top = values.map(&:last).max
+      next unless top&.positive?
+
+      values.each do |c, v|
+        pct = v.positive? ? [(v / top * 100).round, 1].max : 0
+        c["style"] = [c["style"].to_s.strip.chomp(";"), "--pct: #{pct}%"].reject(&:empty?).join("; ")
+        added = true
+      end
+    end
+    table["data-explain"] = "bars" if added
+  end
+
   def decorate(table)
     table["role"] = "table"
     table.css("thead, tbody, tfoot").each { |n| n["role"] = "rowgroup" }
@@ -56,6 +97,7 @@ module ProseTables
     head = table.at_css("thead tr") || table.at_css("tr")
     labels = head ? head.css("th, td").map { |c| squish(c) } : []
     rows = table.css("tbody tr").map { |r| r.css("th, td").to_a }
+    bars = table["class"].to_s.split.include?("bars")
     rows.each do |cells|
       cells.each_with_index do |c, i|
         next unless c.name == "td"
@@ -63,9 +105,12 @@ module ProseTables
         c["data-label"] = labels[i] if labels[i] && !labels[i].empty?
         # A figure cell gets tabular numerals; a text cell must not, because
         # Inter's tnum also widens the hyphen.
-        c["class"] = (c["class"].to_s.split << "num").uniq.join(" ") if i.positive? && squish(c).match?(NUMBER)
+        figure = squish(c).match?(NUMBER) || (bars && squish(c).match?(RATIO))
+        c["class"] = (c["class"].to_s.split << "num").uniq.join(" ") if i.positive? && figure
       end
     end
+
+    add_bars(table, rows) if bars
 
     width = labels.size
     kind = width > 1 && numeric_columns(rows, width) * 2 >= width - 1 && numeric_columns(rows, width).positive? ? "numeric" : "text"
