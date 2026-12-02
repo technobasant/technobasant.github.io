@@ -1,0 +1,225 @@
+# Glossary for article and case pages. _plugins/glossary.rb reads this file.
+#
+# On every post and case page the plugin marks the FIRST use of each term in
+# running text (paragraphs and list items only) as a button that opens a small
+# definition, and adds a "Terms in this piece" list after the text. A page opts
+# out with front matter `glossary: false`.
+#
+# Fields
+#   id       short slug; used in element ids (g-<id>-1)
+#   term     the name shown in the list
+#   aliases  other spellings that mark the same entry (optional)
+#   short    one or two sentences: the precise definition a senior engineer
+#            would accept, in the correct technical vocabulary. It must stay
+#            true outside the article that uses it.
+#   more     internal link to a longer explanation (optional); the plugin shows
+#            the target's title and drops the link on the target page itself
+#
+# Matching: whole words only. A form that contains a capital letter (CDC, WAL,
+# Iceberg, S3A) matches with that exact case. An all-lowercase form (failover,
+# replication slot) matches in any case and may end in "s". Longer forms win.
+# A form followed by a hyphen is skipped, so repository names such as
+# lakehouse-lab stay plain. Keep terms specific enough that the first use is the
+# right place for a definition: "index" or "snapshot" would mark the wrong
+# sentence.
+
+- id: cdc
+  term: CDC
+  aliases: [change data capture]
+  short: "Change data capture extracts row-level inserts, updates and deletes from a source database, usually by decoding its transaction log, and delivers them downstream in commit order."
+
+- id: wal
+  term: WAL
+  aliases: [write-ahead log]
+  short: "The PostgreSQL write-ahead log is the sequential record of every change, flushed to disk before the data files change. Crash recovery, streaming replication, point-in-time recovery and logical decoding all replay it."
+
+- id: replication-slot
+  term: replication slot
+  short: "A replication slot records the WAL position that a standby or logical consumer has confirmed, and PostgreSQL retains all WAL after that position. An abandoned or stalled slot therefore grows pg_wal until the disk fills, unless max_slot_wal_keep_size limits it."
+
+- id: pitr
+  term: PITR
+  aliases: [point-in-time recovery]
+  short: "Point-in-time recovery restores a base backup, then replays archived WAL up to a chosen timestamp, LSN, transaction ID or named restore point."
+
+- id: iceberg
+  term: Iceberg
+  aliases: [Apache Iceberg]
+  short: "Apache Iceberg is an open table format: a table is a tree of metadata files, manifests and data files, and each commit atomically swaps in new metadata that points at a new snapshot. Snapshots give time travel, and schema and partition changes are metadata-only."
+
+- id: lakehouse
+  term: lakehouse
+  short: "A lakehouse stores data as open files on object storage and adds a transactional table format and a catalog on top, so one copy serves SQL analytics, batch jobs and machine learning."
+
+- id: parquet
+  term: Parquet
+  short: "Apache Parquet is a columnar file format. It groups rows into row groups and stores each column with its own encoding, compression and min/max statistics, so an engine reads only the columns and row groups a query needs."
+
+- id: uniform
+  term: UniForm
+  short: "Delta Universal Format (UniForm) writes Iceberg metadata for a Delta table alongside the Delta log. Iceberg clients can then read the table from the same Parquet files without a copy, but cannot write to it."
+
+- id: deletion-vectors
+  term: deletion vectors
+  short: "Deletion vectors store the positions of deleted rows in a side file instead of rewriting the Parquet file that holds them. The rows stay in storage until a rewrite (OPTIMIZE or REORG TABLE) produces new files and VACUUM deletes the old ones."
+  more: /writing/delta-delete-is-not-erasure/
+
+- id: compaction
+  term: compaction
+  short: "Compaction rewrites many small data files into fewer files near a target size, which cuts per-query file-open and metadata overhead. In Iceberg it commits as a new snapshot, and the old files stay until snapshot expiry removes them."
+  more: /writing/iceberg-compaction-snapshots-rollback/
+
+- id: time-travel
+  term: time travel
+  short: "Time travel reads a table as of an earlier snapshot or version, selected by ID or timestamp. It works only while the table format still retains that version's metadata and data files."
+
+- id: hive-metastore
+  term: Hive Metastore
+  aliases: [metastore]
+  short: "The Hive Metastore is a service backed by a relational database. It stores table schemas, partition lists and data locations, and Spark, Trino and Hive all use it as a shared catalog."
+  more: /writing/hive-metastore-4-upgrade-validate-said-success/
+
+- id: polaris
+  term: Polaris
+  aliases: [Apache Polaris]
+  short: "Apache Polaris is an open source Iceberg catalog that implements the REST catalog specification. It adds role-based access control and can vend short-lived storage credentials to engines."
+  more: /writing/trino-iceberg-polaris-lakehouse-spine/
+
+- id: spark
+  term: Spark
+  aliases: [Apache Spark]
+  short: "Apache Spark is a distributed engine for batch, SQL and streaming workloads. It plans each job as stages of parallel tasks over partitioned data and keeps intermediate data in memory where it can."
+
+- id: s3a
+  term: S3A
+  short: "S3A is the Hadoop FileSystem connector for Amazon S3 and S3-compatible object stores. Spark and Hive use it to read and write objects through the standard file-system API."
+  more: /writing/spark-4-s3a-committer-wrote-nothing/
+
+- id: trino
+  term: Trino
+  short: "Trino is a distributed SQL query engine that separates compute from storage. It queries data in place through connectors, including those for Iceberg, Hive and PostgreSQL."
+
+- id: starrocks
+  term: StarRocks
+  short: "StarRocks is a columnar MPP analytical database with a vectorised execution engine. It serves low-latency SQL over large data sets and can query Iceberg tables through external catalogs."
+
+- id: clickhouse
+  term: ClickHouse
+  short: "ClickHouse is a column-oriented OLAP database. Its MergeTree table engines keep data sorted and compressed in immutable parts, which makes large aggregations fast."
+
+- id: dbt
+  term: dbt
+  aliases: [dbt Core]
+  short: "dbt compiles SQL select statements and Jinja into models, materialises them as tables or views in the warehouse in dependency order, and runs tests against the results."
+
+- id: airflow
+  term: Airflow
+  aliases: [Apache Airflow]
+  short: "Apache Airflow is a workflow orchestrator. It schedules and monitors pipelines defined as Python DAGs, and runs each task for a logical date with retries and backfills."
+
+- id: dag
+  term: DAG
+  aliases: [directed acyclic graph]
+  short: "A directed acyclic graph models a pipeline as tasks joined by dependency edges with no cycles, so a scheduler can derive a valid run order and run independent branches in parallel."
+
+- id: backfill
+  term: backfill
+  short: "A backfill re-runs a pipeline over past dates or partitions to populate or correct data. It is safe only when each run is idempotent for its partition."
+
+- id: idempotent
+  term: idempotent
+  aliases: [idempotency]
+  short: "An idempotent operation leaves the system in the same end state however many times it runs on the same input, which is what makes retries and backfills safe."
+
+- id: patroni
+  term: Patroni
+  short: "Patroni is a high-availability manager for PostgreSQL. It holds a leader key in a distributed configuration store and promotes a replica when the leader fails to renew it."
+  more: /writing/patroni-postgresql-18-rocky8-etcd-failover/
+
+- id: etcd
+  term: etcd
+  short: "etcd is a distributed key-value store that replicates its state with the Raft consensus protocol. Patroni and Kubernetes use it to hold cluster state."
+
+- id: dcs
+  term: DCS
+  aliases: [distributed configuration store]
+  short: "In Patroni, the distributed configuration store is the consistent key-value store, such as etcd, Consul or ZooKeeper, that holds the cluster state and the leader lock."
+
+- id: failover
+  term: failover
+  short: "Failover promotes a standby to primary when the current primary fails. Data loss depends on how much WAL the standby had received, and split-brain depends on fencing the old primary."
+
+- id: quorum
+  term: quorum
+  short: "A quorum is the minimum number of voting nodes, a majority, that must agree before a consensus cluster elects a leader or commits a change."
+
+- id: pgbackrest
+  term: pgBackRest
+  short: "pgBackRest is a backup and restore tool for PostgreSQL. It supports full, differential and incremental backups, parallel transfer and continuous WAL archiving to a repository host or object storage."
+  more: /writing/pgbackrest-patroni-cluster-backup-pitr/
+
+- id: citus
+  term: Citus
+  short: "Citus is a PostgreSQL extension that shards tables across worker nodes by a distribution column. A coordinator node plans each query and runs it on the workers in parallel."
+  more: /work/postgres-scale-out-citus/
+
+- id: pgvector
+  term: pgvector
+  short: "pgvector is a PostgreSQL extension that adds a vector column type and exact or approximate nearest-neighbour search by L2, inner-product or cosine distance."
+
+- id: hnsw
+  term: HNSW
+  short: "Hierarchical Navigable Small World (HNSW) is an approximate nearest-neighbour index that searches a layered proximity graph. Parameters such as ef_search trade recall for speed."
+  more: /writing/filtered-vector-search-four-rows-not-ten/
+
+- id: embedding
+  term: embedding
+  short: "An embedding is a fixed-length vector that a model produces so that inputs with similar meaning lie close together under a distance metric such as cosine."
+
+- id: rag
+  term: RAG
+  aliases: [retrieval-augmented generation]
+  short: "Retrieval-augmented generation retrieves relevant documents at query time and places them in the model's prompt, so the answer rests on that evidence and not on the training data alone."
+
+- id: llm
+  term: LLM
+  aliases: [large language model]
+  short: "A large language model is a neural network, typically a transformer, trained on large text corpora to predict the next token, which lets it generate text."
+
+- id: mcp
+  term: MCP
+  aliases: [Model Context Protocol]
+  short: "The Model Context Protocol is an open JSON-RPC protocol that lets an AI application discover and call tools, read resources and use prompts that a server exposes."
+
+- id: semantic-layer
+  term: semantic layer
+  short: "A semantic layer defines metrics, dimensions and joins once, in governed code, and compiles every query against those definitions into SQL, so each consumer gets the same figure."
+  more: /writing/semantic-layer-mattered-more-than-the-model/
+
+- id: lineage
+  term: lineage
+  aliases: [data lineage]
+  short: "Data lineage records which sources and transformations produced a dataset, so you can trace a figure back to its inputs and find what a change affects downstream."
+
+- id: sts
+  term: STS
+  aliases: [Security Token Service]
+  short: "The Security Token Service (STS) API issues short-lived, scoped credentials in exchange for an authenticated identity. AWS defines it, and S3-compatible stores such as MinIO implement it."
+
+- id: ttl
+  term: TTL
+  aliases: [time to live]
+  short: "Time to live is the lifetime of a cached value, record or lock. When it elapses, the entry expires and the system evicts it or requires a renewal."
+
+- id: kafka
+  term: Kafka
+  aliases: [Apache Kafka]
+  short: "Apache Kafka is a distributed, replicated commit log. Producers append records to the partitions of a topic, and consumers read them in order at their own offsets."
+
+- id: redis
+  term: Redis
+  short: "Redis is an in-memory data-structure store. Applications use it as a cache, a queue or a key-value database, with optional persistence."
+
+- id: kubernetes
+  term: Kubernetes
+  short: "Kubernetes is a container orchestrator. Controllers continuously reconcile the cluster toward the desired state that you declare, scheduling pods onto nodes."
