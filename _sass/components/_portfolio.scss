@@ -84,7 +84,7 @@
 
 .interior-hero .lede,
 .interior-hero--page.interior-hero--stacked .lede {
-  max-width: 48rem;
+  max-width: var(--measure-lede);
   font-size: var(--fs-md);
   line-height: 1.55;
   color: var(--ink-1);
@@ -461,7 +461,7 @@
   justify-self: start;
 }
 
-.case-card--portfolio .post-card__meta > span:last-child {
+.case-card--portfolio .post-card__meta > span:last-child:not(.badge) {
   grid-column: 3;
   grid-row: 1;
   white-space: nowrap;
@@ -738,8 +738,9 @@
 }
 
 .about-profile__copy .lede {
-  max-width: 42rem;
+  max-width: var(--measure-lede);
   margin-block-start: var(--sp-5);
+  font-size: var(--fs-md);
 }
 
 .about-profile__portrait {
@@ -838,8 +839,8 @@
   .template-work-index .interior-hero--with-signals .interior-hero__inner {
     display: grid;
     grid-template-areas: "primary signals";
-    grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.62fr);
-    gap: clamp(2.5rem, 5vw, 5rem);
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.42fr);
+    gap: clamp(2rem, 4vw, 3rem);
     align-items: center;
     padding-block: clamp(1.75rem, 3vw, 2.5rem);
   }
@@ -853,11 +854,11 @@
   }
 
   .template-work-index .interior-hero--with-signals h1 {
-    max-width: 24ch;
+    max-width: 28ch;
   }
 
   .template-work-index .interior-hero--with-signals .lede {
-    max-width: 44rem;
+    max-width: var(--measure-lede);
   }
 
   .template-work-index .interior-hero__signals {
@@ -1730,13 +1731,14 @@
 .capability__evidence span {
   display: block;
   font-size: var(--fs-sm);
+  font-weight: 500;
   color: var(--ink-2);
 }
 
 .capability__evidence a,
 .findings a {
   color: var(--ink-1);
-  text-decoration-color: var(--line-control);
+  text-decoration-color: var(--ink-3);
   text-underline-offset: 0.2em;
 }
 

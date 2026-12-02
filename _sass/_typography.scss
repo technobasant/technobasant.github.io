@@ -146,8 +146,7 @@ abbr[title] {
 // Tabular figures wherever numbers are compared vertically.
 .stats li > strong,
 .portfolio-proof strong,
-.case-glance dd,
-td,
+.table--numeric :is(th, td):not(:first-child),
 time {
   font-variant-numeric: tabular-nums;
 }

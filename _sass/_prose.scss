@@ -34,10 +34,6 @@
 
 // Code keeps the mono face.
 .prose :where(code, kbd, samp, pre) { font-family: var(--font-mono); }
-.template-post .prose {
-  counter-reset: article-section;
-}
-
 .prose > * {
   grid-column: content;
   min-width: 0;
@@ -141,24 +137,6 @@
   display: none;
 }
 
-.template-post .prose > h2 {
-  counter-increment: article-section;
-  display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
-  gap: var(--sp-4);
-  align-items: start;
-}
-
-.template-post .prose > h2::before {
-  content: counter(article-section, decimal-leading-zero);
-  padding-block-start: 0.22em;
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0;
-  color: var(--ink-3);
-}
-
 @media (max-width: 30rem) {
   .template-post .prose > h2 {
     grid-template-columns: 1fr;
@@ -244,7 +222,6 @@
 
 .prose :is(ul, ol):not([class]) > li::marker {
   color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
 }
 
 .prose dl:not([class]) {
@@ -338,7 +315,8 @@
   // above it.
   vertical-align: bottom;
   // Caps beside oldstyle figures look wrong, and headers may carry years.
-  font-variant-numeric: lining-nums tabular-nums;
+  // Not tabular: Inter's `tnum` also widens the hyphen and the period.
+  font-variant-numeric: lining-nums;
 }
 
 .prose thead th {

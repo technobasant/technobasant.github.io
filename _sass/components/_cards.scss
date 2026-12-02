@@ -381,7 +381,6 @@ ol.series-nav__list > li::before {
   align-items: center;
   color: var(--ink-3);
   font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
 }
 
 .series-nav__status {
@@ -917,9 +916,13 @@ ol.series-nav__list > li::before {
   }
 }
 
-.case-decisions th:first-child,
-.case-decisions td:first-child {
-  width: 30%;
+// Side-by-side columns only. A stacked card (<= 40rem) gives its title the
+// whole card, so the 30% never reaches it.
+@media (min-width: 40.001rem) {
+  .case-decisions th:first-child,
+  .case-decisions td:first-child {
+    width: 30%;
+  }
 }
 
 // ── Operating ledger / system path ───────────────────────────────────────────

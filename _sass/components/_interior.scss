@@ -271,8 +271,9 @@
 }
 
 .index-intro > p:first-child {
-  font-size: var(--fs-lg);
-  line-height: 1.45;
+  max-width: var(--measure-lede);
+  font-size: var(--fs-md);
+  line-height: 1.5;
   color: var(--ink-1);
 }
 
@@ -787,8 +788,10 @@
 
 // ── Long-form reading ────────────────────────────────────────────────────────
 .page--body .prose > p:first-child {
-  font-size: var(--fs-lg);
-  line-height: 1.65;
+  max-width: var(--measure-lede);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--ink-1);
 }
 
 .page-actions {
@@ -805,7 +808,7 @@
 
 .resume-proof {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 1px;
   background: var(--line-strong);
 }
@@ -833,26 +836,9 @@
   color: var(--ink-3);
 }
 
-.page--body .prose {
-  counter-reset: page-section;
-}
-
 .page--body .prose > h2 {
-  counter-increment: page-section;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--sp-3);
-  align-items: baseline;
   padding-block-start: var(--sp-5);
   border-block-start: 1px solid var(--line-strong);
-}
-
-.page--body .prose > h2::before {
-  content: counter(page-section, decimal-leading-zero);
-  font-size: var(--fs-xs);
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--ink-3);
 }
 
 // Profile principles and consulting offers use the same numbered editorial
@@ -1308,6 +1294,9 @@
 .case-brief > .section-label,
 .case-scan .case-impact > .section-label {
   margin-block-end: var(--sp-5);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--ink-1);
 }
 
 .case-scan__decision > p {
@@ -1327,7 +1316,8 @@
   display: block;
   margin-block-end: var(--sp-2);
   font-size: var(--fs-sm);
-  color: var(--ink-1);
+  font-weight: 500;
+  color: var(--ink-2);
 }
 
 .case-scan .case-glance {
@@ -1337,6 +1327,10 @@
   background: transparent;
   border: 0;
   border-radius: 0;
+}
+
+.case-scan .case-glance dt {
+  color: var(--ink-2);
 }
 
 .case-scan .case-glance dd + dt {
