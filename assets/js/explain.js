@@ -20,6 +20,21 @@
         var cost = (v.tokens_in * r.in + v.tokens_out * r.out) / 1e6;
         return { cost: cost, value: v.price / cost };
       });
+    },
+    /* A month on a warehouse that bills for being awake. One wake is billed for the
+       work, the auto-stop wait and the stop; a row is how often it wakes ("once": every
+       day, "sessions": the build every day plus the reports in separate sessions on
+       working days) or that it never stops ("window" and "always" give the hours).
+       A row marked `about` prices whole hours, as the post's "about 30" does. */
+    idle_billing: function (v, rows) {
+      var wake = (v.autostop * 60 + v.work_s + v.stop_s) / 3600;
+      return rows.map(function (r) {
+        var h = r.kind === "once" ? v.days * wake
+          : r.kind === "sessions" ? (v.days + r.days * v.sessions) * wake
+          : r.kind === "window" ? r.days * r.hours : r.hours;
+        if (r.about) h = Math.round(h);
+        return { hours: h, value: h * v.dbu * v.price };
+      });
     }
   };
 
@@ -31,6 +46,66 @@
   var usd = function (x) { return "$" + (Math.round(+(x * 100).toPrecision(12)) / 100).toFixed(2); };
   var list = function (a) {
     return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + ", and " + a[a.length - 1];
+  };
+
+  /* Whole dollars, hours to a decimal while they are few, and a length of time. */
+  var dollars = function (x) { return "$" + fmt(x); };
+  var hours = function (h) { return h < 10 ? h.toFixed(1) : fmt(h); };
+  var plural = function (n, w) { return n + " " + w + (n === 1 ? "" : "s"); };
+  var span = function (s) {
+    var m = Math.floor(s / 60), r = Math.round(s % 60);
+    return (m ? plural(m, "minute") : "") + (m && r ? " " : "") + (r || !m ? plural(r, "second") : "");
+  };
+
+  /* ── Views ────────────────────────────────────────────────────────────────
+     How an explorer reads its formula's rows. `draw` gives each row its detail under
+     the label (`sub`), the text of its result (`out`) and whether it is `beaten`, and
+     returns the top of the bar scale, the key line, the verdict, and `mark`, where a
+     reader's line crosses the bars. A view with `mark` draws that line, one with
+     `legend` draws the swatches; `solid` bars carry no state. */
+  var VIEWS = {
+    break_even: {
+      mark: true,
+      legend: [["xp__sw xp__sw--on", "Instance cheaper"], ["xp__sw", "API cheaper"]],
+      draw: function (v, res, cfg) {
+        var top = v.rate, less = [], more = [];
+        res.forEach(function (x, i) {
+          x.beaten = v.rate > x.value;
+          x.out = fmt(x.value);
+          x.sub = "$" + money(x.cost) + " an answer";
+          top = Math.max(top, x.value);
+          (x.beaten ? less : more).push.apply(x.beaten ? less : more, cfg.rows[i].names);
+        });
+        return {
+          top: top,
+          mark: v.rate,
+          key: "Your rate: " + fmt(v.rate) + " " + cfg.unit,
+          verdict: "At " + fmt(v.rate) + " " + cfg.unit + ", an instance at " + usd(v.price) + " an hour costs " +
+            (less.length ? "less than " + list(less) : "") + (less.length && more.length ? ", but " : "") +
+            (more.length ? "more than " + list(more) : "") + "."
+        };
+      }
+    },
+    idle_billing: {
+      solid: true,
+      draw: function (v, res, cfg) {
+        var top = 0, kind = {}, billed = v.autostop * 60 + v.work_s + v.stop_s;
+        res.forEach(function (x, i) {
+          var about = cfg.rows[i].about ? "about " : "";
+          kind[cfg.rows[i].kind] = x;
+          x.out = about + dollars(x.value);
+          x.sub = about + hours(x.hours) + " hours awake";
+          top = Math.max(top, x.value);
+        });
+        return {
+          top: top,
+          key: usd(v.dbu * v.price) + " an hour awake: " + v.dbu + " DBU at " + usd(v.price),
+          verdict: "At a " + v.autostop + "-minute auto-stop, each wake is billed for " + span(billed) + ", " +
+            Math.round((v.autostop * 60 + v.stop_s) * 100 / billed) + "% of it the wait to stop. The warehouse costs " +
+            dollars(kind.once.value) + " a month woken once a day and " + dollars(kind.window.value) + " awake through working hours."
+        };
+      }
+    }
   };
 
   function el(tag, attrs, text) {
@@ -189,7 +264,7 @@
      Inputs are a range and a number field kept in sync; the range only snaps the
      displayed value, so a typed or preset value (0.8048) stays exact. */
   function explorer(root) {
-    var cfg = JSON.parse(root.dataset.config), calc = FORMULAS[cfg.formula], id = root.id;
+    var cfg = JSON.parse(root.dataset.config), calc = FORMULAS[cfg.formula], view = VIEWS[cfg.formula], id = root.id;
     var vals = {}, fields = el("div", { "class": "xp__fields" }), more = el("div", { "class": "xp__fields" }), ctl = {};
     cfg.inputs.forEach(function (i) { vals[i.id] = i.default; });
 
@@ -242,16 +317,20 @@
     var out = el("div", { "class": "xp__out" });
     var key = el("p", { "class": "xp__key" });
     var keyText = el("span");
-    var keyI = el("i", { "class": "xp__keymark" });
     var keyBox = el("span");
-    keyBox.append(keyI, keyText);
-    var legend = el("span", { "class": "xp__legend" });
-    [["xp__sw xp__sw--on", "Instance cheaper"], ["xp__sw", "API cheaper"]].forEach(function (l) {
-      var item = el("span");
-      item.append(el("i", { "class": l[0], "aria-hidden": "true" }), l[1]);
-      legend.appendChild(item);
-    });
-    key.append(keyBox, legend);
+    if (view.mark) keyBox.append(el("i", { "class": "xp__keymark" }));
+    keyBox.append(keyText);
+    key.appendChild(keyBox);
+    if (view.legend) {
+      var legend = el("span", { "class": "xp__legend" });
+      view.legend.forEach(function (l) {
+        var item = el("span");
+        item.append(el("i", { "class": l[0], "aria-hidden": "true" }), l[1]);
+        legend.appendChild(item);
+      });
+      key.appendChild(legend);
+    }
+    if (view.solid) root.classList.add("xp--solid");
     var rows = cfg.rows.map(function (r) {
       var row = el("div", { "class": "xp__row" }), lab = el("span", { "class": "xp__rl" });
       var cost = el("span", { "class": "xp__unit" });
@@ -265,7 +344,8 @@
         if (w.indexOf("-") > -1) lab.append(el("span", { "class": "xp__nb" }, w)); else lab.append(w);
       });
       lab.append(el("br"), cost);
-      track.append(fill, mark);
+      track.appendChild(fill);
+      if (view.mark) track.appendChild(mark);
       row.append(lab, track, o);
       return { row: row, cost: cost, fill: fill, mark: mark, o: o };
     });
@@ -275,22 +355,17 @@
     out.appendChild(verdict);
 
     function render() {
-      var res = calc(vals, cfg.rows), top = vals.rate, less = [], more = [];
-      res.forEach(function (x) { top = Math.max(top, x.value); });
-      top = top || 1;
+      var res = calc(vals, cfg.rows), d = view.draw(vals, res, cfg), top = d.top || 1;
       res.forEach(function (x, i) {
-        var r = rows[i], beaten = vals.rate > x.value;
+        var r = rows[i];
         r.fill.style.width = (x.value / top * 100) + "%";
-        r.mark.style.left = (vals.rate / top * 100) + "%";
-        r.o.value = fmt(x.value);
-        r.cost.textContent = "$" + money(x.cost) + " an answer";
-        r.row.classList.toggle("is-beaten", beaten);
-        (beaten ? less : more).push.apply(beaten ? less : more, cfg.rows[i].names);
+        if (view.mark) r.mark.style.left = (d.mark / top * 100) + "%";
+        r.o.value = x.out;
+        r.cost.textContent = x.sub;
+        r.row.classList.toggle("is-beaten", !!x.beaten);
       });
-      keyText.textContent = "Your rate: " + fmt(vals.rate) + " " + cfg.unit;
-      verdict.value = "At " + fmt(vals.rate) + " " + cfg.unit + ", an instance at " + usd(vals.price) + " an hour costs " +
-        (less.length ? "less than " + list(less) : "") + (less.length && more.length ? ", but " : "") +
-        (more.length ? "more than " + list(more) : "") + ".";
+      keyText.textContent = d.key;
+      verdict.value = d.verdict;
       cfg.inputs.forEach(function (i) {
         ctl[i.id].presets.forEach(function (p) { p[0].setAttribute("aria-pressed", vals[i.id] === p[1]); });
       });
@@ -310,5 +385,5 @@
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   }
-  if (typeof module !== "undefined") module.exports = { FORMULAS: FORMULAS, fmt: fmt, money: money, usd: usd, list: list };
+  if (typeof module !== "undefined") module.exports = { FORMULAS: FORMULAS, VIEWS: VIEWS, fmt: fmt, money: money, usd: usd, list: list };
 })();

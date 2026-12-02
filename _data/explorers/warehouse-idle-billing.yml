@@ -1,0 +1,96 @@
+# Trade-off explorer for _posts/2026-10-19-warehouse-billed-for-waiting-to-stop.md.
+#
+# Formula `idle_billing` (explain.js registry): a serverless SQL warehouse is billed for
+# the time it is awake, so one wake is billed for
+#   work_s + auto-stop window + stop_s seconds,
+# and a month's hours awake are the wakes in it times that. A row says how often the
+# warehouse wakes (`kind`) or that it never stops (`window`, `always`); the price is
+# hours x DBU an hour x price per DBU.
+#
+# Where each default comes from (all from the post):
+#   autostop  10 minutes   "with the default 10-minute auto-stop"
+#   work_s    36 seconds   11 min 9 s billed, less the 10 min 33 s after the last statement
+#   stop_s    33 seconds   10 min 33 s after the last statement, less the 10-minute auto-stop
+#                          (the table: Stopping 11:11:13.3, Stopped 11:11:43.4)
+#   dbu       4 an hour    "4 DBU an hour of uptime" on the 2X-Small
+#   price     $0.91 a DBU  "a DBU of serverless SQL is $0.91" in AWS EU (Ireland)
+#   sessions  6            "reports in six separate sessions on working days"
+#   days      30.4         days_per_month in the post's cost/workloads.yml (the $996 Medium
+#                          figure is 1.5 h x 24 DBU x $0.91 x 30.4)
+#   rows      22 days, 12 hours, 730 hours: the post's own table
+# At these settings the day is 669 s = 0.743 DBU = $0.68, an hour is $3.64, and the rows
+# read 5.6 h and $21; about 30 h and about $109; 264 h and $961; 730 h and $2,657.
+# A row marked `about` rounds its hours to whole hours before pricing them, as the post's
+# "about 30 / about $109" does (30 x $3.64 = $109.20).
+#
+# An input may carry `prefix` (drawn inside the field, ahead of the number) and `advanced`
+# (put behind More assumptions). `out_wide` gives the result column room for "about $109".
+title: "What the month costs, by how often the warehouse wakes"
+formula: idle_billing
+unit: "a month"
+out_wide: true
+inputs:
+  - id: autostop
+    label: "Auto-stop"
+    unit: "minutes idle"
+    min: 1
+    max: 60
+    step: 1
+    default: 10
+    presets:
+      - { label: "1 minute", value: 1 }
+      - { label: "10 minutes, the default", value: 10 }
+  - id: sessions
+    label: "Report sessions on a working day"
+    unit: "sessions"
+    min: 1
+    max: 24
+    step: 1
+    default: 6
+  - id: price
+    label: "Price of a DBU"
+    unit: "a DBU"
+    prefix: "$"
+    min: 0.1
+    max: 2
+    step: 0.01
+    default: 0.91
+  - id: work_s
+    label: "Billed seconds before the last statement ends"
+    unit: "seconds"
+    min: 0
+    max: 600
+    step: 1
+    default: 36
+    advanced: true
+  - id: stop_s
+    label: "Seconds to stop after the auto-stop window"
+    unit: "seconds"
+    min: 0
+    max: 120
+    step: 1
+    default: 33
+    advanced: true
+  - id: dbu
+    label: "DBU an hour of the size"
+    unit: "DBU an hour"
+    min: 1
+    max: 100
+    step: 1
+    default: 4
+    advanced: true
+  - id: days
+    label: "Days in a month"
+    unit: "days"
+    min: 28
+    max: 31
+    step: 0.1
+    default: 30.4
+    advanced: true
+rows:
+  - { label: "Woken once a day: the build, then the reports", kind: once }
+  - { label: "The build, and reports in separate sessions on working days", kind: sessions, days: 22, about: true }
+  - { label: "Awake through EU working hours, 12 hours on 22 days", kind: window, days: 22, hours: 12 }
+  - { label: "Awake all month", kind: always, hours: 730 }
+notes:
+  - "List price in AWS EU (Ireland) for the smallest serverless SQL warehouse, with no discount. Each session is billed as a full wake: the work, the auto-stop wait and the stop."

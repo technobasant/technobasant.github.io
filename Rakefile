@@ -905,10 +905,12 @@ CSS_GZIP_CEILING = 25_000
 
 # The explainer assets (_plugins/explain.rb) load only on pages that hold a
 # component, so they carry their own, much smaller ceilings and the main one above
-# is unchanged.
+# is unchanged. explain.js went from 6,000 to 8,000 when the second formula and the
+# per-formula views (so an explorer is not tied to one chart and verdict) were added:
+# readable code kept, not minified.
 EXPLAIN_BUDGETS = {
   "assets/css/explain.css" => 5_000,
-  "assets/js/explain.js" => 6_000
+  "assets/js/explain.js" => 8_000
 }.freeze
 
 def gzip_size(path)

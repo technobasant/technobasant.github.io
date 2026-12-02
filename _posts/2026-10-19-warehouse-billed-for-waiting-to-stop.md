@@ -94,6 +94,8 @@ Each separate session costs at least the auto-stop period: an analyst who opens 
 
 The last row is the one that changed the design. The company's stage-3 assistant answers customers, who ask at any hour, so a warehouse serving it never stops: $2,657 a month at the smallest size, more than the assistant's whole $1,500 ceiling, before a single model token, which costs the same assistant about $19 a month. Its queries go to the usage store the product already keeps awake, as the [AI architecture](/work/ai-platform-architecture/) now records.
 
+{% include explorer.html id="warehouse-idle-billing" %}
+
 <div class="callout callout--note" markdown="1">
 **Boundary.** One day, one warehouse of the smallest size, on Databricks Free Edition, whose warehouse is in US East: the billing table's DBUs are measured, the dollars are list price for the company's EU region and include no discount. Serverless start-up was about 2 seconds here; a larger size or a cold region may take longer. Auto-stop was the default 10 minutes; a shorter one shortens every tail and wakes the warehouse more often. At 36 months the company's data is about 14 times larger, and keeping the reports to seconds will need a bigger size, whose rate scales the same arithmetic.
 </div>

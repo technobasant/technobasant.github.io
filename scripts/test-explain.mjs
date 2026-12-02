@@ -16,14 +16,16 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { FORMULAS, fmt, money, usd } = createRequire(import.meta.url)(join(root, "assets/js/explain.js"));
-const data = JSON.parse(
-  execFileSync(
-    "ruby",
-    ["-ryaml", "-rjson", "-e", "puts JSON.generate(YAML.load_file(ARGV[0]))", join(root, "_data/explorers/self-host-break-even.yml")],
-    { encoding: "utf8" },
-  ),
-);
+const { FORMULAS, VIEWS, fmt, money, usd } = createRequire(import.meta.url)(join(root, "assets/js/explain.js"));
+const load = (name) =>
+  JSON.parse(
+    execFileSync(
+      "ruby",
+      ["-ryaml", "-rjson", "-e", "puts JSON.generate(YAML.load_file(ARGV[0]))", join(root, "_data/explorers", name)],
+      { encoding: "utf8" },
+    ),
+  );
+const data = load("self-host-break-even.yml");
 
 const defaults = Object.fromEntries(data.inputs.map((i) => [i.id, i.default]));
 const price = Object.fromEntries(data.inputs.find((i) => i.id === "price").presets.map((p) => [p.label, p.value]));
@@ -72,4 +74,67 @@ if (existsSync(page)) {
   console.log("    " + verdict);
 } else {
   console.log(`skip static comparison: ${page} not built`);
+}
+
+// ── Warehouse idle billing ───────────────────────────────────────────────────
+// _posts/2026-10-19-warehouse-billed-for-waiting-to-stop.md. At the data file's defaults the
+// explorer must give every figure the post prints for the day and for the month.
+const w = load("warehouse-idle-billing.yml");
+const wd = Object.fromEntries(w.inputs.map((i) => [i.id, i.default]));
+const wres = FORMULAS[w.formula](wd, w.rows);
+const wview = VIEWS[w.formula].draw(wd, wres, w);
+
+// The day: "billed for 11 minutes 9 seconds ... 0.743 DBU ... about $0.68", 10 min 33 s of it
+// (95%) after the last statement, "an hour of the smallest warehouse is $3.64".
+const billed = wd.autostop * 60 + wd.work_s + wd.stop_s;
+assert.equal(billed, 11 * 60 + 9, "one wake bills 11 min 9 s");
+assert.equal(wd.autostop * 60 + wd.stop_s, 10 * 60 + 33, "10 min 33 s after the last statement");
+assert.equal(Math.round(((wd.autostop * 60 + wd.stop_s) * 100) / billed), 95);
+const dayDbu = (billed / 3600) * wd.dbu;
+assert.equal(dayDbu.toFixed(3), "0.743");
+assert.equal((dayDbu * wd.price).toFixed(2), "0.68");
+assert.equal(usd(wd.dbu * wd.price), "$3.64");
+// The post's Medium-warehouse figure uses the same days a month: 1.5 h x 24 DBU x $0.91 x 30.4.
+assert.equal(Math.round(1.5 * 24 * wd.price * wd.days), 996);
+console.log(`ok  one day: ${billed} s billed, ${dayDbu.toFixed(3)} DBU, $${(dayDbu * wd.price).toFixed(2)}, 95% waiting, $3.64 an hour, Medium $996`);
+
+// The month table: 5.6 h $21; about 30 h about $109; 264 h $961; 730 h $2,657.
+assert.deepEqual(
+  wview.verdict,
+  "At a 10-minute auto-stop, each wake is billed for 11 minutes 9 seconds, 95% of it the wait to stop. " +
+    "The warehouse costs $21 a month woken once a day and $961 awake through working hours.",
+);
+assert.deepEqual(wres.map((x) => x.sub), ["5.6 hours awake", "about 30 hours awake", "264 hours awake", "730 hours awake"]);
+assert.deepEqual(wres.map((x) => x.out), ["$21", "about $109", "$961", "$2,657"]);
+console.log("ok  month: " + wres.map((x, i) => `${x.sub.replace(" hours awake", " h")} ${x.out}`).join("; "));
+console.log("    " + wview.key);
+console.log("    " + wview.verdict);
+
+// The one-minute auto-stop the post's boundary paragraph mentions, from the proof of concept's
+// 0005 decision (linked from the post's source): a day on it "at about $0.13".
+const one = { ...wd, autostop: 1 };
+assert.equal((((one.autostop * 60 + one.work_s + one.stop_s) / 3600) * one.dbu * one.price).toFixed(2), "0.13");
+console.log("ok  one-minute auto-stop: a day costs $0.13");
+// A shorter auto-stop never raises a cost; the always-awake rows do not move.
+const shorter = FORMULAS[w.formula]({ ...wd, autostop: 5 }, w.rows).map((x) => x.value);
+assert.ok(shorter[0] < wres[0].value && shorter[1] < wres[1].value);
+assert.equal(shorter[2], wres[2].value);
+assert.equal(shorter[3], wres[3].value);
+
+const wpage = join(process.argv[2] || join(root, "_site"), "writing/warehouse-billed-for-waiting-to-stop/index.html");
+if (existsSync(wpage)) {
+  const html = readFileSync(wpage, "utf8");
+  const fig = html.slice(html.indexOf('id="xp-warehouse-idle-billing"'));
+  const trs = [...fig.matchAll(/<tr[^>]*><th[^>]*>([^<]+)<\/th><td[^>]*>([^<]+)<\/td><td[^>]*>([^<]+)<\/td><\/tr>/g)];
+  assert.equal(trs.length, w.rows.length);
+  trs.forEach((m, i) => {
+    assert.equal(m[1], w.rows[i].label);
+    assert.equal(m[2] + " hours awake", wres[i].sub, `static hours for ${m[1]}`);
+    assert.equal(m[3], wres[i].out, `static cost for ${m[1]}`);
+  });
+  const sv = fig.match(/<p class="xp__verdict">([^<]+)<\/p>/)[1];
+  assert.equal(sv, wview.verdict, "static verdict equals the script's");
+  console.log(`ok  static table and verdict match the formula (${trs.length} rows)`);
+} else {
+  console.log(`skip static comparison: ${wpage} not built`);
 }

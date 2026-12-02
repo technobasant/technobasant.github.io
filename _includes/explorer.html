@@ -5,9 +5,14 @@
   The markup below is the complete page without script: a table of the defaults'
   results, the verdict at those defaults, and the notes (optional). Prices in the
   verdict are shown to cents; the arithmetic keeps the full price. The static results are
-  computed here in Liquid for the `break_even` formula, in the same operation
-  order as the script's, and scripts/test-explain.mjs checks the two agree. A new
-  formula needs a registry entry in explain.js and a branch here.
+  computed here in Liquid for each formula (`break_even`, `idle_billing`), in the same
+  operation order as the script's, and scripts/test-explain.mjs checks the two agree.
+  A new formula needs a registry entry and a view in explain.js (the view says how its
+  rows read: label detail, result text, verdict, and whether it draws a reader's line
+  and legend) and a branch here. Config keys read besides title, formula, unit, inputs,
+  rows and notes: `out_wide` (more room for the result column), and per input `prefix`,
+  `advanced` and `presets`. The Liquid for `idle_billing` takes integer defaults for
+  auto-stop, work_s and stop_s.
 {%- endcomment -%}
 {%- assign d = site.data.explorers[include.id] -%}
 {%- for i in d.inputs -%}
@@ -16,6 +21,12 @@
 {%- when "rate" -%}{%- assign v_rate = i.default -%}
 {%- when "tokens_in" -%}{%- assign v_in = i.default -%}
 {%- when "tokens_out" -%}{%- assign v_out = i.default -%}
+{%- when "autostop" -%}{%- assign a_stop = i.default -%}
+{%- when "work_s" -%}{%- assign w_s = i.default -%}
+{%- when "stop_s" -%}{%- assign s_s = i.default -%}
+{%- when "dbu" -%}{%- assign dbu = i.default -%}
+{%- when "sessions" -%}{%- assign sess = i.default -%}
+{%- when "days" -%}{%- assign dpm = i.default -%}
 {%- endcase -%}
 {%- endfor -%}
 {%- capture rate_s -%}{%- if v_rate >= 1000 -%}{{ v_rate | divided_by: 1000 }},{{ v_rate | modulo: 1000 | prepend: "000" | slice: -3, 3 }}{%- else -%}{{ v_rate }}{%- endif -%}{%- endcapture -%}
@@ -23,9 +34,36 @@
 {%- capture price_s -%}{{ cents | divided_by: 100 }}.{{ cents | modulo: 100 | prepend: "00" | slice: -2, 2 }}{%- endcapture -%}
 {%- assign less = "" | split: "," -%}
 {%- assign more = "" | split: "," -%}
-<figure class="xp xp--explorer" id="xp-{{ include.id }}" data-explain="explorer" aria-labelledby="xp-{{ include.id }}-t" data-config="{{ d | jsonify | escape }}">
+<figure class="xp xp--explorer{% if d.out_wide %} xp--out-wide{% endif %}" id="xp-{{ include.id }}" data-explain="explorer" aria-labelledby="xp-{{ include.id }}-t" data-config="{{ d | jsonify | escape }}">
 <p class="xp__title" id="xp-{{ include.id }}-t">{{ d.title | escape }}</p>
 <div class="xp__static">
+{%- if d.formula == "idle_billing" -%}
+{%- assign billed = a_stop | times: 60 | plus: w_s | plus: s_s -%}
+{%- assign tail = a_stop | times: 60 | plus: s_s -%}
+{%- assign mins = billed | divided_by: 60 -%}
+{%- assign secs = billed | modulo: 60 -%}
+{%- assign share = tail | times: 100.0 | divided_by: billed | round -%}
+{%- assign wake = billed | divided_by: 3600.0 -%}
+<table class="xp__table" aria-label="{{ d.title | escape }}: hours awake and cost {{ d.unit | escape }} for each way of using the warehouse, at the defaults">
+<thead><tr><th scope="col">How the warehouse is used</th><th scope="col" class="num">Hours awake a month</th><th scope="col" class="num">A month at list price</th></tr></thead>
+<tbody>
+{%- for r in d.rows -%}
+{%- case r.kind -%}
+{%- when "once" -%}{%- assign h = dpm | times: wake -%}
+{%- when "sessions" -%}{%- assign h = r.days | times: sess | plus: dpm | times: wake -%}
+{%- when "window" -%}{%- assign h = r.days | times: r.hours -%}
+{%- else -%}{%- assign h = r.hours -%}
+{%- endcase -%}
+{%- if r.about -%}{%- assign h = h | round -%}{%- endif -%}
+{%- assign c = h | times: dbu | times: v_price | round -%}
+{%- capture c_s -%}${%- if c >= 1000 -%}{{ c | divided_by: 1000 }},{{ c | modulo: 1000 | prepend: "000" | slice: -3, 3 }}{%- else -%}{{ c }}{%- endif -%}{%- endcapture -%}
+{%- if r.kind == "once" -%}{%- assign once_s = c_s -%}{%- elsif r.kind == "window" -%}{%- assign window_s = c_s -%}{%- endif %}
+<tr><th scope="row">{{ r.label | escape }}</th><td class="num">{% if r.about %}about {% endif %}{% if h < 10 %}{{ h | round: 1 }}{% else %}{{ h | round }}{% endif %}</td><td class="num">{% if r.about %}about {% endif %}{{ c_s }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+<p class="xp__verdict">At a {{ a_stop }}-minute auto-stop, each wake is billed for {{ mins }} minute{% if mins != 1 %}s{% endif %}{% if secs > 0 %} {{ secs }} second{% if secs != 1 %}s{% endif %}{% endif %}, {{ share }}% of it the wait to stop. The warehouse costs {{ once_s }} a month woken once a day and {{ window_s }} awake through working hours.</p>
+{%- else %}
 <table class="xp__table" aria-label="{{ d.title | escape }}: {{ d.unit | escape }} for each hosted model, at the defaults">
 <thead><tr><th scope="col">Hosted model replaced</th><th scope="col" class="num">One answer costs</th><th scope="col" class="num">Break-even, {{ d.unit | escape }}</th></tr></thead>
 <tbody>
@@ -41,6 +79,7 @@
 </tbody>
 </table>
 <p class="xp__verdict">At {{ rate_s }} {{ d.unit | escape }}, an instance at ${{ price_s }} an hour costs {% if less.size > 0 %}less than {{ less | array_to_sentence_string }}{% endif %}{% if less.size > 0 and more.size > 0 %}, but {% endif %}{% if more.size > 0 %}more than {{ more | array_to_sentence_string }}{% endif %}.</p>
+{%- endif %}
 </div>
 {%- if d.notes.size > 0 %}
 <ul class="xp__notes">

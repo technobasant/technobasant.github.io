@@ -47,8 +47,11 @@
     margin-block-end: var(--sp-2);
   }
 
+  // align-content keeps a field's own rows together when a neighbour in the same
+  // grid row is taller (a field with preset chips), so the two number boxes line up.
   .xp__field {
     display: grid;
+    align-content: start;
     gap: var(--sp-2);
     min-width: 0;
   }
@@ -182,7 +185,7 @@
 
   .xp__row {
     display: grid;
-    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 4.25rem;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) var(--xp-out, 4.25rem);
     align-items: center;
     gap: 0 var(--sp-3);
     padding-block: var(--sp-2);
@@ -206,8 +209,18 @@
     border-radius: var(--r-sm);
   }
 
-  .xp__row.is-beaten .xp__fill {
+  .xp__row.is-beaten .xp__fill,
+  &.xp--solid .xp__fill {
     background: var(--accent);
+  }
+
+  // A result that is a price ("about $109") needs more than a bare number's width.
+  &.xp--out-wide {
+    --xp-out: 6rem;
+
+    .xp__ro {
+      white-space: nowrap;
+    }
   }
 
   // The reader's rate: a line through every track, taller than the bar so the
@@ -268,7 +281,7 @@
     }
 
     .xp__row {
-      grid-template-columns: minmax(0, 1fr) 4.25rem;
+      grid-template-columns: minmax(0, 1fr) var(--xp-out, 4.25rem);
       grid-template-areas: "l l" "t v";
       row-gap: var(--sp-1);
     }
