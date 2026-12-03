@@ -51,7 +51,7 @@ layout: default
       {%- for _slug in _sg.cases %}
       {%- assign item = site.work | where: "slug", _slug | first %}
       {%- if item %}
-      {% include case-card.html item=item variant="feature" %}
+      {% include case-card.html item=item variant="feature" heading="h4" %}
       {%- endif %}
       {%- endfor %}
     </div>
