@@ -3,7 +3,7 @@ title: "Validation picked the fraud model that had read the future"
 seo_title: "Point-in-time joins: why a leaky fraud model wins validation"
 description: "A naively joined fraud model beat the point-in-time one on validation, 0.746 to 0.681 AUC-PR, then scored 0.363 to 0.941 on the next two weeks. Why it happened."
 date: 2026-10-14 09:15:00 +0545
-last_modified_at: 2026-10-14
+last_modified_at: 2026-12-03
 type: essay
 pillar: ai-systems
 series: reference-systems
@@ -188,7 +188,7 @@ What does carry signal, and what each costs:
 
 - **Recall on the chargebacks that have arrived** is the only monitor that tracks the damage directly. It is about two weeks late, because the labels are, and one of its three detections was an alarm already raised before the drift began.
 - **The flag rate** is the fastest label-free signal, and at \|z\| > 4 it is noise. Fraud arrives in bursts, the binomial variance is too small for that, and drift-free runs reached z = 11. At \|z\| > 8 it is quiet and missed three drifts in five.
-- **Hour-matched feature PSI** is still worth running, for a different job. On the live stack, a 50% price rise fired the alert 49 seconds after the first drifted payment, and not on the day before. It catches broken inputs and pricing changes. It does not catch fraudsters adapting.
+- **Hour-matched feature PSI** is still worth running, for a different job. On the live stack, a 50% price rise fired the alert 33.5 seconds after the first drifted payment, and not on the day before. It catches broken inputs and pricing changes. It does not catch fraudsters adapting.
 
 None of these caught the tactics drift both quickly and quietly, and the repository reports that as a limit instead of tuning a threshold until a chart looks good. The next thing to measure is monitoring the slice the model flags rather than all traffic — the decisions, not the population.
 

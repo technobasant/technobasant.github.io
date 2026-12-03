@@ -426,13 +426,13 @@ rtml_cost_saved:
   context: "AUC-PR 0.941, recall 0.954 at precision 0.668, flagging 1.2% of payments. The absolute figures describe the generator; the comparisons are the finding."
 
 rtml_parity:
-  value: "99.905%"
+  value: "99.884%"
   label: "of 9,500 live requests served exactly the training features"
   method: "features logged by the API compared with Feast's point-in-time join for the same transactions, on a live stack replaying a day in about seven minutes"
   scope: "independent"
   source: "realtime-ml (2026)"
-  window: "measured 2026-10 · replay speed"
-  context: "All nine disagreements are stream lag, five of them card-testing rows; at real speed fewer would disagree, and that has not been measured."
+  window: "measured 2026-12 · replay speed"
+  context: "The 11 disagreements are stream lag, three of them card-testing rows and one account takeover; at real speed fewer would disagree, and that has not been measured."
 
 rtml_drift_psi:
   value: "0 of 5"
@@ -444,13 +444,13 @@ rtml_drift_psi:
   context: "The drift cost 3 to 9 points of recall. Flag rate at |z| > 4 caught 5 of 5 in a median 48 h with 17.2% false alarms; recall on arrived chargebacks caught 3 of 5, about 300 h late."
 
 rtml_serve_p99:
-  value: "≤ 4.3 ms"
+  value: "3.4 ms"
   label: "server-side p99 to fetch features and score"
-  method: "the API's own timer around the Feast online read and the model, at 25, 50 and 100 requests/s after a 500-request warm-up (whose p99 was 22.4 ms); 9,000 requests, 0 errors; every container on one 8-CPU VM, so no network hops"
+  method: "the API's own timer around the Feast online read and the model, at 25, 50 and 100 requests/s after a 500-request warm-up (whose p99 was 5.1 ms); 9,000 requests, 0 errors; every container on one 8-CPU VM, so no network hops"
   scope: "independent"
   source: "realtime-ml (2026)"
-  window: "measured 2026-10"
-  context: "The client saw p99 of 34–257 ms over the same requests; that tail sits between the two timers and is not yet explained."
+  window: "measured 2026-12"
+  context: "The client saw p99 of 8–10 ms, down from 34–257 ms once the Redis read moved off the event loop. A second run on a loaded host had one 468 ms client p99 at 50/s, which the server timer also saw (39 ms)."
 
 # ── streaming-platform: Kafka, Flink, ClickHouse, Iceberg (2026) ────────────
 stream_failure_exactness:

@@ -4,7 +4,7 @@ seo_title: "realtime-ml — Real-Time Fraud Scoring with Point-in-Time Features"
 hook: "Most real-time models fail before they are served: in a join that reads the future, a backfill that disagrees with the stream, labels that arrive weeks late"
 description: "Open-source real-time fraud scoring on Kafka, Feast and MLflow, built to measure what leakage, skew, late labels and drift each cost, not just avoid them."
 date: 2026-10-14
-last_modified_at: 2026-10-14
+last_modified_at: 2026-12-03
 kind: open-source
 pillar: ai-systems
 related: [evalproof, streaming-platform, dataset-registry]
@@ -96,15 +96,15 @@ On the two weeks after training, with true labels, the champion reached AUC-PR 0
 
 The leakage measurement is the one that changed how I would review a training pipeline. With features joined naively, the model scored 0.746 on validation against 0.681 for the point-in-time join — and then 0.363 against 0.941 on the following two weeks. Every naive training row took its customer features from a row timestamped after the transaction.
 
-The SQL backfill and the stream state machine agreed on 100% of 68,273 replayed rows. A planted defect changed 16.84% of one feature and was caught at the feature level, while AUC-PR, flag rate and cost saving were unchanged to three decimals — a model-level parity check would have passed it. On the running stack, 99.905% of 9,500 live requests were served exactly the point-in-time features; all nine disagreements were stream lag at replay speed.
+The SQL backfill and the stream state machine agreed on 100% of 68,273 replayed rows. A planted defect changed 16.84% of one feature and was caught at the feature level, while AUC-PR, flag rate and cost saving were unchanged to three decimals — a model-level parity check would have passed it. On the running stack, 99.884% of 9,500 live requests were served exactly the point-in-time features; all 11 disagreements were stream lag at replay speed.
 
-Scoring took a server-side p50 of 0.54–0.73 ms and a p99 of 3.5–4.3 ms at 25, 50 and 100 requests per second, with no errors. Offline, the gate promoted the device-feature model at a saving of $0.109 per transaction (95% CI 0.085 to 0.137) over 68,016 paired shadow transactions, and refused a reseeded copy, an underfit model, and an oversized one that beat only the weaker champion. Live, it promoted the same model and the API was serving it 6.1 seconds later.
+Scoring took a server-side p50 of 0.55–0.80 ms and a p99 of 3.4 ms at 25, 50 and 100 requests per second, with no errors; the client saw a p99 of 8–10 ms. Offline, the gate promoted the device-feature model at a saving of $0.109 per transaction (95% CI 0.085 to 0.137) over 68,016 paired shadow transactions, and refused a reseeded copy, an underfit model, and an oversized one that beat only the weaker champion. Live, it promoted the same model and the API was serving it 4 seconds later.
 
 ## What the measurements refused to show
 
 **Drift monitoring does not work well here, and that is the finding.** When fraudsters slowed down and stayed closer to normal, recall fell 3 to 9 points. Feature PSI never fired on that change, and neither did score PSI: fraud is 0.8% of traffic, and when it changes tactics the population barely moves. The flag rate caught all five drifts in a median 48 hours at a threshold that also fired on 17.2% of drift-free windows. Recall on the chargebacks that had arrived tracked the real damage and was about 300 hours late.
 
-**The client-side latency tail is not explained.** Inside the API, p99 stayed under 5 ms. The client saw p99 of up to 257 ms at 100 requests per second over the same requests. Moving the Kafka producer off the replay's event loop removed the largest cause; at least one more remains between the two timers.
+**The client-side latency tail was two stalls on two event loops.** Inside the API, p99 stayed under 5 ms while the client saw up to 257 ms at 100 requests per second. Moving the Kafka producer off the replay's event loop removed the larger cause. The second was in the API: the Feast read ran on its event loop, so a request waited behind another's Redis round trip before the server's timer started. With the read in its own thread pool, the client p99 is 8–10 ms at every rate. A second run on a loaded host still had one 468 ms p99 at 50/s, and the server's own p99 rose to 39 ms with it: that one was CPU, and a tail figure for an SLO needs a quiet host.
 
 **Calibration is good on average and wrong where it matters.** The expected calibration error is 0.002 because nearly every score is near zero and correct. In the top 1% the model is consistently under-confident — a score of 0.42 was fraud 67% of the time — because it learned P(chargeback), and 17% of frauds in its training window were never reported.
 

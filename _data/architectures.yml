@@ -203,7 +203,7 @@ realtime-ml:
       note: "Matched the SQL backfill on 100% of 68,273 rows; a planted defect was caught per feature."
     - name: "Score"
       tech: ["FastAPI", "LightGBM"]
-      note: "Served point-in-time features on 99.905% of 9,500 live requests; server p99 under 5 ms."
+      note: "Served point-in-time features on 99.884% of 9,500 live requests; client p99 8–10 ms."
     - name: "Gate"
       tech: ["evalproof", "MLflow"]
       note: "Promotes only on a significant paired saving within 2 ms p99; refused a reseeded copy."
