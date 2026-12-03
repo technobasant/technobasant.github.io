@@ -17,15 +17,16 @@ layout: default
 {%- endcomment -%}
 {%- assign _kinds = "practice,consulting,open-source,lab,production" | split: "," -%}
 {%- comment -%}
-  Selected work: the cases named in the page's `selected` list, large, above the
-  catalogue. They are taken out of the groups below rather than repeated there,
+  Selected work: the cases named in the page's `selected` groups, large, above the
+  catalogue, each group under its label (an unknown slug renders nothing). They are taken out of the groups below rather than repeated there,
   so each group's note counts what it still lists and says how many are above.
 {%- endcomment -%}
-{%- assign _selected = page.selected -%}
 {%- assign _picked = "" | split: "" -%}
-{%- for _slug in _selected -%}
+{%- for _sg in page.selected -%}
+{%- for _slug in _sg.cases -%}
 {%- assign _sc = site.work | where: "slug", _slug | first -%}
 {%- if _sc -%}{%- assign _picked = _picked | push: _sc -%}{%- endif -%}
+{%- endfor -%}
 {%- endfor -%}
 {%- assign _picked_slugs = _picked | map: "slug" -%}
 
@@ -44,11 +45,17 @@ layout: default
       <h2 id="work-featured-title">Selected work</h2>
       <p class="writing-index-head__note">{{ _picked.size }} case studies · start here</p>
     </div>
+    {%- for _sg in page.selected %}
+    <h3 class="section-label work-featured__label">{{ _sg.label }}</h3>
     <div class="work-featured__list">
-      {%- for item in _picked %}
+      {%- for _slug in _sg.cases %}
+      {%- assign item = site.work | where: "slug", _slug | first %}
+      {%- if item %}
       {% include case-card.html item=item variant="feature" %}
+      {%- endif %}
       {%- endfor %}
     </div>
+    {%- endfor %}
   </section>
   {%- endif %}
 

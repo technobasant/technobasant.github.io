@@ -655,6 +655,10 @@
 // Selected work: two columns of large cards, one on phones. The card is a flex
 // column, so the open line sits at the foot and cards in a row are as tall as
 // the taller one. The cover is decorative; the single title link is the target.
+.work-featured__list + .work-featured__label {
+  margin-block-start: var(--sp-6);
+}
+
 .work-featured__list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

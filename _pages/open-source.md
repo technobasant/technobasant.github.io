@@ -1,6 +1,6 @@
 ---
 title: Open source
-last_modified_at: 2026-10-20
+last_modified_at: 2026-12-03
 seo_title: "Open Source — Data, AI and Database Systems, Measured — Basant Bhattarai"
 eyebrow: Open source
 headline: "Code you can run, with the numbers it produced."
@@ -8,4 +8,4 @@ layout: open-source
 permalink: /open-source/
 description: "Public repositories across data platforms, AI systems, databases and delivery, each with its method and measurements, plus contributions to projects I do not maintain."
 ---
-Each repository builds a working system from scratch, measures how it behaves under failure or load, and keeps the method and the raw results next to the code. The case studies on [/work/](/work/) explain the decisions; the write-ups on [/writing/](/writing/) explain the result that surprised me. Repositories are grouped by the same capabilities as both.
+Four kinds of repository live here: tools you install, reference architectures, benchmarks you can point at your own data, and labs that rebuild a production pattern and measure it under failure or load. Each keeps the method and the raw results next to the code. Where a repository has a guide to reusing it, the first link under it says what you can do with it, such as benchmark your corpus or check your serving features. The case studies on [/work/](/work/) explain the decisions; the write-ups on [/writing/](/writing/) explain the result that surprised me. Repositories are grouped by the same capabilities as both.

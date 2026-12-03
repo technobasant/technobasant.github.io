@@ -4,7 +4,8 @@ layout: default
 {%- comment -%}
   Open source. Every public repository, grouped by the same capabilities as
   /work/ and /writing/, each with what it is, the result it measured, and where
-  that result is written up; then the contributions to other people's projects
+  that result is written up, and where a repository has a reuse guide, a
+  first link that names what a reader can do with it; then the contributions to other people's projects
   with their state as of the date in _data/open_source.yml. Nothing here is
   fetched at build time, so the date is stated rather than implied.
 {%- endcomment -%}
@@ -47,6 +48,7 @@ layout: default
             {%- if _r.ci and _r.ci.conclusion == "success" %} · <span><a href="{{ _r.ci.url }}" rel="noopener">CI passing</a></span>{% endif -%}
           </p>
           <p class="repo__links">
+            {%- if _r.reuse %}<a href="{{ _r.reuse.url }}" rel="noopener">{{ _r.reuse.label }}</a>{% endif -%}
             {%- if _r.demo %}<a href="{{ _r.demo }}" rel="noopener">Try it live</a>{% endif -%}
             {%- if _r.package %}<a href="{{ _r.package.url }}" rel="noopener">{{ _r.package.name }}</a>{% endif -%}
             {%- if _r.case %}<a href="{{ _r.case | relative_url }}">Case study</a>{% endif -%}

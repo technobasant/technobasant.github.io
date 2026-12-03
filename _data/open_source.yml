@@ -141,6 +141,9 @@ repos:
 - name: streaming-platform
   url: https://github.com/technobasant/streaming-platform
   pillar: data-platforms
+  reuse:
+    label: Count your events end to end
+    url: https://github.com/technobasant/streaming-platform/blob/main/README.md#use-this-in-your-system
   what: 'Real-time clickstream platform: Avro contracts, exactly-once through Kafka and Flink into ClickHouse
     and Iceberg, with a freshness SLO and burn-rate alerts.'
   finding: Every event layer stayed exact through 9 failures; one broker kill pushed up to 40% of on-time
@@ -161,6 +164,9 @@ repos:
 - name: realtime-ml
   url: https://github.com/technobasant/realtime-ml
   pillar: ai-systems
+  reuse:
+    label: Check your serving features
+    url: https://github.com/technobasant/realtime-ml/blob/main/README.md#use-this-in-your-system
   what: Real-time fraud scoring with Feast, LightGBM, MLflow and FastAPI shadow serving, built to measure
     leakage, training-serving skew and label delay.
   finding: The naive training join scored validation AUC-PR 0.746, then 0.363 on the next two weeks; point-in-time
@@ -181,6 +187,9 @@ repos:
 - name: retrieval-bench
   url: https://github.com/technobasant/retrieval-bench
   pillar: ai-systems
+  reuse:
+    label: Benchmark your corpus
+    url: https://github.com/technobasant/retrieval-bench/blob/main/README.md#use-this-in-your-system
   what: 'Vector and hybrid retrieval benchmark: pgvector, Qdrant and OpenSearch on the same embeddings,
     measuring recall, latency, filtering, build cost and nDCG.'
   finding: At a 10% filter, pgvector HNSW post-filtering returns 3.9 rows instead of 10, and nothing errors.
@@ -200,6 +209,9 @@ repos:
 - name: dataset-registry
   url: https://github.com/technobasant/dataset-registry
   pillar: data-platforms
+  reuse:
+    label: Gate your breaking changes
+    url: https://github.com/technobasant/dataset-registry/blob/main/README.md#use-this-in-your-system
   what: 'Data-ownership control plane: owners, freshness SLOs, versioned JSON Schema contracts, OpenLineage
     lineage, and breaking changes that wait for consumer acknowledgement.'
   finding: 'The compatibility checker called no breaking change safe: 0 false negatives on 51 hand-labelled
@@ -220,6 +232,9 @@ repos:
 - name: data-platform-architecture
   url: https://github.com/technobasant/data-platform-architecture
   pillar: data-platforms
+  reuse:
+    label: Rehearse a CDC cutover
+    url: https://github.com/technobasant/data-platform-architecture/blob/main/cdc/HANDOVER.md
   what: 'A reference architecture for a B2B SaaS company leaving Postgres, a scenario common across the
     industry: the current state measured on a lab copy of its database, options priced in its EU region, a
     staged target, data contracts, migration, a data model, governance and SOC 2 readiness, 18 decision
@@ -292,6 +307,9 @@ repos:
 - name: distributed-db-lab
   url: https://github.com/technobasant/distributed-db-lab
   pillar: database-lifecycle
+  reuse:
+    label: Plan your move to Citus
+    url: https://github.com/technobasant/distributed-db-lab/blob/main/README.md#use-this-in-your-system
   what: Scaling PostgreSQL out with Citus, time-series with TimescaleDB, and a 2×2 replicated ClickHouse
     cluster, with rebalances and failures measured.
   finding: 'Added a Citus worker under write load: 7 shard-group moves in 37.1 s, 977,368 operations,
@@ -409,6 +427,9 @@ repos:
 - name: rag-pipeline
   url: https://github.com/technobasant/rag-pipeline
   pillar: ai-systems
+  reuse:
+    label: Adapt the pipeline to your documents
+    url: https://github.com/technobasant/rag-pipeline/blob/main/README.md#use-this-in-your-system
   what: 'Scrape-to-RAG lakehouse: Airflow, Spark Bronze/Silver/Gold on MinIO, DuckDB catalog, Chroma embeddings
     and a FastAPI RAG API on Ollama.'
   post: /writing/rag-lakehouse-delta-spark-chroma/
