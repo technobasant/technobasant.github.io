@@ -178,9 +178,9 @@ repos:
   - Makefile
   license: Apache-2.0
   release:
-    tag: v0.1.0
-    date: '2026-10-14'
-    url: https://github.com/technobasant/realtime-ml/releases/tag/v0.1.0
+    tag: v0.2.0
+    date: '2026-12-03'
+    url: https://github.com/technobasant/realtime-ml/releases/tag/v0.2.0
   ci:
     conclusion: success
     url: https://github.com/technobasant/realtime-ml/actions/workflows/ci.yml
@@ -437,6 +437,10 @@ repos:
   - Python
   - JavaScript
   license: Apache-2.0
+  release:
+    tag: v0.1.0
+    date: '2026-12-03'
+    url: https://github.com/technobasant/rag-pipeline/releases/tag/v0.1.0
   ci:
     conclusion: success
     url: https://github.com/technobasant/rag-pipeline/actions/workflows/ci.yml
